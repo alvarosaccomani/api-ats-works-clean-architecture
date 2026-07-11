@@ -11,6 +11,10 @@ export class SequelizeWorkHistory extends Model<WorkHistoryEntity, Omit<WorkHist
   declare wrkh_uuid: string;
   declare wrks_uuid: string;
   declare usr_uuid: string;
+  declare wrkh_olddate: Date | null;
+  declare wrkh_newdate: Date | null;
+  declare wrkh_oldroute: string | null;
+  declare wrkh_newroute: string | null;
   declare wrkh_comment: string;
   declare wrkh_createdat: Date;
 }
@@ -35,6 +39,22 @@ SequelizeWorkHistory.init({
   usr_uuid: {
     type: DataTypes.STRING,
     allowNull: false
+  },
+  wrkh_olddate: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
+  wrkh_newdate: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
+  wrkh_oldroute: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  wrkh_newroute: {
+    type: DataTypes.STRING,
+    allowNull: true
   },
   wrkh_comment: {
     type: DataTypes.TEXT,

@@ -277,6 +277,10 @@ export class SequelizeRepository implements WorkRepository {
                 wrks_uuid: result.wrks_uuid,
                 usr_uuid: result.wrk_user_uuid,
                 wrkh_comment: 'Estado inicial: Trabajo creado',
+                wrkh_olddate: null,
+                wrkh_newdate: result.wrk_workdate,
+                wrkh_oldroute: null,
+                wrkh_newroute: result.wrk_route,
                 wrkh_createdat: result.wrk_createdat || new Date()
             });
 
@@ -328,15 +332,44 @@ export class SequelizeRepository implements WorkRepository {
                 throw new Error(`No se ha actualizado el work`);
             };
 
-            // If the status has changed OR a comment is provided, insert a history record
-            if (existingWork && ((work.wrks_uuid && existingWork.wrks_uuid !== work.wrks_uuid) || work.comment)) {
+            // If the status, date, or route has changed OR a comment is provided, insert a history record
+            const formatDateStr = (d: any) => {
+                if (!d) return null;
+                const dateObj = new Date(d);
+                if (isNaN(dateObj.getTime())) return null;
+                return dateObj.toISOString().split('T')[0];
+            };
+            const oldDateStr = existingWork ? formatDateStr(existingWork.wrk_workdate) : null;
+            const newDateStr = formatDateStr(work.wrk_workdate);
+            const dateChanged = existingWork && newDateStr !== null && oldDateStr !== newDateStr;
+            const routeChanged = existingWork && work.wrk_route !== undefined && existingWork.wrk_route !== work.wrk_route;
+            const statusChanged = existingWork && work.wrks_uuid && existingWork.wrks_uuid !== work.wrks_uuid;
+
+            if (existingWork && (statusChanged || dateChanged || routeChanged || work.wrkh_comment)) {
+                let comment = work.wrkh_comment;
+                if (!comment) {
+                    if (dateChanged && routeChanged) {
+                        comment = `Trabajo reprogramado: fecha cambiada de ${oldDateStr} a ${newDateStr} y recorrido de ${existingWork.wrk_route || 'Sin Recorrido'} a ${work.wrk_route || 'Sin Recorrido'}`;
+                    } else if (dateChanged) {
+                        comment = `Trabajo reprogramado: fecha cambiada de ${oldDateStr} a ${newDateStr}`;
+                    } else if (routeChanged) {
+                        comment = `Trabajo reprogramado: recorrido cambiado de ${existingWork.wrk_route || 'Sin Recorrido'} a ${work.wrk_route || 'Sin Recorrido'}`;
+                    } else {
+                        comment = 'Estado del trabajo actualizado';
+                    }
+                }
+
                 await SequelizeWorkHistory.create({
                     cmp_uuid: cmp_uuid,
                     wrk_uuid: wrk_uuid,
                     wrkh_uuid: uuid(),
                     wrks_uuid: work.wrks_uuid || existingWork.wrks_uuid,
                     usr_uuid: work.wrk_user_uuid || existingWork.wrk_user_uuid,
-                    wrkh_comment: work.comment || 'Estado del trabajo actualizado',
+                    wrkh_comment: comment,
+                    wrkh_olddate: existingWork.wrk_workdate,
+                    wrkh_newdate: work.wrk_workdate || existingWork.wrk_workdate,
+                    wrkh_oldroute: existingWork.wrk_route,
+                    wrkh_newroute: work.wrk_route !== undefined ? work.wrk_route : existingWork.wrk_route,
                     wrkh_createdat: new Date()
                 });
             }

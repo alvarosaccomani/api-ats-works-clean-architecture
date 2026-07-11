@@ -65,7 +65,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
 
     async createWorkHistory(workHistory: WorkHistoryEntity): Promise<WorkHistoryEntity | null> {
         try {
-            const { cmp_uuid, wrk_uuid, wrkh_uuid, wrks_uuid, usr_uuid, wrkh_comment, wrkh_createdat } = workHistory;
+            const { cmp_uuid, wrk_uuid, wrkh_uuid, wrks_uuid, usr_uuid, wrkh_comment, wrkh_olddate, wrkh_newdate, wrkh_oldroute, wrkh_newroute, wrkh_createdat } = workHistory;
             const result = await SequelizeWorkHistory.create({
                 cmp_uuid,
                 wrk_uuid,
@@ -73,6 +73,10 @@ export class SequelizeRepository implements WorkHistoryRepository {
                 wrks_uuid,
                 usr_uuid,
                 wrkh_comment,
+                wrkh_olddate,
+                wrkh_newdate,
+                wrkh_oldroute,
+                wrkh_newroute,
                 wrkh_createdat
             });
             if (!result) {
