@@ -10,6 +10,8 @@ import { SequelizeWorkState } from "../../model/work-state/work-state.model";
 import { SequelizeWorkHistory } from "../../model/work-history/work-history.model";
 import { SequelizeWorkDetail } from "../../model/work-detail/work-detail.model";
 import { SequelizeMetricType } from "../../model/metric-type/metric-type.model";
+import { SequelizeUserRolCompany } from "../../model/user-rol-company/user-rol-company.model";
+import { SequelizeRol } from "../../model/rol/rol.model";
 import { Op } from "sequelize";
 
 export class SequelizeRepository implements DashboardRepository {
@@ -21,7 +23,18 @@ export class SequelizeRepository implements DashboardRepository {
                 dashboard = {
                     cmp_uuid: cmp_uuid,
                     companiesCount: (await SequelizeCompany.count()).toString(),
-                    usersCount: (await SequelizeUser.count()).toString(),
+                    usersCount: (await SequelizeUserRolCompany.count({
+                                        where: {},
+                                        include: [{
+                                            model: SequelizeRol,
+                                            as: 'rol',
+                                            where: {
+                                                rol_name: {
+                                                    [Op.notLike]: '%Admin%'
+                                                }
+                                            }
+                                        }]
+                                    })).toString(),
                     itemsCount: (await SequelizeItem.count()).toString(),
                     modelsItemsCount: (await SequelizeModelItem.count()).toString(),
                     worksCount: (await SequelizeWork.count()).toString(),
@@ -39,7 +52,20 @@ export class SequelizeRepository implements DashboardRepository {
                                             cmp_uuid: cmp_uuid
                                         }
                                     })).toString(),
-                    usersCount: (await SequelizeUser.count()).toString(),
+                    usersCount: (await SequelizeUserRolCompany.count({
+                                        where: {
+                                            cmp_uuid: cmp_uuid
+                                        },
+                                        include: [{
+                                            model: SequelizeRol,
+                                            as: 'rol',
+                                            where: {
+                                                rol_name: {
+                                                    [Op.notLike]: '%Admin%'
+                                                }
+                                            }
+                                        }]
+                                    })).toString(),
                     itemsCount: (await SequelizeItem.count()).toString(),
                     modelsItemsCount: (await SequelizeModelItem.count({
                                         where: {
