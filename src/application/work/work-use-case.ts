@@ -124,24 +124,29 @@ export class WorkUseCase {
     }
 
     public async createWork({ cmp_uuid, wrk_uuid, adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_phone, wrk_lat, wrk_lng, twrk_uuid, wrk_route, itm_uuid, cmpitm_uuid, mitm_uuid, workDetails, wrk_order, wrk_defaultroute }: { cmp_uuid: string, wrk_uuid: string, adr_uuid: string, wrk_description: string, wrk_workdate: Date, wrk_workdateinit: Date, wrk_workdatefinish: Date, wrks_uuid: string, wrk_user_uuid: string, wrk_operator_uuid1: string, wrk_operator_uuid2: string, wrk_operator_uuid3: string, wrk_operator_uuid4: string, wrk_customer: string, wrk_address: string, wrk_phone: string, wrk_lat: number, wrk_lng: number, twrk_uuid: string, wrk_route: string, itm_uuid: string, cmpitm_uuid: string, mitm_uuid: string, workDetails: WorkDetailEntity[], wrk_order: number, wrk_defaultroute?: string }) {
+        const transaction = await this.workRepository.startTransaction();
         try {
             const worksValue = new WorkValue({ cmp_uuid, wrk_uuid, adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_phone, wrk_lat, wrk_lng, twrk_uuid, wrk_route, itm_uuid, cmpitm_uuid, mitm_uuid, workDetails, wrk_order, wrk_defaultroute });
-            const worksCreated = await this.workRepository.createWork(worksValue);
+            const worksCreated = await this.workRepository.createWork(worksValue, { transaction });
             if (!worksCreated) {
                 throw new Error(`No se pudo insertar el work.`);
             }
-            if (worksValue.workDetails.length) {
+            if (worksValue.workDetails && worksValue.workDetails.length) {
                 const workDetailsCreated = [];
                 for (const workDetail of worksValue.workDetails) {
                     workDetail.wrk_uuid = worksCreated.wrk_uuid;
                     workDetail.wrkd_uuid = uuid();
-                    const workDetailCreated = await this.workDetailRepository.createWorkDetail(workDetail);
+                    if (!workDetail.wrkd_createdat) {
+                        workDetail.wrkd_createdat = new Date();
+                    }
+                    const workDetailCreated = await this.workDetailRepository.createWorkDetail(workDetail, { transaction });
                     if (!workDetailCreated) {
                         throw new Error(`No se pudo insertar el work detail.`);
                     }
                     workDetailsCreated.push(workDetailCreated);
                 }
             }
+            await transaction.commit();
             return {
                 cmp_uuid: worksCreated.cmp_uuid,
                 wrk_uuid: worksCreated.wrk_uuid,
@@ -168,17 +173,56 @@ export class WorkUseCase {
                 wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(worksCreated.wrk_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
+            await transaction.rollback();
             console.error('Error en createWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
 
-    public async updateWork(cmp_uuid: string, wrk_uuid: string, { adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_phone, wrk_lat, wrk_lng, twrk_uuid, wrk_route, itm_uuid, cmpitm_uuid, mitm_uuid, wrk_order, wrk_defaultroute, wrkh_comment }: { cmp_uuid: string, wrk_uuid: string, adr_uuid: string, wrk_description: string, wrk_workdate: Date, wrk_workdateinit: Date, wrk_workdatefinish: Date, wrks_uuid: string, wrk_user_uuid: string, wrk_operator_uuid1: string, wrk_operator_uuid2: string, wrk_operator_uuid3: string, wrk_operator_uuid4: string, wrk_customer: string, wrk_address: string, wrk_phone: string, wrk_lat: number, wrk_lng: number, twrk_uuid: string, wrk_route: string, itm_uuid: string, cmpitm_uuid: string, mitm_uuid: string, wrk_order: number, wrk_defaultroute?: string, wrkh_comment?: string }) {
+    public async updateWork(cmp_uuid: string, wrk_uuid: string, data: { adr_uuid: string, wrk_description: string, wrk_workdate: Date, wrk_workdateinit: Date, wrk_workdatefinish: Date, wrks_uuid: string, wrk_user_uuid: string, wrk_operator_uuid1: string, wrk_operator_uuid2: string, wrk_operator_uuid3: string, wrk_operator_uuid4: string, wrk_customer: string, wrk_address: string, wrk_phone: string, wrk_lat: number, wrk_lng: number, twrk_uuid: string, wrk_route: string, itm_uuid: string, cmpitm_uuid: string, mitm_uuid: string, wrk_order: number, wrk_defaultroute?: string, wrkh_comment?: string, workDetails?: WorkDetailEntity[] }) {
+        const transaction = await this.workRepository.startTransaction();
         try {
-            const worksUpdated = await this.workRepository.updateWork(cmp_uuid, wrk_uuid, { adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_phone, wrk_lat, wrk_lng, twrk_uuid, wrk_route, itm_uuid, cmpitm_uuid, mitm_uuid, wrk_order, wrk_defaultroute, wrkh_comment });
+            const worksUpdated = await this.workRepository.updateWork(cmp_uuid, wrk_uuid, data, { transaction });
             if (!worksUpdated) {
                 throw new Error(`No se pudo actualizar el work.`);
             }
+
+            // Sync/Orphan Cleanup on workDetails
+            if (data.workDetails) {
+                const existingDetails = await this.workDetailRepository.getWorkDetailsByWorkId(cmp_uuid, wrk_uuid, { transaction }) || [];
+                const payloadDetailIds = data.workDetails
+                    .map(d => d.wrkd_uuid)
+                    .filter((id): id is string => !!id);
+
+                // Delete orphans (física/hard delete)
+                const detailsToDelete = existingDetails.filter(
+                    ext => !payloadDetailIds.includes(ext.wrkd_uuid!)
+                );
+                for (const detailToDelete of detailsToDelete) {
+                    await this.workDetailRepository.deleteWorkDetail(cmp_uuid, wrk_uuid, detailToDelete.wrkd_uuid!, { transaction });
+                }
+
+                // Create or update remaining details
+                for (const workDetail of data.workDetails) {
+                    workDetail.cmp_uuid = cmp_uuid;
+                    workDetail.wrk_uuid = wrk_uuid;
+
+                    if (!workDetail.wrkd_uuid) {
+                        workDetail.wrkd_uuid = uuid();
+                        if (!workDetail.wrkd_createdat) {
+                            workDetail.wrkd_createdat = new Date();
+                        }
+                        await this.workDetailRepository.createWorkDetail(workDetail, { transaction });
+                    } else {
+                        if (!workDetail.wrkd_updatedat) {
+                            workDetail.wrkd_updatedat = new Date();
+                        }
+                        await this.workDetailRepository.updateWorkDetail(cmp_uuid, wrk_uuid, workDetail.wrkd_uuid, workDetail, { transaction });
+                    }
+                }
+            }
+
+            await transaction.commit();
             return {
                 cmp_uuid: worksUpdated.cmp_uuid,
                 wrk_uuid: worksUpdated.wrk_uuid,
@@ -205,6 +249,7 @@ export class WorkUseCase {
                 wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(worksUpdated.wrk_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
+            await transaction.rollback();
             console.error('Error en updateWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }

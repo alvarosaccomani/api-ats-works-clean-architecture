@@ -20,6 +20,21 @@ export class SequelizeRepository implements WorkDetailRepository {
             throw error;
         }
     }
+    async getWorkDetailsByWorkId(cmp_uuid: string, wrk_uuid: string, options?: { transaction?: any }): Promise<WorkDetailEntity[] | null> {
+        try {
+            const workDetails = await SequelizeWorkDetail.findAll({ 
+                where: { 
+                    cmp_uuid: cmp_uuid ?? null,
+                    wrk_uuid: wrk_uuid ?? null
+                },
+                transaction: options?.transaction
+            });
+            return workDetails;
+        } catch (error: any) {
+            console.error('Error en getWorkDetailsByWorkId:', error.message);
+            throw error;
+        }
+    }
     async findWorkDetailById(cmp_uuid: string, wrk_uuid: string, wrkd_uuid: string): Promise<WorkDetailEntity | null> {
         try {
             const workDetail = await SequelizeWorkDetail.findOne({ 
@@ -38,10 +53,13 @@ export class SequelizeRepository implements WorkDetailRepository {
             throw error;
         }
     }
-    async createWorkDetail(workDetail: WorkDetailEntity): Promise<WorkDetailEntity | null> {
+    async createWorkDetail(workDetail: WorkDetailEntity, options?: { transaction?: any }): Promise<WorkDetailEntity | null> {
         try {
             let { cmp_uuid, wrk_uuid, wrkd_uuid, wrkd_key, wrkd_name, wrkd_description, dtp_uuid, wrkd_value, wrkd_order, wrkd_groupkey, wrkd_metrictype, wrkd_isdashboard, wrkd_worker, wrkd_createdat, wrkd_updatedat } = workDetail
-            const result = await SequelizeWorkDetail.create({ cmp_uuid, wrk_uuid, wrkd_uuid, wrkd_key, wrkd_name, wrkd_description, dtp_uuid, wrkd_value, wrkd_order, wrkd_groupkey, wrkd_metrictype, wrkd_isdashboard, wrkd_worker, wrkd_createdat, wrkd_updatedat });
+            const result = await SequelizeWorkDetail.create(
+                { cmp_uuid, wrk_uuid, wrkd_uuid, wrkd_key, wrkd_name, wrkd_description, dtp_uuid, wrkd_value, wrkd_order, wrkd_groupkey, wrkd_metrictype, wrkd_isdashboard, wrkd_worker, wrkd_createdat, wrkd_updatedat },
+                { transaction: options?.transaction }
+            );
             if(!result) {
                 throw new Error(`No se ha agregado el work detail`);
             }
@@ -52,7 +70,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             throw error;
         }
     }
-    async updateWorkDetail(cmp_uuid: string, wrk_uuid: string, wrkd_uuid: string, workDetail: WorkDetailUpdateData): Promise<WorkDetailEntity | null> {
+    async updateWorkDetail(cmp_uuid: string, wrk_uuid: string, wrkd_uuid: string, workDetail: WorkDetailUpdateData, options?: { transaction?: any }): Promise<WorkDetailEntity | null> {
         try {
             const [updatedCount, [updatedWorkDetail]] = await SequelizeWorkDetail.update(
                 { 
@@ -70,6 +88,7 @@ export class SequelizeRepository implements WorkDetailRepository {
                 { 
                     where: { cmp_uuid, wrk_uuid, wrkd_uuid },
                     returning: true, // necesario en PostgreSQL
+                    transaction: options?.transaction
                 }
             );
             if (updatedCount === 0) {
@@ -81,10 +100,13 @@ export class SequelizeRepository implements WorkDetailRepository {
             throw error;
         }
     }
-    async deleteWorkDetail(cmp_uuid: string, wrk_uuid: string, wrkd_uuid: string): Promise<WorkDetailEntity | null> {
+    async deleteWorkDetail(cmp_uuid: string, wrk_uuid: string, wrkd_uuid: string, options?: { transaction?: any }): Promise<WorkDetailEntity | null> {
         try {
             const workdetail = await this.findWorkDetailById(cmp_uuid, wrk_uuid, wrkd_uuid);
-            const result = await SequelizeWorkDetail.destroy({ where: { cmp_uuid, wrk_uuid, wrkd_uuid } });
+            const result = await SequelizeWorkDetail.destroy({
+                where: { cmp_uuid, wrk_uuid, wrkd_uuid },
+                transaction: options?.transaction
+            });
             if(!result) {
                 throw new Error(`No se ha eliminado el work detail`);
             };
@@ -98,12 +120,13 @@ export class SequelizeRepository implements WorkDetailRepository {
             throw error;
         }
     }
-    async existWorkDetail(cmp_uuid: string, wrk_uuid: string): Promise<WorkDetailEntity | null> {
+    async existWorkDetail(cmp_uuid: string, wrk_uuid: string, wrkd_uuid: string): Promise<WorkDetailEntity | null> {
         try {
             const workdetail = await SequelizeWorkDetail.findOne({ 
                 where: { 
                     cmp_uuid: cmp_uuid ?? null,
-                    wrk_uuid: wrk_uuid ?? null
+                    wrk_uuid: wrk_uuid ?? null,
+                    wrkd_uuid: wrkd_uuid ?? null
                 } 
             });
             return workdetail;

@@ -19,6 +19,9 @@ import { SequelizeWorkHistory } from '../../model/work-history/work-history.mode
 import { v4 as uuid } from 'uuid';
 
 export class SequelizeRepository implements WorkRepository {
+    async startTransaction(): Promise<any> {
+        return await SequelizeWork.sequelize!.transaction();
+    }
     async getWorks(cmp_uuid: string, wrk_dateFrom: Date | undefined, wrk_dateTo: Date | undefined, wrk_fullname: string | undefined, wrks_uuid: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
         try {
             // Base del where
@@ -243,7 +246,7 @@ export class SequelizeRepository implements WorkRepository {
             throw error;
         }
     }
-    async createWork(work: WorkEntity): Promise<WorkEntity | null> {
+    async createWork(work: WorkEntity, options?: { transaction?: any }): Promise<WorkEntity | null> {
         try {
             let { cmp_uuid, wrk_uuid, adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_lat, wrk_lng, wrk_phone, wrk_route, twrk_uuid, itm_uuid, cmpitm_uuid, mitm_uuid, wrk_order, wrk_defaultroute, wrk_createdat, wrk_updatedat } = work
 
@@ -259,12 +262,16 @@ export class SequelizeRepository implements WorkRepository {
                         wrk_workdate: {
                             [Op.between]: [startOfDay, endOfDay]
                         }
-                    }
+                    },
+                    transaction: options?.transaction
                 });
                 wrk_order = (maxOrder as number || 0) + 1;
             }
 
-            const result = await SequelizeWork.create({ cmp_uuid, wrk_uuid, adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_lat, wrk_lng, wrk_phone, wrk_route, twrk_uuid, itm_uuid, cmpitm_uuid, mitm_uuid, wrk_order, wrk_defaultroute, wrk_createdat, wrk_updatedat });
+            const result = await SequelizeWork.create(
+                { cmp_uuid, wrk_uuid, adr_uuid, wrk_description, wrk_workdate, wrk_workdateinit, wrk_workdatefinish, wrks_uuid, wrk_user_uuid, wrk_operator_uuid1, wrk_operator_uuid2, wrk_operator_uuid3, wrk_operator_uuid4, wrk_customer, wrk_address, wrk_lat, wrk_lng, wrk_phone, wrk_route, twrk_uuid, itm_uuid, cmpitm_uuid, mitm_uuid, wrk_order, wrk_defaultroute, wrk_createdat, wrk_updatedat },
+                { transaction: options?.transaction }
+            );
             if(!result) {
                 throw new Error(`No se ha agregado el work`);
             }
@@ -282,7 +289,7 @@ export class SequelizeRepository implements WorkRepository {
                 wrkh_oldroute: null,
                 wrkh_newroute: result.wrk_route,
                 wrkh_createdat: result.wrk_createdat || new Date()
-            });
+            }, { transaction: options?.transaction });
 
             let newWork = result.dataValues as SequelizeWork
             return newWork;
@@ -291,11 +298,12 @@ export class SequelizeRepository implements WorkRepository {
             throw error;
         }
     }
-    async updateWork(cmp_uuid: string, wrk_uuid: string, work: WorkUpdateData): Promise<WorkEntity | null> {
+    async updateWork(cmp_uuid: string, wrk_uuid: string, work: WorkUpdateData, options?: { transaction?: any }): Promise<WorkEntity | null> {
         try {
             // Fetch current work state to check if it changed
             const existingWork = await SequelizeWork.findOne({
-                where: { cmp_uuid, wrk_uuid }
+                where: { cmp_uuid, wrk_uuid },
+                transaction: options?.transaction
             });
 
             const [updatedCount, [updatedWork]] = await SequelizeWork.update(
@@ -326,6 +334,7 @@ export class SequelizeRepository implements WorkRepository {
                 { 
                     where: { cmp_uuid, wrk_uuid },
                     returning: true, // necesario en PostgreSQL
+                    transaction: options?.transaction
                 }
             );
             if (updatedCount === 0) {
@@ -371,7 +380,7 @@ export class SequelizeRepository implements WorkRepository {
                     wrkh_oldroute: existingWork.wrk_route,
                     wrkh_newroute: work.wrk_route !== undefined ? work.wrk_route : existingWork.wrk_route,
                     wrkh_createdat: new Date()
-                });
+                }, { transaction: options?.transaction });
             }
 
             return updatedWork.get({ plain: true }) as WorkEntity;
@@ -380,10 +389,13 @@ export class SequelizeRepository implements WorkRepository {
             throw error;
         }
     }
-    async deleteWork(cmp_uuid: string, wrk_uuid: string): Promise<WorkEntity | null> {
+    async deleteWork(cmp_uuid: string, wrk_uuid: string, options?: { transaction?: any }): Promise<WorkEntity | null> {
         try {
             const work = await this.findWorkById(cmp_uuid, wrk_uuid);
-            const result = await SequelizeWork.destroy({ where: { cmp_uuid, wrk_uuid } });
+            const result = await SequelizeWork.destroy({
+                where: { cmp_uuid, wrk_uuid },
+                transaction: options?.transaction
+            });
             if(!result) {
                 throw new Error(`No se ha eliminado el work`);
             };
