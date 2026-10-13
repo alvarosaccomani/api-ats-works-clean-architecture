@@ -90,6 +90,32 @@ const options = {
             token: { type: 'string', description: 'Token de confirmación enviado por correo' },
           },
         },
+        CreateUserDto: {
+          type: 'object',
+          required: ['usr_name', 'usr_surname', 'usr_nick', 'usr_email', 'usr_password'],
+          properties: {
+            usr_name: { type: 'string', example: 'Juan' },
+            usr_surname: { type: 'string', example: 'Perez' },
+            usr_nick: { type: 'string', example: 'juanp' },
+            usr_email: { type: 'string', format: 'email', example: 'juan@example.com' },
+            usr_password: { type: 'string', example: 'password123' },
+            usr_bio: { type: 'string', example: 'Desarrollador backend' },
+            usr_image: { type: 'string', example: '' },
+          },
+        },
+        UpdateUserDto: {
+          type: 'object',
+          required: ['usr_nick', 'usr_email'],
+          properties: {
+            usr_name: { type: 'string', example: 'Juan' },
+            usr_surname: { type: 'string', example: 'Perez' },
+            usr_nick: { type: 'string', example: 'juanp' },
+            usr_email: { type: 'string', format: 'email', example: 'juan@example.com' },
+            usr_bio: { type: 'string', example: 'Desarrollador fullstack' },
+            usr_image: { type: 'string', example: '' },
+            usr_online: { type: 'boolean', example: false },
+          },
+        },
         ApiResponse: {
           type: 'object',
           properties: {
