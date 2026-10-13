@@ -1,5 +1,7 @@
 import swaggerJsDoc from 'swagger-jsdoc';
 
+const port = process.env.PORT || '3001';
+
 const options = {
   definition: {
     openapi: '3.0.0',
@@ -10,11 +12,19 @@ const options = {
     },
     servers: [
       {
-        url: 'http://localhost:3001', // Cambia esto según tu entorno
+        url: `http://localhost:${port}`,
         description: 'Servidor de desarrollo',
       },
     ],
     components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Ingrese el token JWT obtenido en el login',
+        },
+      },
       schemas: {
         UserEntity: {
           type: 'object',
