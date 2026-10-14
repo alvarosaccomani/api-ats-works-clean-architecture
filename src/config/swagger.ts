@@ -416,6 +416,210 @@ const options = {
             dtp_updatedat: { type: 'string', format: 'date-time' },
           },
         },
+        RolEntity: {
+          type: 'object',
+          properties: {
+            rol_uuid: { type: 'string' },
+            rol_name: { type: 'string', example: 'Administrador' },
+            rol_description: { type: 'string', example: 'Acceso total a la plataforma' },
+            rol_active: { type: 'boolean', example: true },
+          },
+        },
+        PermissionEntity: {
+          type: 'object',
+          properties: {
+            per_uuid: { type: 'string' },
+            per_name: { type: 'string', example: 'USUARIOS_CREAR' },
+            per_description: { type: 'string', example: 'Permite crear nuevos usuarios' },
+            per_active: { type: 'boolean', example: true },
+          },
+        },
+        RolPermissionEntity: {
+          type: 'object',
+          properties: {
+            rol_uuid: { type: 'string' },
+            per_uuid: { type: 'string' },
+            rop_active: { type: 'boolean', example: true },
+          },
+        },
+        UserRolCompanyEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            usr_uuid: { type: 'string' },
+            rol_uuid: { type: 'string' },
+            urc_active: { type: 'boolean', example: true },
+          },
+        },
+        UserRolCompanySettingEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            usr_uuid: { type: 'string' },
+            rol_uuid: { type: 'string' },
+            usrrolcmpset_uuid: { type: 'string' },
+            usrrolcmpset_key: { type: 'string', example: 'notificaciones_email' },
+            usrrolcmpset_value: { type: 'string', example: 'true' },
+          },
+        },
+        ResourceModuleEntity: {
+          type: 'object',
+          properties: {
+            remo_uuid: { type: 'string' },
+            remo_name: { type: 'string', example: 'Módulo Trabajos' },
+            remo_description: { type: 'string', example: 'Gestión operativa de órdenes de trabajo' },
+          },
+        },
+        ResourceTypeEntity: {
+          type: 'object',
+          properties: {
+            rety_uuid: { type: 'string' },
+            rety_name: { type: 'string', example: 'API_ENDPOINT' },
+            rety_description: { type: 'string', example: 'Recurso tipo endpoint' },
+          },
+        },
+        RouteEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            rou_uuid: { type: 'string' },
+            rou_name: { type: 'string', example: 'Zona Norte' },
+            rou_description: { type: 'string', example: 'Recorrido para clientes de zona norte' },
+            rou_active: { type: 'boolean', example: true },
+          },
+        },
+        MenuEntity: {
+          type: 'object',
+          properties: {
+            mnu_uuid: { type: 'string' },
+            mnu_name: { type: 'string', example: 'Órdenes de Trabajo' },
+            mnu_icon: { type: 'string', example: 'work' },
+            mnu_route: { type: 'string', example: '/works' },
+            mnu_order: { type: 'integer', example: 1 },
+            mnu_parent_uuid: { type: 'string' },
+          },
+        },
+        SubscriptionPlanEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            subp_uuid: { type: 'string' },
+            subp_name: { type: 'string', example: 'Plan Premium' },
+            subp_description: { type: 'string', example: 'Mantenimiento mensual preventivo' },
+            subp_price: { type: 'number', example: 12000 },
+            subp_active: { type: 'boolean', example: true },
+          },
+        },
+        PaymentMethodEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            pmt_uuid: { type: 'string' },
+            pmt_name: { type: 'string', example: 'Transferencia Bancaria' },
+            pmt_description: { type: 'string', example: 'Pago por CBU/CVU' },
+            pmt_active: { type: 'boolean', example: true },
+          },
+        },
+        CompanySettingEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            cmps_uuid: { type: 'string' },
+            cmps_key: { type: 'string', example: 'hora_inicio_jornada' },
+            cmps_value: { type: 'string', example: '08:00' },
+          },
+        },
+        AddressEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            adr_uuid: { type: 'string' },
+            cus_uuid: { type: 'string' },
+            adr_address: { type: 'string', example: 'Av. Corrientes 1234' },
+            adr_lat: { type: 'number', example: -34.6037 },
+            adr_lng: { type: 'number', example: -58.3816 },
+            adr_city: { type: 'string', example: 'CABA' },
+            adr_province: { type: 'string', example: 'Buenos Aires' },
+            adr_postalcode: { type: 'string', example: 'C1043' },
+            adr_dimensions: { type: 'string', example: '10x20m' },
+            subp_uuid: { type: 'string' },
+            adr_active: { type: 'boolean', example: true },
+            adr_createdat: { type: 'string', format: 'date-time' },
+            adr_updatedat: { type: 'string', format: 'date-time' },
+          },
+        },
+        AddressInput: {
+          type: 'object',
+          required: ['cmp_uuid', 'cus_uuid', 'adr_address'],
+          properties: {
+            cmp_uuid: { type: 'string' },
+            cus_uuid: { type: 'string' },
+            adr_address: { type: 'string', example: 'Av. Corrientes 1234' },
+            adr_lat: { type: 'number', example: -34.6037 },
+            adr_lng: { type: 'number', example: -58.3816 },
+            adr_city: { type: 'string', example: 'CABA' },
+            adr_province: { type: 'string', example: 'Buenos Aires' },
+            adr_postalcode: { type: 'string', example: 'C1043' },
+            adr_dimensions: { type: 'string', example: '10x20m' },
+            subp_uuid: { type: 'string' },
+            adr_active: { type: 'boolean', example: true },
+          },
+        },
+        DashboardEntity: {
+          type: 'object',
+          properties: {
+            cmp_uuid: { type: 'string' },
+            companiesCount: { type: 'string', example: '1' },
+            usersCount: { type: 'string', example: '10' },
+            itemsCount: { type: 'string', example: '50' },
+            modelsItemsCount: { type: 'string', example: '15' },
+            worksCount: { type: 'string', example: '120' },
+            customersCount: { type: 'string', example: '35' },
+          },
+        },
+        DashboardAnalytics: {
+          type: 'object',
+          properties: {
+            workStates: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  name: { type: 'string', example: 'En Progreso' },
+                  value: { type: 'number', example: 5 },
+                },
+              },
+            },
+            workTrends: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  date: { type: 'string', example: '2026-10-13' },
+                  count: { type: 'number', example: 3 },
+                },
+              },
+            },
+            recentActivity: {
+              type: 'array',
+              items: {
+                type: 'object',
+              },
+            },
+            dynamicMetrics: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  key: { type: 'string', example: 'metric_1' },
+                  name: { type: 'string', example: 'Horas Trabajadas' },
+                  metricCode: { type: 'string', example: 'SUM' },
+                  value: { type: 'number', example: 45.5 },
+                },
+              },
+            },
+          },
+        },
       },
     },
   },

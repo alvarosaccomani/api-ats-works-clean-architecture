@@ -23,10 +23,117 @@ function configureRolRoutes(app: Express, socketAdapter: SocketAdapter) {
     
     const rolCtrl = new RolController(rolUseCase, socketAdapter);
     
+    /**
+     * @swagger
+     * /api/roles/{filter}/{page}/{perPage}:
+     *   get:
+     *     summary: Obtener lista de roles
+     *     tags: [Roles]
+     *     security:
+     *       - bearerAuth: []
+     *     parameters:
+     *       - in: path
+     *         name: filter
+     *         schema:
+     *           type: string
+     *       - in: path
+     *         name: page
+     *         schema:
+     *           type: integer
+     *       - in: path
+     *         name: perPage
+     *         schema:
+     *           type: integer
+     *     responses:
+     *       200:
+     *         description: Roles retornados.
+     */
     app.get(`/${process.env.BASE_URL_API}/roles/:filter?/:page?/:perPage?`, rolCtrl.getAllCtrl);
+
+    /**
+     * @swagger
+     * /api/rol/{rol_uuid}:
+     *   get:
+     *     summary: Obtener rol por ID
+     *     tags: [Roles]
+     *     security:
+     *       - bearerAuth: []
+     *     parameters:
+     *       - in: path
+     *         name: rol_uuid
+     *         required: true
+     *         schema:
+     *           type: string
+     *     responses:
+     *       200:
+     *         description: Rol retornado.
+     */
     app.get(`/${process.env.BASE_URL_API}/rol/:rol_uuid`, rolCtrl.getCtrl);
+
+    /**
+     * @swagger
+     * /api/rol:
+     *   post:
+     *     summary: Crear nuevo rol
+     *     tags: [Roles]
+     *     security:
+     *       - bearerAuth: []
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/RolEntity'
+     *     responses:
+     *       200:
+     *         description: Rol creado.
+     */
     app.post(`/${process.env.BASE_URL_API}/rol`, rolCtrl.insertCtrl);
+
+    /**
+     * @swagger
+     * /api/rol/{rol_uuid}:
+     *   put:
+     *     summary: Actualizar rol
+     *     tags: [Roles]
+     *     security:
+     *       - bearerAuth: []
+     *     parameters:
+     *       - in: path
+     *         name: rol_uuid
+     *         required: true
+     *         schema:
+     *           type: string
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/RolEntity'
+     *     responses:
+     *       200:
+     *         description: Rol actualizado.
+     */
     app.put(`/${process.env.BASE_URL_API}/rol/:rol_uuid`, rolCtrl.updateCtrl);
+
+    /**
+     * @swagger
+     * /api/rol/{rol_uuid}:
+     *   delete:
+     *     summary: Eliminar rol
+     *     tags: [Roles]
+     *     security:
+     *       - bearerAuth: []
+     *     parameters:
+     *       - in: path
+     *         name: rol_uuid
+     *         required: true
+     *         schema:
+     *           type: string
+     *     responses:
+     *       200:
+     *         description: Rol eliminado.
+     */
     app.delete(`/${process.env.BASE_URL_API}/rol/:rol_uuid`, rolCtrl.deleteCtrl);
 }
 
