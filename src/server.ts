@@ -20,7 +20,7 @@ class Server {
         this.httpServer = createServer(this.app);
         this.socketAdapter = initSocket(this.httpServer);
         this.config();
-        this.docsConfig();
+        this.swaggerConfig();
         this.socketConfig();
         this.routerConfig();
     }
