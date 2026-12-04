@@ -5,6 +5,7 @@ import { createServer } from 'http';
 import initSocket from "./infrastructure/sockets/socketInit";
 import configureSocketsEvents from "./infrastructure/sockets";
 import configureExpressRoutes from "./infrastructure/router";
+import { setupSwagger } from "./infrastructure/docs/swagger";
 import "./infrastructure/model/associations";
 
 
@@ -19,6 +20,7 @@ class Server {
         this.httpServer = createServer(this.app);
         this.socketAdapter = initSocket(this.httpServer);
         this.config();
+        this.docsConfig();
         this.socketConfig();
         this.routerConfig();
     }
@@ -35,6 +37,10 @@ class Server {
 
     private routerConfig() {
         configureExpressRoutes(this.app, this.socketAdapter);
+    }
+
+    private swaggerConfig() {
+        setupSwagger(this.app);
     }
 
     public start = (port: number) => {
