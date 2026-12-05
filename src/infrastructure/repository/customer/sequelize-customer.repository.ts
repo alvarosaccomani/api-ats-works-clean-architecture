@@ -6,6 +6,19 @@ import { DbErrorHandler } from '../../utils/db-error-handler';
 import { SequelizeRoute } from "../../model/route/route.model";
 import { SequelizeAddress } from "../../model/address/address.model";
 import { SequelizeCustomerRoute } from "../../model/customer-route/customer-route.model";
+import { buildSafeOrder, sanitizeSortDirection } from '../../utils/safe-order';
+
+const ALLOWED_CUSTOMER_ORDER_COLUMNS = [
+    'cus_uuid',
+    'cus_fullname',
+    'cus_email',
+    'cus_phone',
+    'cus_dateofbirth',
+    'cus_order',
+    'cus_active',
+    'cus_createdat',
+    'cus_updatedat',
+] as const;
 
 export class SequelizeRepository implements CustomerRepository {
     async getCustomers(cmp_uuid: string, cus_fullname: string | undefined, cus_email: string | undefined, rou_uuid: string | undefined, field_order: string | undefined, cus_orderby: string | undefined): Promise<CustomerEntity[] | null> {
@@ -98,14 +111,13 @@ export class SequelizeRepository implements CustomerRepository {
                     'SequelizeCustomer.cus_updatedat'
                 ],
                 order: [
-                    [
-                        Sequelize.col(
-                            field_order && field_order !== 'rou_order' 
-                                ? field_order 
-                                : 'cus_fullname'
-                        ), 
-                        cus_orderby || 'ASC'
-                    ]
+                    buildSafeOrder(
+                        field_order && field_order !== 'rou_order' ? field_order : undefined,
+                        cus_orderby,
+                        ALLOWED_CUSTOMER_ORDER_COLUMNS,
+                        'cus_fullname',
+                        'ASC'
+                    )
                 ]
             });
             if(!customersDb) {
@@ -150,11 +162,12 @@ export class SequelizeRepository implements CustomerRepository {
                 };
             });
 
+            const safeDirection = sanitizeSortDirection(cus_orderby, 'ASC');
             if (field_order === 'rou_order') {
                 customers.sort((a: any, b: any) => {
                     const orderA = a.rou?.rou_order ?? 999999;
                     const orderB = b.rou?.rou_order ?? 999999;
-                    if (cus_orderby === 'DESC') {
+                    if (safeDirection === 'DESC') {
                         return orderB - orderA;
                     }
                     return orderA - orderB;
@@ -163,7 +176,7 @@ export class SequelizeRepository implements CustomerRepository {
                 customers.sort((a: any, b: any) => {
                     const orderA = a.cus_order ?? 999999;
                     const orderB = b.cus_order ?? 999999;
-                    if (cus_orderby === 'DESC') {
+                    if (safeDirection === 'DESC') {
                         return orderB - orderA;
                     }
                     return orderA - orderB;

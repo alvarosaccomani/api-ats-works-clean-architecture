@@ -17,6 +17,31 @@ import { SequelizeDataType } from "../../model/data-type/data-type.model";
 import { SequelizeWorkAttachment } from '../../model/work-attachment/work-attachment.model';
 import { SequelizeWorkHistory } from '../../model/work-history/work-history.model';
 import { v4 as uuid } from 'uuid';
+import { buildSafeOrder } from '../../utils/safe-order';
+
+const ALLOWED_WORK_BASE_ORDER_COLUMNS = [
+    'wrk_uuid',
+    'wrk_description',
+    'wrk_workdate',
+    'wrk_workdateinit',
+    'wrk_workdatefinish',
+    'wrks_uuid',
+    'wrk_customer',
+    'wrk_address',
+    'wrk_phone',
+    'wrk_route',
+    'wrk_order',
+    'wrk_defaultroute',
+    'wrk_createdat',
+    'wrk_updatedat',
+    'wrks_name',
+] as const;
+
+const ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS = [
+    ...ALLOWED_WORK_BASE_ORDER_COLUMNS,
+    'rou_order',
+    'cus_fullname',
+] as const;
 
 export class SequelizeRepository implements WorkRepository {
     async startTransaction(): Promise<any> {
@@ -137,10 +162,13 @@ export class SequelizeRepository implements WorkRepository {
                     }
                 ],
                 order: [
-                    [
-                        Sequelize.col(field_order ? field_order : 'wrk_workdate'), 
-                        wrk_orderby ? wrk_orderby : 'ASC'
-                    ]
+                    buildSafeOrder(
+                        field_order,
+                        wrk_orderby,
+                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
+                        'wrk_workdate',
+                        'ASC'
+                    )
                 ]
             });
             if(!works) {
@@ -509,10 +537,13 @@ export class SequelizeRepository implements WorkRepository {
                     }
                 ],
                 order: [
-                    [
-                        Sequelize.col(field_order ? field_order : 'wrk_workdate'), 
-                        wrk_orderby ? wrk_orderby : 'ASC'
-                    ]
+                    buildSafeOrder(
+                        field_order,
+                        wrk_orderby,
+                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
+                        'wrk_workdate',
+                        'ASC'
+                    )
                 ]
             });
             return works;
@@ -612,10 +643,13 @@ export class SequelizeRepository implements WorkRepository {
                     }
                 ],
                 order: [
-                    [
-                        Sequelize.col(field_order ? field_order : 'wrk_workdate'), 
-                        wrk_orderby ? wrk_orderby : 'ASC'
-                    ]
+                    buildSafeOrder(
+                        field_order,
+                        wrk_orderby,
+                        ALLOWED_WORK_BASE_ORDER_COLUMNS,
+                        'wrk_workdate',
+                        'ASC'
+                    )
                 ]
             });
             return works;
@@ -706,10 +740,13 @@ export class SequelizeRepository implements WorkRepository {
                     }
                 ],
                 order: [
-                    [
-                        Sequelize.col(field_order ? field_order : 'wrk_workdate'), 
-                        wrk_orderby ? wrk_orderby : 'ASC'
-                    ]
+                    buildSafeOrder(
+                        field_order,
+                        wrk_orderby,
+                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
+                        'wrk_workdate',
+                        'ASC'
+                    )
                 ]
             });
             return works;
@@ -830,10 +867,13 @@ export class SequelizeRepository implements WorkRepository {
                     }
                 ],
                 order: [
-                    [
-                        Sequelize.col(field_order ? field_order : 'wrk_workdate'),
-                        wrk_orderby ? wrk_orderby : 'ASC'
-                    ],
+                    buildSafeOrder(
+                        field_order,
+                        wrk_orderby,
+                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
+                        'wrk_workdate',
+                        'ASC'
+                    ),
                     [Sequelize.col('workDetails.wrkd_order'), 'ASC']
                 ]
             });

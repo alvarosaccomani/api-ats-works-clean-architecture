@@ -3,6 +3,15 @@ import { ItemRepository } from "../../../domain/item/item.repository";
 import { SequelizeItem } from "../../model/item/item.model";
 import { Sequelize, Op } from "sequelize";
 import { DbErrorHandler } from '../../utils/db-error-handler';
+import { buildSafeOrder } from '../../utils/safe-order';
+
+const ALLOWED_ITEM_ORDER_COLUMNS = [
+    'itm_uuid',
+    'itm_name',
+    'itm_description',
+    'itm_createdat',
+    'itm_updatedat',
+] as const;
 
 export class SequelizeRepository implements ItemRepository {
     async getItems(itm_name: string | undefined, itm_description: string | undefined, field_order: string | undefined, itm_orderby: string | undefined): Promise<ItemEntity[] | null> {
@@ -16,7 +25,7 @@ export class SequelizeRepository implements ItemRepository {
             }
             const items = await SequelizeItem.findAll({ 
                 where,
-                order: [[Sequelize.col(field_order || 'itm_name'), itm_orderby || 'ASC']]
+                order: [buildSafeOrder(field_order, itm_orderby, ALLOWED_ITEM_ORDER_COLUMNS, 'itm_name', 'ASC')]
             });
             if(!items) {
                 throw new Error(`No hay items`)

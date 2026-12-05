@@ -5,6 +5,19 @@ import { SequelizeMenu } from "../../model/menu/menu.model";
 import { SequelizePermission } from "../../model/permission/permission.model";
 import { SequelizeRolPermission } from "../../model/rol-permission/rol-permission.model";
 import { SequelizeRol } from "../../model/rol/rol.model";
+import { buildSafeOrder } from "../../utils/safe-order";
+
+const ALLOWED_MENU_ORDER_COLUMNS = [
+    'mnu_uuid',
+    'mnu_cod',
+    'mnu_title',
+    'mnu_description',
+    'mnu_route',
+    'mnu_order',
+    'mnu_active',
+    'mnu_createdat',
+    'mnu_updatedat',
+] as const;
 
 const includePermissions = [
     {
@@ -35,11 +48,9 @@ export class SequelizeRepository implements MenuRepository {
             if (mnu_showondashboard !== undefined) {
                 where.mnu_showondashboard = mnu_showondashboard;
             }
-            const orderField = field_order || 'mnu_order';
-            const orderDirection = mnu_orderby || 'ASC';
             return await SequelizeMenu.findAll({ 
                 where,
-                order: [[orderField, orderDirection]]
+                order: [buildSafeOrder(field_order, mnu_orderby, ALLOWED_MENU_ORDER_COLUMNS, 'mnu_order', 'ASC')]
             });
         } catch (error: any) {
             console.error('Error en getMenus:', error.message);
