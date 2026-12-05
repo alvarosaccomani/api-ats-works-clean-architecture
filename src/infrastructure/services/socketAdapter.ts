@@ -13,8 +13,14 @@ class SocketAdapter {
     });
   }
 
-  emitEvent(eventName: string, data: any) {
-    this.io.emit(eventName, data);
+  emitEvent(eventName: string, data: any, cmpUuid?: string) {
+    const targetCmp = cmpUuid || data?.cmp_uuid || data?.work?.cmp_uuid || data?.customer?.cmp_uuid;
+    if (typeof targetCmp !== 'string' || targetCmp.trim().length === 0) {
+      console.warn(`[SocketAdapter] Skipping event "${eventName}": missing cmp_uuid for tenant room isolation.`);
+      return;
+    }
+
+    this.io.to(`company:${targetCmp.trim()}`).emit(eventName, data);
   }
 
 }

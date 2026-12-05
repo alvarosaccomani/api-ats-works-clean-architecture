@@ -93,6 +93,9 @@ export class UserRolCompanyController {
                 });
             }
             const userRolCompany = await this.userRolCompanyUseCase.createUserRolCompany(body)
+            if (cmp_uuid) {
+                this.socketAdapter.emitEvent('user_created', { cmp_uuid, usr_uuid, userRolCompany }, cmp_uuid);
+            }
             return res.status(200).json({
                 success: true,
                 message: 'User rol company insertado.',
@@ -110,6 +113,9 @@ export class UserRolCompanyController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid;
+            const usr_uuid = req.params.usr_uuid || req.body.usr_uuid;
+            const rol_uuid = req.params.rol_uuid || req.body.rol_uuid;
             const update = req.body;
             if(!update.cmpitm_name) {
                 return res.status(400).json({
@@ -118,7 +124,7 @@ export class UserRolCompanyController {
                     error: 'Debe proporcionar un Nombre para el user rol company.'
                 })
             };
-            const userRolCompanyByName = await this.userRolCompanyUseCase.getDetailUserRolCompany(update.cmp_uuid, update.usr_uuid, update.rol_uuid);
+            const userRolCompanyByName = await this.userRolCompanyUseCase.getDetailUserRolCompany(cmp_uuid, usr_uuid, rol_uuid);
             if(userRolCompanyByName) {
                 return res.status(400).json({
                     success: false,
@@ -126,7 +132,7 @@ export class UserRolCompanyController {
                     error: `El nombre ${update.cmpitm_name} de user rol company ya existe.`
                 });
             }
-            const userRolCompany = await this.userRolCompanyUseCase.updateUserRolCompany(update.cmp_uuid, update.usr_uuid, update.rol_uuid, update)
+            const userRolCompany = await this.userRolCompanyUseCase.updateUserRolCompany(cmp_uuid, usr_uuid, rol_uuid, update)
             return res.status(200).json({
                 success: true,
                 message: 'User rol company actualizado.',
@@ -155,6 +161,7 @@ export class UserRolCompanyController {
                 });
             };
             const userRolCompany = await this.userRolCompanyUseCase.deleteUserRolCompany(cmp_uuid, usr_uuid, rol_uuid)
+            this.socketAdapter.emitEvent('user_deleted', { cmp_uuid, usr_uuid }, cmp_uuid);
             return res.status(200).json({
                 success: true,
                 message: 'User rol company eliminado.',

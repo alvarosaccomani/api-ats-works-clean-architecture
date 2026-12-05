@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { UserUseCase } from "../../../application/user/user-use-case";
 import SocketAdapter from "../../services/socketAdapter";
 import { paginator } from "../../services/paginator.service";
+import { SequelizeUserRolCompany } from "../../model/user-rol-company/user-rol-company.model";
+import { hasCompanyAccess } from "../../middleware/tenant.middleware";
 
 export class UserController {
     constructor(private userUseCase: UserUseCase, private socketAdapter: SocketAdapter) {
@@ -69,8 +71,9 @@ export class UserController {
         }
     }
 
-    public async insertCtrl({ body }: Request, res: Response) {
+    public async insertCtrl(req: Request, res: Response) {
         try {
+            const { body } = req;
             const usr_nick = body.usr_nick;
             const usr_email = body.usr_email;        
             if(!usr_nick) {
@@ -96,7 +99,19 @@ export class UserController {
                 });
             }
             const user = await this.userUseCase.registerUser(body)
-            this.socketAdapter.emitEvent('user_created', { user });
+            const cmp_uuid =
+                typeof body.cmp_uuid === 'string' && body.cmp_uuid.trim()
+                    ? body.cmp_uuid.trim()
+                    : undefined;
+            if (cmp_uuid) {
+                const actorUuid = (req as any).user?.usr_uuid;
+                const verified =
+                    (req as any).verifiedCmpUuids?.has(cmp_uuid) ||
+                    (actorUuid ? await hasCompanyAccess(actorUuid, cmp_uuid) : false);
+                if (verified) {
+                    this.socketAdapter.emitEvent('user_created', { cmp_uuid, user }, cmp_uuid);
+                }
+            }
             return res.status(200).json({
                 success: true,
                 message: 'Usuario insertado.',
@@ -156,8 +171,17 @@ export class UserController {
                     error: 'Debe proporcionar un Id de usuario.'
                 });
             };
+            const memberships = await SequelizeUserRolCompany.findAll({
+                where: { usr_uuid },
+                attributes: ['cmp_uuid'],
+            });
+            const companyUuids = Array.from(
+                new Set(memberships.map((m) => m.cmp_uuid).filter((id): id is string => Boolean(id)))
+            );
             const user = await this.userUseCase.deleteUser(usr_uuid)
-            this.socketAdapter.emitEvent('user_deleted', { usr_uuid });
+            for (const cmp_uuid of companyUuids) {
+                this.socketAdapter.emitEvent('user_deleted', { cmp_uuid, usr_uuid }, cmp_uuid);
+            }
             return res.status(200).json({
                 success: true,
                 message: 'Usuario eliminado.',

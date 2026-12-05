@@ -94,7 +94,7 @@ export class WorkController {
                 });
             }
             const work = await this.workUseCase.createWork(body)
-            this.socketAdapter.emitEvent('work_created', { cmp_uuid, work });
+            this.socketAdapter.emitEvent('work_created', { cmp_uuid, work }, cmp_uuid);
             return res.status(200).json({
                 success: true,
                 message: 'Work insertado.',
@@ -112,9 +112,11 @@ export class WorkController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid || req.body?.cmp_uuid;
+            const wrk_uuid = req.params.wrk_uuid || req.body?.wrk_uuid;
             const update = req.body;
-            const work = await this.workUseCase.updateWork(update.cmp_uuid, update.wrk_uuid, update)
-            this.socketAdapter.emitEvent('work_updated', { cmp_uuid: update.cmp_uuid, work });
+            const work = await this.workUseCase.updateWork(cmp_uuid, wrk_uuid, update)
+            this.socketAdapter.emitEvent('work_updated', { cmp_uuid, work }, cmp_uuid);
             return res.status(200).json({
                 success: true,
                 message: 'Work actualizado.',
@@ -142,7 +144,7 @@ export class WorkController {
                 });
             };
             const work = await this.workUseCase.deleteWork(cmp_uuid, wrk_uuid)
-            this.socketAdapter.emitEvent('work_deleted', { cmp_uuid, wrk_uuid });
+            this.socketAdapter.emitEvent('work_deleted', { cmp_uuid, wrk_uuid }, cmp_uuid);
             return res.status(200).json({
                 success: true,
                 message: 'Work eliminado.',
@@ -334,7 +336,7 @@ export class WorkController {
 
             await this.workUseCase.updateWorksOrder(cmp_uuid, orders);
 
-            this.socketAdapter.emitEvent('works_bulk_ordered', { cmp_uuid });
+            this.socketAdapter.emitEvent('works_bulk_ordered', { cmp_uuid }, cmp_uuid);
 
             return res.status(200).json({
                 success: true,
