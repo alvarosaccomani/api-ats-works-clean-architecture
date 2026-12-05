@@ -1,5 +1,4 @@
 import express from 'express';
-import bodyParser from 'body-parser';
 import cors from "cors";
 import { createServer } from 'http';
 import initSocket from "./infrastructure/sockets/socketInit";
@@ -9,6 +8,7 @@ import { setupSwagger } from "./infrastructure/docs/swagger";
 import { getAllowedOrigins, getBaseUrlApi } from "./infrastructure/config/security.config";
 import { globalAuthMiddleware } from "./infrastructure/middleware/auth.middleware";
 import { tenantBodyMiddleware, tenantParamMiddleware } from "./infrastructure/middleware/tenant.middleware";
+import { syncDatabaseIfEnabled } from "./infrastructure/db/sequelize";
 import "./infrastructure/model/associations";
 
 
@@ -25,14 +25,18 @@ class Server {
         this.config();
         this.swaggerConfig();
         this.securityConfig();
-        this.socketConfig();
-        this.routerConfig();
+    }
+
+    public async init(): Promise<void> {
+        await this.socketConfig();
+        await this.routerConfig();
+        await syncDatabaseIfEnabled();
     }
 
     private config() {
         const allowedOrigins = getAllowedOrigins();
-        this.app.use(bodyParser.urlencoded({ extended: true }));
-        this.app.use(bodyParser.json({ limit: '20mb' })); // 100kb default
+        this.app.use(express.urlencoded({ extended: true }));
+        this.app.use(express.json({ limit: '20mb' }));
         this.app.use(cors({
             origin: (origin, callback) => {
                 if (!origin || allowedOrigins.includes(origin)) {
@@ -53,23 +57,23 @@ class Server {
         this.app.param('cmp_uuid', tenantParamMiddleware);
     }
 
-    private socketConfig() {
-        configureSocketsEvents(this.socketAdapter);
+    private async socketConfig(): Promise<void> {
+        await configureSocketsEvents(this.socketAdapter);
     }
 
-    private routerConfig() {
-        configureExpressRoutes(this.app, this.socketAdapter);
+    private async routerConfig(): Promise<void> {
+        await configureExpressRoutes(this.app, this.socketAdapter);
     }
 
     private swaggerConfig() {
         setupSwagger(this.app);
     }
 
-    public start = (port: number) => {
+    public start = (port: number): Promise<number> => {
         return new Promise((resolve, reject) => {
             this.httpServer.listen(port, () => {
                 resolve(port);
-            }).on('error', (err: Object) => reject(err));
+            }).on('error', (err: Error) => reject(err));
         });
     }
 }

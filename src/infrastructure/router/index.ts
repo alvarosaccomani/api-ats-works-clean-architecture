@@ -4,30 +4,28 @@ import SocketAdapter from "../services/socketAdapter";
 
 const PATH_ROUTES = __dirname;
 
-function removeExtension(fileName: string): string {
-  const cleanFileName = <string>fileName.split(".").shift();
-  return cleanFileName;
-}
+type RouteRegistrar = (app: Express, socketAdapter: SocketAdapter) => void;
 
-/**
- *
- * @param file tracks.ts
- */
-function loadRouter(app: Express, socketAdapter: SocketAdapter, file: string): void {  
-    const name = removeExtension(file);
-    if (name !== "index" && name !== "") {
-      import(`./${file}/${file}.route`)
-        .then((routerModule) => {
-          console.log("cargado", name);
-          routerModule.default(app, socketAdapter)
-         })
-        .catch((err) => {
-          console.info(err);
-         });
-    }
-}
-function configureExpressRoutes(app: Express, socketAdapter: SocketAdapter): void {
-  readdirSync(PATH_ROUTES).filter( async (file) => loadRouter(app, socketAdapter, file));
+async function configureExpressRoutes(app: Express, socketAdapter: SocketAdapter): Promise<void> {
+  const routeDirs = readdirSync(PATH_ROUTES, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b));
+
+  const loadedModules = await Promise.all(
+    routeDirs.map(async (dir) => {
+      const modulePath = `./${dir}/${dir}.route`;
+      const routerModule = (await import(modulePath)) as { default?: RouteRegistrar };
+      if (typeof routerModule.default !== "function") {
+        throw new Error(`Route module "${modulePath}" does not export a default registration function.`);
+      }
+      return { register: routerModule.default };
+    })
+  );
+
+  for (const { register } of loadedModules) {
+    register(app, socketAdapter);
+  }
 }
 
 export default configureExpressRoutes;
