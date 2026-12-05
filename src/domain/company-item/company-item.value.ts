@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { CompanyItemEntity } from "./company-item.entity";
 
@@ -24,7 +24,7 @@ export class CompanyItemValue implements CompanyItemEntity {
         }) {
         this.cmp_uuid = cmp_uuid;
         this.itm_uuid = itm_uuid;
-        this.cmpitm_uuid = uuid();
+        this.cmpitm_uuid = resolveUuid(cmpitm_uuid);
         this.cmpitm_createdat = cmpitm_createdat ?? moment().toDate();
         this.cmpitm_updatedat = cmpitm_updatedat ?? moment().toDate();
     }

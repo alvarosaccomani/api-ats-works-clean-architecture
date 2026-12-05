@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { ModelItemEntity } from "./model-item.entity";
 import { DetailModelItemEntity } from "../detail-model-item/detail-model-item.entity";
@@ -41,7 +41,7 @@ export class ModelItemValue implements ModelItemEntity {
         this.cmp_uuid = cmp_uuid;
         this.itm_uuid = itm_uuid;
         this.cmpitm_uuid = cmpitm_uuid;
-        this.mitm_uuid = uuid();
+        this.mitm_uuid = resolveUuid(mitm_uuid);
         this.mitm_name = mitm_name;
         this.mitm_description = mitm_description;
         this.mitm_active = mitm_active;

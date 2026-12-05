@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { PaymentMethodEntity } from "./payment-method.entity";
 
@@ -35,7 +35,7 @@ export class PaymentMethodValue implements PaymentMethodEntity {
             pmt_updatedat?: Date
         }) {
         this.cmp_uuid = cmp_uuid;
-        this.pmt_uuid = uuid();
+        this.pmt_uuid = resolveUuid(pmt_uuid);
         this.pmt_name = pmt_name;
         this.pmt_order = pmt_order;
         this.pmt_bkcolor = pmt_bkcolor;  

@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { RouteEntity } from "./route.entity";
 
@@ -38,7 +38,7 @@ export class RouteValue implements RouteEntity {
             rou_updatedat?: Date
         }) {
         this.cmp_uuid = cmp_uuid;
-        this.rou_uuid = uuid();
+        this.rou_uuid = resolveUuid(rou_uuid);
         this.rou_name = rou_name;
         this.rou_order = rou_order;
         this.rou_description = rou_description;

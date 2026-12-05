@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { ResourceModuleEntity } from "./resource-module.entity";
 
@@ -22,7 +22,7 @@ export class ResourceModuleValue implements ResourceModuleEntity {
             remo_createdat?: Date,
             remo_updatedat?: Date
         }) {
-        this.remo_uuid = uuid();
+        this.remo_uuid = resolveUuid(remo_uuid);
         this.remo_name = remo_name;
         this.remo_description = remo_description;
         this.remo_createdat = remo_createdat ?? moment().toDate();

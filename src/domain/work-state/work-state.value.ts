@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { WorkStateEntity } from "./work-state.entity";
 
@@ -32,7 +32,7 @@ export class WorkStateValue implements WorkStateEntity {
             wrks_updatedat?: Date
         }) {
         this.cmp_uuid = cmp_uuid;
-        this.wrks_uuid = uuid();
+        this.wrks_uuid = resolveUuid(wrks_uuid);
         this.wrks_name = wrks_name;
         this.wrks_description = wrks_description;
         this.wrks_bkcolor = wrks_bkcolor;

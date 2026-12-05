@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { WorkAttachmentEntity } from "./work-attachment.entity";
 
@@ -30,7 +30,7 @@ export class WorkAttachmentValue implements WorkAttachmentEntity {
         }) {
         this.cmp_uuid = cmp_uuid;
         this.wrk_uuid = wrk_uuid;
-        this.wrka_uuid = uuid();
+        this.wrka_uuid = resolveUuid(wrka_uuid);
         this.wrka_attachmenttype = wrka_attachmenttype;
         this.wrka_filepath = wrka_filepath;
         this.wrka_createdat = wrka_createdat ?? moment().toDate();

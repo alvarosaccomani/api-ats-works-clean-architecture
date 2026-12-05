@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { UserRolCompanySettingEntity } from "./user-rol-company-setting.entity";
 
@@ -49,7 +49,7 @@ export class UserRolCompanySettingValue implements UserRolCompanySettingEntity {
         this.cmp_uuid = cmp_uuid;
         this.usr_uuid = usr_uuid;
         this.rol_uuid = rol_uuid;
-        this.usrrolcmpset_uuid = usrrolcmpset_uuid ?? uuid();
+        this.usrrolcmpset_uuid = resolveUuid(usrrolcmpset_uuid);
         this.usrrolcmpset_key = usrrolcmpset_key;    
         this.usrrolcmpset_parameter = usrrolcmpset_parameter;
         this.usrrolcmpset_description = usrrolcmpset_description;

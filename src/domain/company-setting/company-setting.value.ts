@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { CompanySettingEntity } from "./company-setting.entity";
 
@@ -41,7 +41,7 @@ export class CompanySettingValue implements CompanySettingEntity {
             cmps_updatedat?: Date
         }) {
         this.cmp_uuid = cmp_uuid;
-        this.cmps_uuid = uuid();
+        this.cmps_uuid = resolveUuid(cmps_uuid);
         this.cmps_key = cmps_key;    
         this.cmps_parameter = cmps_parameter;
         this.cmps_description = cmps_description;

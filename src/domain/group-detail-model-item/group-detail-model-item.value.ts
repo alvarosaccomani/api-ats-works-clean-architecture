@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { GroupDetailModelItemEntity } from "./group-detail-model-item.entity";
 
@@ -47,7 +47,7 @@ export class GroupDetailModelItemValue implements GroupDetailModelItemEntity {
         this.itm_uuid = itm_uuid;
         this.cmpitm_uuid = cmpitm_uuid;
         this.mitm_uuid = mitm_uuid;
-        this.gdmitm_uuid = uuid();
+        this.gdmitm_uuid = resolveUuid(gdmitm_uuid);
         this.gdmitm_key = gdmitm_key;
         this.gdmitm_name = gdmitm_name;
         this.gdmitm_description = gdmitm_description;

@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { MenuEntity } from "./menu.entity";
 
@@ -58,7 +58,7 @@ export class MenuValue implements MenuEntity {
             mnu_dashboardicon?: string | null,
             mnu_dashboardtitle?: string | null
         }) {
-        this.mnu_uuid = uuid();
+        this.mnu_uuid = resolveUuid(mnu_uuid);
         this.mnu_parent_uuid = mnu_parent_uuid;
         this.mnu_cod = mnu_cod;
         this.mnu_title = mnu_title;

@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { WorkHistoryEntity } from "./work-history.entity";
 
@@ -42,7 +42,7 @@ export class WorkHistoryValue implements WorkHistoryEntity {
         }) {
         this.cmp_uuid = cmp_uuid;
         this.wrk_uuid = wrk_uuid;
-        this.wrkh_uuid = wrkh_uuid ?? uuid();
+        this.wrkh_uuid = resolveUuid(wrkh_uuid);
         this.wrks_uuid = wrks_uuid;
         this.usr_uuid = usr_uuid;
         this.wrkh_olddate = wrkh_olddate ?? null;

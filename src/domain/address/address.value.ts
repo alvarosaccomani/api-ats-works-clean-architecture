@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { AddressEntity } from "./address.entity";
 
@@ -50,7 +50,7 @@ export class AddressValue implements AddressEntity {
             adr_updatedat?: Date
         }) {
         this.cmp_uuid = cmp_uuid;
-        this.adr_uuid = uuid();
+        this.adr_uuid = resolveUuid(adr_uuid);
         this.cus_uuid = cus_uuid;
         this.adr_address = adr_address;
         this.adr_lat = adr_lat;

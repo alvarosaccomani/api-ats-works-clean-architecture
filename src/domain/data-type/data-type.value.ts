@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { DataTypeEntity } from "./data-type.entity";
 
@@ -28,7 +28,7 @@ export class DataTypeValue implements DataTypeEntity {
             dtp_createdat?: Date,
             dtp_updatedat?: Date
         }) {
-        this.dtp_uuid = uuid();
+        this.dtp_uuid = resolveUuid(dtp_uuid);
         this.dtp_cod = dtp_cod;
         this.dtp_name = dtp_name;
         this.dtp_description = dtp_description,

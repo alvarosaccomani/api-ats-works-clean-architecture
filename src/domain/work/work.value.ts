@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { WorkEntity } from "./work.entity";
 import { WorkDetailEntity } from "../work-detail/work-detail.entity";
@@ -64,7 +64,7 @@ export class WorkValue implements WorkEntity {
         wrk_defaultroute
     }: {
         cmp_uuid: string,
-        wrk_uuid: string,
+        wrk_uuid?: string,
         adr_uuid: string,
         wrk_description: string,
         wrk_workdate: Date,
@@ -93,7 +93,7 @@ export class WorkValue implements WorkEntity {
         wrk_defaultroute?: string
     }) {
         this.cmp_uuid = cmp_uuid;
-        this.wrk_uuid = uuid();
+        this.wrk_uuid = resolveUuid(wrk_uuid);
         this.adr_uuid = adr_uuid;
         this.wrk_description = wrk_description;
         this.wrk_workdate = wrk_workdate;

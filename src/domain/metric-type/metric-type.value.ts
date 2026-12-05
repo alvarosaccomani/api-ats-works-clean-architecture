@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { MetricTypeEntity } from "./metric-type.entity";
 
@@ -28,7 +28,7 @@ export class MetricTypeValue implements MetricTypeEntity {
             mety_createdat?: Date,
             mety_updatedat?: Date
         }) {
-        this.mety_uuid = uuid();
+        this.mety_uuid = resolveUuid(mety_uuid);
         this.mety_cod = mety_cod;
         this.mety_name = mety_name;
         this.mety_description = mety_description,

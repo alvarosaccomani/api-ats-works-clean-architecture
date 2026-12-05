@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { ResourceTypeEntity } from "./resource-type.entity";
 
@@ -22,7 +22,7 @@ export class ResourceTypeValue implements ResourceTypeEntity {
             rety_createdat?: Date,
             rety_updatedat?: Date
         }) {
-        this.rety_uuid = uuid();
+        this.rety_uuid = resolveUuid(rety_uuid);
         this.rety_name = rety_name;
         this.rety_description = rety_description;
         this.rety_createdat = rety_createdat ?? moment().toDate();

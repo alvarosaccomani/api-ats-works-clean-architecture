@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { WorkDetailEntity } from "./work-detail.entity";
 
@@ -54,7 +54,7 @@ export class WorkDetailValue implements WorkDetailEntity {
         }) {
         this.cmp_uuid = cmp_uuid;
         this.wrk_uuid = wrk_uuid;
-        this.wrkd_uuid = uuid();
+        this.wrkd_uuid = resolveUuid(wrkd_uuid);
         this.wrkd_key = wrkd_key;
         this.wrkd_name = wrkd_name;
         this.wrkd_description = wrkd_description;

@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { PermissionEntity } from "./permission.entity";
 
@@ -28,7 +28,7 @@ export class PermissionValue implements PermissionEntity {
             per_createdat?: Date,
             per_updatedat?: Date
         }) {
-        this.per_uuid = uuid();
+        this.per_uuid = resolveUuid(per_uuid);
         this.per_slug = per_slug;
         this.per_description = per_description;
         this.rety_uuid = rety_uuid;

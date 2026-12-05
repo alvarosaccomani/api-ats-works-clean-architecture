@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { RolEntity } from "./rol.entity";
 
@@ -19,7 +19,7 @@ export class RolValue implements RolEntity {
             rol_createdat?: Date,
             rol_updatedat?: Date
         }) {
-        this.rol_uuid = uuid();
+        this.rol_uuid = resolveUuid(rol_uuid);
         this.rol_name = rol_name;
         this.rol_createdat = rol_createdat ?? moment().toDate();
         this.rol_updatedat = rol_updatedat ?? moment().toDate();

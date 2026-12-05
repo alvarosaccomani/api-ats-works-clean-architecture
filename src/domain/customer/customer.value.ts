@@ -1,4 +1,4 @@
-import { v4 as uuid } from "uuid";
+import { resolveUuid } from "../shared/uuid.helper";
 import moment from 'moment';
 import { CustomerEntity } from "./customer.entity";
 
@@ -56,7 +56,7 @@ export class CustomerValue implements CustomerEntity {
             cus_updatedat?: Date
         }) {
         this.cmp_uuid = cmp_uuid;
-        this.cus_uuid = uuid();
+        this.cus_uuid = resolveUuid(cus_uuid);
         this.cus_fullname = cus_fullname;
         this.cus_email = cus_email;
         this.cus_phone = cus_phone;
