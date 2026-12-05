@@ -108,6 +108,9 @@ export class CompanyItemController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid;
+            const itm_uuid = req.params.itm_uuid || req.body.itm_uuid;
+            const cmpitm_uuid = req.params.cmpitm_uuid || req.body.cmpitm_uuid;
             const update = req.body;
             if(!update.cmp_name) {
                 return res.status(400).json({
@@ -116,7 +119,7 @@ export class CompanyItemController {
                     error: 'Debe proporcionar un Nombre para el company item.'
                 })
             };
-            const companyItemByName = await this.companyItemUseCase.getDetailCompanyItem(update.cmp_uuid, update.itm_uuid, update.cmpitm_uuid);
+            const companyItemByName = await this.companyItemUseCase.getDetailCompanyItem(cmp_uuid, itm_uuid, cmpitm_uuid);
             if(companyItemByName) {
                 return res.status(400).json({
                     success: false,
@@ -124,7 +127,7 @@ export class CompanyItemController {
                     error: `El nombre ${update.cmp_name} de company item ya existe.`
                 });
             }
-            const companyItem = await this.companyItemUseCase.updateCompanyItem(update.cmp_uuid, update.itm_uuid, update.cmpitm_uuid, update)
+            const companyItem = await this.companyItemUseCase.updateCompanyItem(cmp_uuid, itm_uuid, cmpitm_uuid, update)
             return res.status(200).json({
                 success: true,
                 message: 'Company Item actualizado.',

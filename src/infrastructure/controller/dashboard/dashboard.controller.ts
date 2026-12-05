@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { DashboardUseCase } from "../../../application/dashboard/dashboard-use-case";
 import SocketAdapter from "../../services/socketAdapter";
+import { isPlatformAdmin } from "../../middleware/tenant.middleware";
 
 export class DashboardController {
     constructor(private dashboardUseCase: DashboardUseCase, private socketAdapter: SocketAdapter) {
@@ -10,7 +11,25 @@ export class DashboardController {
 
     public async getAllCtrl(req: Request, res: Response) {
         try {
-            const cmp_uuid = req.params.cmp_uuid;
+            const rawCmpUuid = req.params.cmp_uuid?.trim();
+            const isMissingCmp =
+                !rawCmpUuid ||
+                rawCmpUuid.toLowerCase() === 'null' ||
+                rawCmpUuid.toLowerCase() === 'undefined';
+
+            if (isMissingCmp) {
+                const usr_uuid = (req as any).user?.usr_uuid;
+                const admin = await isPlatformAdmin(usr_uuid);
+                if (!admin) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Acceso denegado.',
+                        error: 'Acceso denegado: requiere permisos de administrador de plataforma o especificar cmp_uuid.',
+                    });
+                }
+            }
+
+            const cmp_uuid = isMissingCmp ? '' : rawCmpUuid;
             const dashboard = await this.dashboardUseCase.getDashboards(cmp_uuid)
             return res.status(200).send({
                 success: true,

@@ -97,8 +97,11 @@ export class WorkDetailController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid;
+            const wrk_uuid = req.params.wrk_uuid || req.body.wrk_uuid;
+            const wrkd_uuid = req.params.wrkd_uuid || req.body.wrkd_uuid;
             const update = req.body;
-            const workdetail = await this.workDetailUseCase.updateWorkDetail(update.cmp_uuid, update.wrk_uuid, update.wrkd_uuid, update)
+            const workdetail = await this.workDetailUseCase.updateWorkDetail(cmp_uuid, wrk_uuid, wrkd_uuid, update)
             return res.status(200).json({
                 success: true,
                 message: 'WorkDetail actualizado.',

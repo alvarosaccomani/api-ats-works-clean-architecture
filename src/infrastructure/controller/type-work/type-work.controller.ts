@@ -106,8 +106,10 @@ export class TypeWorkController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid;
+            const twrk_uuid = req.params.twrk_uuid || req.body.twrk_uuid;
             const update = req.body;
-            const typeWork = await this.typeWorkUseCase.updateTypeWork(update.cmp_uuid, update.twrk_uuid, update)
+            const typeWork = await this.typeWorkUseCase.updateTypeWork(cmp_uuid, twrk_uuid, update)
             return res.status(200).json({
                 success: true,
                 message: 'Tipo de trabajo actualizado.',

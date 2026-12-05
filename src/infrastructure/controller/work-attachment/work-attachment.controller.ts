@@ -97,8 +97,11 @@ export class WorkAttachmentController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid;
+            const wrk_uuid = req.params.wrk_uuid || req.body.wrk_uuid;
+            const wrka_uuid = req.params.wrka_uuid || req.body.wrka_uuid;
             const update = req.body;
-            const workAttachmentByName = await this.workAttachmentUseCase.getAttachmentWorkAttachment(update.cmp_uuid, update.wrk_uuid, update.wrka_uuid);
+            const workAttachmentByName = await this.workAttachmentUseCase.getAttachmentWorkAttachment(cmp_uuid, wrk_uuid, wrka_uuid);
             if(workAttachmentByName) {
                 return res.status(400).json({
                     success: false,
@@ -106,7 +109,7 @@ export class WorkAttachmentController {
                     error: `El nombre ${update.cmp_name} de work attachment ya existe.`
                 });
             }
-            const workAttachment = await this.workAttachmentUseCase.updateWorkAttachment(update.cmp_uuid, update.wrk_uuid, update.wrka_uuid, update)
+            const workAttachment = await this.workAttachmentUseCase.updateWorkAttachment(cmp_uuid, wrk_uuid, wrka_uuid, update)
             return res.status(200).json({
                 success: true,
                 message: 'Work attachment actualizado.',

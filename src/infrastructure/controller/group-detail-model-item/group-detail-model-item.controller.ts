@@ -112,8 +112,13 @@ export class GroupDetailModelItemController {
 
     public async updateCtrl(req: Request, res: Response) {
         try {
+            const cmp_uuid = req.params.cmp_uuid;
+            const itm_uuid = req.params.itm_uuid || req.body.itm_uuid;
+            const cmpitm_uuid = req.params.cmpitm_uuid || req.body.cmpitm_uuid;
+            const mitm_uuid = req.params.mitm_uuid || req.body.mitm_uuid;
+            const gdmitm_uuid = req.params.gdmitm_uuid || req.body.gdmitm_uuid;
             const update = req.body;
-            const groupDetailModelItem = await this.groupDetailModelItemUseCase.updateGroupDetailModelItem(update.cmp_uuid, update.itm_uuid, update.cmpitm_uuid, update.mitm_uuid, update.gdmitm_uuid, update)
+            const groupDetailModelItem = await this.groupDetailModelItemUseCase.updateGroupDetailModelItem(cmp_uuid, itm_uuid, cmpitm_uuid, mitm_uuid, gdmitm_uuid, update)
             return res.status(200).json({
                 success: true,
                 message: 'Group detail model item actualizado.',
