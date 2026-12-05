@@ -100,8 +100,3 @@ SequelizeMenu.belongsTo(SequelizePermission, {
     targetKey: 'per_uuid',
     as: 'permission'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeMenu.sync();
-}

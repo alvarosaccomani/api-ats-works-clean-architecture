@@ -50,8 +50,3 @@ SequelizeSubscriptionPlan.init({
   updatedAt: 'subp_updatedat',
   tableName: 'subp_subscriptionplans'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeSubscriptionPlan.sync();
-}

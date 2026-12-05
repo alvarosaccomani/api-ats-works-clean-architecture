@@ -249,8 +249,3 @@ SequelizeWork.hasMany(SequelizeWorkAttachment, {
     sourceKey: 'wrk_uuid',
     as: 'workAttachments'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeWork.sync();
-}

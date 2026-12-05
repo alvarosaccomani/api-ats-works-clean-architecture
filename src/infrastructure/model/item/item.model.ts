@@ -39,8 +39,3 @@ SequelizeItem.init({
   updatedAt: 'itm_updatedat',
   tableName: 'itm_items'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeItem.sync();
-}

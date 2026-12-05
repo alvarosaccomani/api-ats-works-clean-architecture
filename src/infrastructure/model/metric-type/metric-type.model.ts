@@ -48,8 +48,3 @@ SequelizeMetricType.init({
   updatedAt: 'mety_updatedat',
   tableName: 'mety_metricstypes'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeMetricType.sync();
-}

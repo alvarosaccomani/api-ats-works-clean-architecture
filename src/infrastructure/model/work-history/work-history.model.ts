@@ -112,8 +112,3 @@ SequelizeWork.hasMany(SequelizeWorkHistory, {
     as: 'workHistories'
 });
 
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeWorkHistory.sync();
-}
-

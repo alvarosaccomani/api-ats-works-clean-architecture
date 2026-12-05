@@ -74,7 +74,3 @@ SequelizeUser.init({
   updatedAt: 'usr_updatedat',
   tableName: 'usr_users'
 });
-
-if (process.env.NODE_ENV !== "production") {
-    SequelizeUser.sync();
-}

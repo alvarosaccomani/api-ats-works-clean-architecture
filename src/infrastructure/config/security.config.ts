@@ -50,6 +50,10 @@ export function isSwaggerEnabled(): boolean {
   return process.env.NODE_ENV !== 'production' || process.env.ENABLE_SWAGGER === 'true';
 }
 
+export function isDbSyncEnabled(): boolean {
+  return process.env.NODE_ENV !== 'production' && process.env.DB_SYNC === 'true';
+}
+
 export function validateSecurityConfig(): void {
   getJwtSecret();
   process.env.BASE_URL_API = getBaseUrlApi();

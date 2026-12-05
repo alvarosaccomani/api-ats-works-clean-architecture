@@ -70,8 +70,3 @@ SequelizeCompanySetting.init({
   updatedAt: 'cmps_updatedat',
   tableName: 'cmps_companiessettings'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeCompanySetting.sync();
-}

@@ -64,8 +64,3 @@ SequelizeModelItem.hasMany(SequelizeDetailModelItem, {
     sourceKey: 'mitm_uuid',
     as: 'detailModelItems'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeModelItem.sync();
-}

@@ -74,8 +74,3 @@ SequelizeGroupDetailModelItem.init({
   updatedAt: 'gdmitm_updatedat',
   tableName: 'gdmitm_groupdetailsmodelsitems'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeGroupDetailModelItem.sync();
-}

@@ -96,8 +96,3 @@ SequelizeUserRolCompanySetting.belongsTo(SequelizeUserRolCompany, {
   targetKey: 'rol_uuid',
   as: 'userRolCompanyRol'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeUserRolCompanySetting.sync();
-}

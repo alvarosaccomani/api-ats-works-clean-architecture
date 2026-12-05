@@ -39,8 +39,3 @@ SequelizeResourceModule.init({
   updatedAt: 'remo_updatedat',
   tableName: 'remo_resourcesmodules'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeResourceModule.sync();
-}

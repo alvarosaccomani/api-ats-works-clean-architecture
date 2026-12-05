@@ -39,8 +39,3 @@ SequelizeResourceType.init({
   updatedAt: 'rety_updatedat',
   tableName: 'rety_resourcestypes'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeResourceType.sync();
-}

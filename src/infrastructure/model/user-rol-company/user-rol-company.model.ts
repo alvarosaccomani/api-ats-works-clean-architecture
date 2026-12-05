@@ -62,8 +62,3 @@ SequelizeUserRolCompany.hasMany(SequelizeRolPermission, {
   sourceKey: 'rol_uuid',
   as: 'rolpers'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeUserRolCompany.sync();
-}

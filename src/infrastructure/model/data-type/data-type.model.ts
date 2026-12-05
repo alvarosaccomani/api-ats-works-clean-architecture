@@ -49,8 +49,3 @@ SequelizeDataType.init({
   updatedAt: 'dtp_updatedat',
   tableName: 'dtp_datatypes'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeDataType.sync();
-}

@@ -43,8 +43,3 @@ SequelizeCompanyItem.belongsTo(SequelizeItem, {
   as: 'itm',
   foreignKey: 'itm_uuid'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeCompanyItem.sync();
-}

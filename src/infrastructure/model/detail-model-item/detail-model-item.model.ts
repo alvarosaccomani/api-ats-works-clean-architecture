@@ -121,8 +121,3 @@ SequelizeDetailModelItem.belongsTo(SequelizeGroupDetailModelItem, {
     targetKey: "gdmitm_uuid",
     as: 'gdmitm'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeDetailModelItem.sync();
-}

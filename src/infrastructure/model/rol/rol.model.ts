@@ -34,8 +34,3 @@ SequelizeRol.init({
   updatedAt: 'rol_updatedat',
   tableName: 'rol_roles'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeRol.sync();
-}

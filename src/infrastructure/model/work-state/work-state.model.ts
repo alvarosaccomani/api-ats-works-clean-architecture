@@ -55,8 +55,3 @@ SequelizeWorkState.init({
   updatedAt: 'wrks_updatedat',
   tableName: 'wrks_workstates'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeWorkState.sync();
-}

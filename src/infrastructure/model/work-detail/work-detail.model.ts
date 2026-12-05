@@ -93,8 +93,3 @@ SequelizeWorkDetail.belongsTo(SequelizeDataType, {
     foreignKey: 'dtp_uuid',
     as: 'dtp'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeWorkDetail.sync();
-}

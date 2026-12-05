@@ -81,13 +81,3 @@ SequelizeWorkDetail.belongsTo(SequelizeMetricType, {
     foreignKey: 'wrkd_metrictype',
     as: 'mety'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeCustomer.sync();
-    SequelizeRoute.sync();
-    SequelizeAddress.sync();
-    SequelizeCustomerRoute.sync();
-    SequelizeMetricType.sync();
-    SequelizeWorkDetail.sync();
-}

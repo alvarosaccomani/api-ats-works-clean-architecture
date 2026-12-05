@@ -63,8 +63,3 @@ SequelizePermission.belongsTo(SequelizeResourceModule, {
     targetKey: "remo_uuid",
     as: 'remo'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizePermission.sync();
-}

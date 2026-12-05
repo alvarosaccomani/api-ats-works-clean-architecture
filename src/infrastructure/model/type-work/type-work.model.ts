@@ -44,8 +44,3 @@ SequelizeTypeWork.init({
   updatedAt: 'twrk_updatedat',
   tableName: 'twrk_typeworks'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizeTypeWork.sync();
-}

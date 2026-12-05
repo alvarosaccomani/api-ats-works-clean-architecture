@@ -60,8 +60,3 @@ SequelizePaymentMethod.init({
   updatedAt: 'pmt_updatedat',
   tableName: 'pmt_paymentmethods'
 });
-
-// Sincronizar (solo en desarrollo)
-if (process.env.NODE_ENV !== "production") {
-    SequelizePaymentMethod.sync();
-}
