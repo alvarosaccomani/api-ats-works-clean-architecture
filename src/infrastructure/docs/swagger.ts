@@ -2,9 +2,10 @@ import { Express, Request, Response } from 'express';
 import swaggerJsDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 import { allSchemas } from './schemas';
+import { getBaseUrlApi, isSwaggerEnabled } from '../config/security.config';
 
 const port = process.env.PORT || '3001';
-const baseUrlApi = process.env.BASE_URL_API || 'api';
+const initialBaseUrlApi = process.env.BASE_URL_API?.trim().replace(/^\/+|\/+$/g, '') || 'api';
 
 const options: swaggerJsDoc.Options = {
   definition: {
@@ -16,7 +17,7 @@ const options: swaggerJsDoc.Options = {
     },
     servers: [
       {
-        url: `http://localhost:${port}/${baseUrlApi}`,
+        url: `http://localhost:${port}/${initialBaseUrlApi}`,
         description: 'Servidor Local con Prefijo API',
       },
       {
@@ -49,6 +50,11 @@ export const specs = swaggerJsDoc(options);
  * Totalmente desacoplado del autoloader dinámico de rutas.
  */
 export function setupSwagger(app: Express): void {
+  if (!isSwaggerEnabled()) {
+    return;
+  }
+
+  const baseUrlApi = getBaseUrlApi();
   const docsPath = `/${baseUrlApi}/api-docs`;
   const jsonPath = `/${baseUrlApi}/api-docs.json`;
 
@@ -57,8 +63,6 @@ export function setupSwagger(app: Express): void {
     res.setHeader('Content-Type', 'application/json');
     res.send(specs);
   });
-
-  console.log(`[Swagger] Documentación activa en http://localhost:${port}${docsPath}`);
 }
 
 export default specs;

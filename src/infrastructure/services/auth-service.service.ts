@@ -1,11 +1,15 @@
 import * as jwt from 'jsonwebtoken';
 import moment from 'moment';
 import { UserEntity } from "../../domain/user/user.entity";
+import { getJwtSecret } from "../config/security.config";
 
 export class AuthService {
     private readonly secretKey: string;
 
-    constructor(secretKey: string) {
+    constructor(secretKey: string = getJwtSecret()) {
+        if (!secretKey || !secretKey.trim()) {
+            throw new Error('JWT secret key is required.');
+        }
         this.secretKey = secretKey;
     }
 

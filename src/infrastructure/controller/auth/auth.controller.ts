@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { AuthUseCase } from "../../../application/auth/auth-use-case";
 import { UserUseCase } from "../../../application/user/user-use-case";
 import { SequelizeUser } from "../../model/user/user.model";
+import { createToken } from "../../services/jwt.service";
+import { getSsoCallbackUrl } from "../../config/security.config";
 
 export class AuthController {
     constructor(
@@ -247,8 +249,7 @@ export class AuthController {
                 localUser = await this.userUseCase.registerUser(newUser);
             }
 
-            const { createToken } = require('../../services/jwt.service');
-            const localToken = createToken(localUser);
+            const localToken = createToken(localUser as any);
 
             return res.status(200).json({
                 success: true,
@@ -284,10 +285,11 @@ export class AuthController {
                 });
             }
 
+            const ssoCallbackUrl = getSsoCallbackUrl();
             return res.status(200).json({
                 success: true,
                 app_login_mode: centralData.app_loginmode || 'local',
-                central_login_url: `${centralData.app_url}/auth/login?redirect=http://localhost:4204/auth/sso`
+                central_login_url: `${centralData.app_url}/auth/login?redirect=${ssoCallbackUrl}`
             });
         } catch (error: any) {
             console.error('Error fetching app config from central:', error.message);
