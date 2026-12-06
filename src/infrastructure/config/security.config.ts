@@ -1,3 +1,4 @@
+import { logger } from "../utils/logger";
 const DEV_DEFAULT_ORIGINS = ['http://localhost:4204'];
 const DEV_DEFAULT_SSO_CALLBACK_URL = 'http://localhost:4204/auth/sso';
 
@@ -60,12 +61,12 @@ export function validateSecurityConfig(): void {
 
   if (process.env.NODE_ENV === 'production') {
     if (getAllowedOrigins().length === 0) {
-      console.warn(
+      logger.warn(
         '[Security] CORS_ORIGINS is not configured in production; cross-origin browser requests will be rejected.'
       );
     }
     if (!process.env.APP_SSO_CALLBACK_URL?.trim()) {
-      console.warn(
+      logger.warn(
         '[Security] APP_SSO_CALLBACK_URL is not configured in production; SSO redirect configuration will fail if requested.'
       );
     }

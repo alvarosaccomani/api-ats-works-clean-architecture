@@ -1,3 +1,4 @@
+import { logger } from "../utils/logger";
 import { Request, Response, NextFunction } from 'express';
 import { SequelizeUserRolCompany } from '../model/user-rol-company/user-rol-company.model';
 import { SequelizeRol } from '../model/rol/rol.model';
@@ -138,7 +139,7 @@ export const tenantParamMiddleware = async (
 
     return next();
   } catch (error: any) {
-    console.error('Error en tenantParamMiddleware:', error.message);
+    logger.error('Error en tenantParamMiddleware:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Error al validar permisos de empresa.',
@@ -190,7 +191,7 @@ export const tenantBodyMiddleware = async (
 
     return next();
   } catch (error: any) {
-    console.error('Error en tenantBodyMiddleware:', error.message);
+    logger.error('Error en tenantBodyMiddleware:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Error al validar permisos de empresa.',
@@ -221,7 +222,7 @@ export const requireCompanyMembership = (
 
       return next();
     } catch (error: any) {
-      console.error('Error en requireCompanyMembership:', error.message);
+      logger.error('Error en requireCompanyMembership:', error.message);
       return res.status(500).json({
         success: false,
         message: 'Error al validar permisos de empresa.',

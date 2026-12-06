@@ -1,3 +1,4 @@
+import { logger } from "../utils/logger";
 import { CompanySettingRepository } from "../../domain/company-setting/company-setting.repository";
 
 export class CompanySettingResolver {
@@ -16,7 +17,7 @@ export class CompanySettingResolver {
         ? setting.cmps_value 
         : defaultValue;
     } catch (error) {
-      console.error(`Error resolviendo configuración ${key} para empresa ${cmp_uuid}:`, error);
+      logger.error(`Error resolviendo configuración ${key} para empresa ${cmp_uuid}:`, error);
       return defaultValue;
     }
   }

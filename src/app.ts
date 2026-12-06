@@ -1,3 +1,4 @@
+import { logger } from "./infrastructure/utils/logger";
 import "dotenv/config";
 import { validateSecurityConfig } from './infrastructure/config/security.config';
 import Server from './server';
@@ -9,12 +10,12 @@ async function bootstrap(): Promise<number> {
   const server = new Server();
   await server.init();
   const listeningPort = await server.start(port);
-  console.info(`Running on port ${listeningPort}`);
+  logger.info(`Running on port ${listeningPort}`);
   return listeningPort;
 }
 
 const starter = bootstrap().catch((error) => {
-  console.error('Failed to start server:', error);
+  logger.error('Failed to start server:', error);
   process.exit(1);
 });
 

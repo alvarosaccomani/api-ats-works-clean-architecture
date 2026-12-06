@@ -8,6 +8,7 @@ import { setupSwagger } from "./infrastructure/docs/swagger";
 import { getAllowedOrigins, getBaseUrlApi } from "./infrastructure/config/security.config";
 import { globalAuthMiddleware } from "./infrastructure/middleware/auth.middleware";
 import { tenantBodyMiddleware, tenantParamMiddleware } from "./infrastructure/middleware/tenant.middleware";
+import { errorMiddleware } from "./infrastructure/middleware/error.middleware";
 import { syncDatabaseIfEnabled } from "./infrastructure/db/sequelize";
 import "./infrastructure/model/associations";
 
@@ -30,6 +31,7 @@ class Server {
     public async init(): Promise<void> {
         await this.socketConfig();
         await this.routerConfig();
+        this.app.use(errorMiddleware);
         await syncDatabaseIfEnabled();
     }
 

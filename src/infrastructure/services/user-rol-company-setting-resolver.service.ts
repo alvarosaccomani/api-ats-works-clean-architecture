@@ -1,3 +1,4 @@
+import { logger } from "../utils/logger";
 import { UserRolCompanySettingRepository } from "../../domain/user-rol-company-setting/user-rol-company-setting.repository";
 
 export class UserRolCompanySettingResolver {
@@ -16,7 +17,7 @@ export class UserRolCompanySettingResolver {
         ? setting.usrrolcmpset_value 
         : defaultValue;
     } catch (error) {
-      console.error(`Error resolviendo configuración ${key} para usuario ${usr_uuid}, rol ${rol_uuid}, empresa ${cmp_uuid}:`, error);
+      logger.error(`Error resolviendo configuración ${key} para usuario ${usr_uuid}, rol ${rol_uuid}, empresa ${cmp_uuid}:`, error);
       return defaultValue;
     }
   }

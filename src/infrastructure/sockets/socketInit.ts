@@ -1,3 +1,4 @@
+import { logger } from "../utils/logger";
 import { Server } from "http";
 import { Server as SocketServer, Socket } from 'socket.io';
 import SocketAdapter from '../services/socketAdapter';
@@ -138,7 +139,7 @@ function initSocket(server: Server): SocketAdapter {
           ack(result);
         }
       } catch (error: any) {
-        console.error('Error en join-company:', error.message);
+        logger.error('Error en join-company:', error.message);
         if (typeof ack === 'function') {
           ack({ ok: false, error: 'Error al validar acceso a la empresa.' });
         }
