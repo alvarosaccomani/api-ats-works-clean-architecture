@@ -1,4 +1,4 @@
-import { DashboardRepository } from "../../domain/dashboard/dashboard.repository";
+import { DashboardAnalyticsWindow, DashboardRepository } from "../../domain/dashboard/dashboard.repository";
 
 export class DashboardUseCase {
     constructor(
@@ -10,7 +10,7 @@ export class DashboardUseCase {
 
     public async getDashboards(cmp_uuid: string) {
         try {
-            const dashboard = this.dashboardRepository.getDashboards(cmp_uuid);
+            const dashboard = await this.dashboardRepository.getDashboards(cmp_uuid);
             if(!dashboard) {
                 throw new Error('No hay dashboard.');
             }
@@ -21,9 +21,9 @@ export class DashboardUseCase {
         }
     }
 
-    public async getDashboardAnalytics(cmp_uuid: string) {
+    public async getDashboardAnalytics(cmp_uuid: string, window?: DashboardAnalyticsWindow) {
         try {
-            const analytics = await this.dashboardRepository.getDashboardAnalytics(cmp_uuid);
+            const analytics = await this.dashboardRepository.getDashboardAnalytics(cmp_uuid, window);
             if (!analytics) {
                 throw new Error('No hay datos analíticos para el dashboard.');
             }

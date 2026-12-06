@@ -1,5 +1,8 @@
+import moment from "moment-timezone";
+import { Op, QueryTypes } from "sequelize";
 import { DashboardEntity } from "../../../domain/dashboard/dashboard.entity";
-import { DashboardRepository } from "../../../domain/dashboard/dashboard.repository";
+import { DashboardAnalyticsWindow, DashboardRepository } from "../../../domain/dashboard/dashboard.repository";
+import { sequelize } from "../../db/sequelize";
 import { SequelizeCompany } from "../../model/company/company.model";
 import { SequelizeUser } from "../../model/user/user.model";
 import { SequelizeItem } from "../../model/item/item.model";
@@ -8,253 +11,357 @@ import { SequelizeWork } from "../../model/work/work.model";
 import { SequelizeCustomer } from "../../model/customer/customer.model";
 import { SequelizeWorkState } from "../../model/work-state/work-state.model";
 import { SequelizeWorkHistory } from "../../model/work-history/work-history.model";
-import { SequelizeWorkDetail } from "../../model/work-detail/work-detail.model";
-import { SequelizeMetricType } from "../../model/metric-type/metric-type.model";
 import { SequelizeUserRolCompany } from "../../model/user-rol-company/user-rol-company.model";
 import { SequelizeRol } from "../../model/rol/rol.model";
-import { Op } from "sequelize";
+
+const ANALYTICS_TIMEZONE = "America/Argentina/Buenos_Aires";
+const DEFAULT_ANALYTICS_WINDOW_DAYS = 30;
+const DEFAULT_TRENDS_WINDOW_DAYS = 15;
+const MAX_ANALYTICS_WINDOW_DAYS = 365;
+const RECENT_ACTIVITY_LIMIT = 10;
+
+interface WorkStateRow {
+    name: string;
+    value: number | string;
+}
+
+interface WorkTrendRow {
+    date: string;
+    count: number | string;
+}
+
+interface DynamicMetricRow {
+    key: string;
+    name: string;
+    metricCode: string;
+    value: number | string;
+}
 
 export class SequelizeRepository implements DashboardRepository {
+    private parseAnalyticsDate(input: Date | string | undefined): moment.Moment | null {
+        if (!input) {
+            return null;
+        }
+        if (input instanceof Date) {
+            const parsedDate = moment(input).tz(ANALYTICS_TIMEZONE);
+            return parsedDate.isValid() ? parsedDate : null;
+        }
+        const trimmed = input.trim();
+        if (!trimmed) {
+            return null;
+        }
+        // Parse date-only YYYY-MM-DD strings directly in ANALYTICS_TIMEZONE to avoid UTC midnight day-shift
+        const dateOnly = moment.tz(trimmed, "YYYY-MM-DD", true, ANALYTICS_TIMEZONE);
+        if (dateOnly.isValid()) {
+            return dateOnly;
+        }
+        const parsed = moment.tz(trimmed, ANALYTICS_TIMEZONE);
+        return parsed.isValid() ? parsed : null;
+    }
+
+    private resolveAnalyticsWindows(window?: DashboardAnalyticsWindow) {
+        const nowTz = moment().tz(ANALYTICS_TIMEZONE);
+        const parsedEnd = this.parseAnalyticsDate(window?.endDate);
+        const endMoment = parsedEnd
+            ? parsedEnd.clone().endOf("day")
+            : nowTz.clone().endOf("day");
+
+        let analyticsStartMoment: moment.Moment;
+        let trendsStartMoment: moment.Moment;
+
+        const parsedStart = this.parseAnalyticsDate(window?.startDate);
+        if (parsedStart) {
+            let requestedStart = parsedStart.clone().startOf("day");
+            if (requestedStart.isAfter(endMoment)) {
+                requestedStart = endMoment.clone().startOf("day");
+            }
+            const spanDays = endMoment.diff(requestedStart, "days") + 1;
+            if (spanDays > MAX_ANALYTICS_WINDOW_DAYS) {
+                requestedStart = endMoment
+                    .clone()
+                    .subtract(MAX_ANALYTICS_WINDOW_DAYS - 1, "days")
+                    .startOf("day");
+            }
+            analyticsStartMoment = requestedStart;
+            trendsStartMoment = requestedStart.clone();
+        } else {
+            analyticsStartMoment = endMoment
+                .clone()
+                .subtract(DEFAULT_ANALYTICS_WINDOW_DAYS - 1, "days")
+                .startOf("day");
+            trendsStartMoment = endMoment
+                .clone()
+                .subtract(DEFAULT_TRENDS_WINDOW_DAYS - 1, "days")
+                .startOf("day");
+        }
+
+        const trendDates: string[] = [];
+        const cursor = trendsStartMoment.clone();
+        while (cursor.isSameOrBefore(endMoment, "day") && trendDates.length < MAX_ANALYTICS_WINDOW_DAYS) {
+            trendDates.push(cursor.format("YYYY-MM-DD"));
+            cursor.add(1, "day");
+        }
+
+        return {
+            analyticsStart: analyticsStartMoment.toDate(),
+            trendsStart: trendsStartMoment.toDate(),
+            windowEnd: endMoment.toDate(),
+            trendDates,
+        };
+    }
+
     async getDashboards(cmp_uuid: string): Promise<DashboardEntity | null> {
         try {
-            
-            let dashboard: DashboardEntity;
-            if(!cmp_uuid) {
-                dashboard = {
-                    cmp_uuid: cmp_uuid,
-                    companiesCount: (await SequelizeCompany.count()).toString(),
-                    usersCount: (await SequelizeUserRolCompany.count({
-                                        where: {},
-                                        include: [{
-                                            model: SequelizeRol,
-                                            as: 'rol',
-                                            where: {
-                                                rol_name: {
-                                                    [Op.notLike]: '%Admin%'
-                                                }
-                                            }
-                                        }]
-                                    })).toString(),
-                    itemsCount: (await SequelizeItem.count()).toString(),
-                    modelsItemsCount: (await SequelizeModelItem.count()).toString(),
-                    worksCount: (await SequelizeWork.count()).toString(),
-                    customersCount: (await SequelizeCustomer.count({
-                                        where: {
-                                            cus_active: true
-                                        }
-                                    })).toString()
-                }
-            } else {
-                dashboard = {
-                    cmp_uuid: cmp_uuid,
-                    companiesCount: (await SequelizeCompany.count({
-                                        where: {
-                                            cmp_uuid: cmp_uuid
-                                        }
-                                    })).toString(),
-                    usersCount: (await SequelizeUserRolCompany.count({
-                                        where: {
-                                            cmp_uuid: cmp_uuid
-                                        },
-                                        include: [{
-                                            model: SequelizeRol,
-                                            as: 'rol',
-                                            where: {
-                                                rol_name: {
-                                                    [Op.notLike]: '%Admin%'
-                                                }
-                                            }
-                                        }]
-                                    })).toString(),
-                    itemsCount: (await SequelizeItem.count()).toString(),
-                    modelsItemsCount: (await SequelizeModelItem.count({
-                                        where: {
-                                            cmp_uuid: cmp_uuid
-                                        }
-                                    })).toString(),
-                    worksCount: (await SequelizeWork.count({
-                                        where: {
-                                            cmp_uuid: cmp_uuid
-                                        }
-                                    })).toString(),
-                    customersCount: (await SequelizeCustomer.count({
-                                        where: {
-                                            cmp_uuid: cmp_uuid,
-                                            cus_active: true
-                                        }
-                                    })).toString()
-                }
-            }
+            const nonAdminRoleInclude = [
+                {
+                    model: SequelizeRol,
+                    as: "rol",
+                    where: {
+                        rol_name: {
+                            [Op.notLike]: "%Admin%",
+                        },
+                    },
+                },
+            ];
 
-            return dashboard;
+            const [
+                companiesCount,
+                usersCount,
+                itemsCount,
+                modelsItemsCount,
+                worksCount,
+                customersCount,
+            ] = !cmp_uuid
+                ? await Promise.all([
+                    SequelizeCompany.count(),
+                    SequelizeUserRolCompany.count({ where: {}, include: nonAdminRoleInclude }),
+                    SequelizeItem.count(),
+                    SequelizeModelItem.count(),
+                    SequelizeWork.count(),
+                    SequelizeCustomer.count({ where: { cus_active: true } }),
+                ])
+                : await Promise.all([
+                    SequelizeCompany.count({ where: { cmp_uuid } }),
+                    SequelizeUserRolCompany.count({ where: { cmp_uuid }, include: nonAdminRoleInclude }),
+                    SequelizeItem.count(),
+                    SequelizeModelItem.count({ where: { cmp_uuid } }),
+                    SequelizeWork.count({ where: { cmp_uuid } }),
+                    SequelizeCustomer.count({ where: { cmp_uuid, cus_active: true } }),
+                ]);
+
+            return {
+                cmp_uuid,
+                companiesCount: companiesCount.toString(),
+                usersCount: usersCount.toString(),
+                itemsCount: itemsCount.toString(),
+                modelsItemsCount: modelsItemsCount.toString(),
+                worksCount: worksCount.toString(),
+                customersCount: customersCount.toString(),
+            };
         } catch (error: any) {
-            console.error('Error en getCompanies:', error.message);
+            console.error("Error en getDashboards:", error.message);
             throw error;
         }
     }
 
-    async getDashboardAnalytics(cmp_uuid: string): Promise<any> {
+    async getDashboardAnalytics(cmp_uuid: string, window?: DashboardAnalyticsWindow): Promise<any> {
         try {
-            // 1. Trabajos por estado
-            const works = await SequelizeWork.findAll({
-                where: cmp_uuid ? { cmp_uuid } : {},
-                include: [{
-                    model: SequelizeWorkState,
-                    as: 'wrks',
-                    attributes: ['wrks_name']
-                }]
-            });
+            const normalizedCmpUuid = cmp_uuid ?? "";
+            const { analyticsStart, trendsStart, windowEnd, trendDates } = this.resolveAnalyticsWindows(window);
 
-            const statesMap: { [key: string]: number } = {};
-            const trendsMap: { [key: string]: number } = {};
-
-            // Inicializar las últimas 15 fechas en formato YYYY-MM-DD
-            for (let i = 14; i >= 0; i--) {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                const yyyy = date.getFullYear();
-                const mm = String(date.getMonth() + 1).padStart(2, '0');
-                const dd = String(date.getDate()).padStart(2, '0');
-                const dateStr = `${yyyy}-${mm}-${dd}`;
-                trendsMap[dateStr] = 0;
-            }
-
-            for (const work of works) {
-                // Estado
-                const stateName = (work as any).wrks?.wrks_name || 'Sin Estado';
-                statesMap[stateName] = (statesMap[stateName] || 0) + 1;
-
-                // Tendencias (últimos 15 días)
-                if (work.wrk_createdat) {
-                    const date = new Date(work.wrk_createdat);
-                    const yyyy = date.getFullYear();
-                    const mm = String(date.getMonth() + 1).padStart(2, '0');
-                    const dd = String(date.getDate()).padStart(2, '0');
-                    const createdDate = `${yyyy}-${mm}-${dd}`;
-                    if (trendsMap[createdDate] !== undefined) {
-                        trendsMap[createdDate]++;
+            const [stateRows, trendRows, history, metricRows] = await Promise.all([
+                // 1. Work counts grouped by state inside bounded SQL window
+                sequelize.query<WorkStateRow>(
+                    `SELECT
+                        COALESCE(ws.wrks_name, 'Sin Estado') AS name,
+                        COUNT(*)::int AS value
+                    FROM wrk_works w
+                    LEFT JOIN wrks_workstates ws
+                        ON ws.cmp_uuid = w.cmp_uuid
+                       AND ws.wrks_uuid = w.wrks_uuid
+                    WHERE (:cmp_uuid = '' OR w.cmp_uuid = :cmp_uuid)
+                      AND w.wrk_createdat >= :analyticsStart
+                      AND w.wrk_createdat <= :windowEnd
+                    GROUP BY COALESCE(ws.wrks_name, 'Sin Estado')
+                    ORDER BY value DESC`,
+                    {
+                        replacements: {
+                            cmp_uuid: normalizedCmpUuid,
+                            analyticsStart,
+                            windowEnd,
+                        },
+                        type: QueryTypes.SELECT,
                     }
-                }
-            }
+                ),
 
-            const workStates = Object.keys(statesMap).map(name => ({
-                name,
-                value: statesMap[name]
+                // 2. Daily trend counts aggregated in SQL over bounded window (default 15 days)
+                sequelize.query<WorkTrendRow>(
+                    `SELECT
+                        TO_CHAR(w.wrk_createdat AT TIME ZONE :timezone, 'YYYY-MM-DD') AS date,
+                        COUNT(*)::int AS count
+                    FROM wrk_works w
+                    WHERE (:cmp_uuid = '' OR w.cmp_uuid = :cmp_uuid)
+                      AND w.wrk_createdat >= :trendsStart
+                      AND w.wrk_createdat <= :windowEnd
+                    GROUP BY TO_CHAR(w.wrk_createdat AT TIME ZONE :timezone, 'YYYY-MM-DD')
+                    ORDER BY date ASC`,
+                    {
+                        replacements: {
+                            cmp_uuid: normalizedCmpUuid,
+                            timezone: ANALYTICS_TIMEZONE,
+                            trendsStart,
+                            windowEnd,
+                        },
+                        type: QueryTypes.SELECT,
+                    }
+                ),
+
+                // 3. Recent activity bounded by SQL ORDER BY DESC LIMIT 10
+                SequelizeWorkHistory.findAll({
+                    where: normalizedCmpUuid ? { cmp_uuid: normalizedCmpUuid } : {},
+                    limit: RECENT_ACTIVITY_LIMIT,
+                    order: [["wrkh_createdat", "DESC"]],
+                    include: [
+                        {
+                            model: SequelizeWork,
+                            as: "wrk",
+                            attributes: ["wrk_description", "wrk_customer"],
+                        },
+                        {
+                            model: SequelizeWorkState,
+                            as: "wrks",
+                            attributes: ["wrks_name", "wrks_bkcolor", "wrks_frcolor"],
+                        },
+                        {
+                            model: SequelizeUser,
+                            as: "usr",
+                            attributes: ["usr_name", "usr_surname", "usr_nick"],
+                        },
+                    ],
+                }),
+
+                // 4. Dynamic metrics aggregated directly in PostgreSQL (SUM/AVG/COUNT/MIN/MAX)
+                sequelize.query<DynamicMetricRow>(
+                    `SELECT
+                        COALESCE(wd.wrkd_key, 'key') AS key,
+                        MAX(COALESCE(wd.wrkd_name, wd.wrkd_key, 'key')) AS name,
+                        mt.mety_cod AS "metricCode",
+                        CASE mt.mety_cod
+                            WHEN 'SUM' THEN COALESCE(
+                                SUM(
+                                    CASE
+                                        WHEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0') ~ '^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$'
+                                        THEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0')::double precision
+                                    END
+                                ),
+                                0
+                            )
+                            WHEN 'AVG' THEN ROUND(
+                                COALESCE(
+                                    AVG(
+                                        CASE
+                                            WHEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0') ~ '^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$'
+                                            THEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0')::double precision
+                                        END
+                                    ),
+                                    0
+                                )::numeric,
+                                2
+                            )::double precision
+                            WHEN 'COUNT' THEN COUNT(
+                                CASE
+                                    WHEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0') ~ '^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$'
+                                    THEN 1
+                                END
+                            )::double precision
+                            WHEN 'MIN' THEN COALESCE(
+                                MIN(
+                                    CASE
+                                        WHEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0') ~ '^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$'
+                                        THEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0')::double precision
+                                    END
+                                ),
+                                0
+                            )
+                            WHEN 'MAX' THEN COALESCE(
+                                MAX(
+                                    CASE
+                                        WHEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0') ~ '^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$'
+                                        THEN COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0')::double precision
+                                    END
+                                ),
+                                0
+                            )
+                            ELSE 0
+                        END AS value
+                    FROM wrkd_worksdetails wd
+                    INNER JOIN mety_metricstypes mt
+                        ON mt.mety_uuid = wd.wrkd_metrictype
+                    WHERE wd.cmp_uuid = :cmp_uuid
+                      AND wd.wrkd_isdashboard = true
+                      AND wd.wrkd_metrictype IS NOT NULL
+                      AND wd.wrkd_createdat >= :analyticsStart
+                      AND wd.wrkd_createdat <= :windowEnd
+                      AND COALESCE(NULLIF(TRIM(wd.wrkd_value), ''), '0') ~ '^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$'
+                    GROUP BY COALESCE(wd.wrkd_key, 'key'), mt.mety_cod
+                    ORDER BY key ASC`,
+                    {
+                        replacements: {
+                            cmp_uuid: normalizedCmpUuid,
+                            analyticsStart,
+                            windowEnd,
+                        },
+                        type: QueryTypes.SELECT,
+                    }
+                ),
+            ]);
+
+            const workStates = stateRows.map((row) => ({
+                name: row.name,
+                value: Number(row.value) || 0,
             }));
 
-            const workTrends = Object.keys(trendsMap).map(date => ({
+            const trendCountByDate = new Map<string, number>();
+            for (const row of trendRows) {
+                trendCountByDate.set(row.date, Number(row.count) || 0);
+            }
+
+            const workTrends = trendDates.map((date) => ({
                 date,
-                count: trendsMap[date]
+                count: trendCountByDate.get(date) ?? 0,
             }));
-
-            // 2. Actividad Reciente (historial de trabajos)
-            const history = await SequelizeWorkHistory.findAll({
-                where: cmp_uuid ? { cmp_uuid } : {},
-                limit: 10,
-                order: [['wrkh_createdat', 'DESC']],
-                include: [
-                    {
-                        model: SequelizeWork,
-                        as: 'wrk',
-                        attributes: ['wrk_description', 'wrk_customer']
-                    },
-                    {
-                        model: SequelizeWorkState,
-                        as: 'wrks',
-                        attributes: ['wrks_name', 'wrks_bkcolor', 'wrks_frcolor']
-                    },
-                    {
-                        model: SequelizeUser,
-                        as: 'usr',
-                        attributes: ['usr_name', 'usr_surname', 'usr_nick']
-                    }
-                ]
-            });
 
             const recentActivity = history.map((h: any) => ({
                 uuid: h.wrkh_uuid,
                 workUuid: h.wrk_uuid,
-                workDescription: h.wrk?.wrk_description || 'Trabajo sin descripción',
-                workCustomer: h.wrk?.wrk_customer || 'Sin cliente',
-                stateName: h.wrks?.wrks_name || 'Sin Estado',
-                stateBgColor: h.wrks?.wrks_bkcolor || '#ccc',
-                stateFrColor: h.wrks?.wrks_frcolor || '#333',
-                userFullName: (h.usr?.usr_name || h.usr?.usr_surname)
-                    ? `${h.usr.usr_name || ''} ${h.usr.usr_surname || ''}`.trim()
-                    : h.usr?.usr_nick || 'Sistema',
-                comment: h.wrkh_comment || '',
-                createdAt: h.wrkh_createdat
+                workDescription: h.wrk?.wrk_description || "Trabajo sin descripción",
+                workCustomer: h.wrk?.wrk_customer || "Sin cliente",
+                stateName: h.wrks?.wrks_name || "Sin Estado",
+                stateBgColor: h.wrks?.wrks_bkcolor || "#ccc",
+                stateFrColor: h.wrks?.wrks_frcolor || "#333",
+                userFullName:
+                    h.usr?.usr_name || h.usr?.usr_surname
+                        ? `${h.usr.usr_name || ""} ${h.usr.usr_surname || ""}`.trim()
+                        : h.usr?.usr_nick || "Sistema",
+                comment: h.wrkh_comment || "",
+                createdAt: h.wrkh_createdat,
             }));
 
-            // 3. Métricas dinámicas agrupadas
-            const details: any = await SequelizeWorkDetail.findAll({
-                where: {
-                    cmp_uuid: cmp_uuid,
-                    wrkd_isdashboard: true,
-                    wrkd_metrictype: { [Op.ne]: null as any }
-                } as any,
-                include: [
-                    {
-                        model: SequelizeMetricType,
-                        as: 'mety',
-                        attributes: ['mety_cod', 'mety_name']
-                    }
-                ]
-            });
-
-            const metricsGroups: { [key: string]: { name: string, code: string, values: number[] } } = {};
-
-            for (const detail of details) {
-                const metyCod = (detail as any).mety?.mety_cod;
-                if (!metyCod) continue;
-
-                const key = detail.wrkd_key || 'key';
-                const valueNum = parseFloat(detail.wrkd_value || '0');
-                if (isNaN(valueNum)) continue;
-
-                if (!metricsGroups[key]) {
-                    metricsGroups[key] = {
-                        name: detail.wrkd_name || key,
-                        code: metyCod,
-                        values: []
-                    };
-                }
-                metricsGroups[key].values.push(valueNum);
-            }
-
-            const dynamicMetrics = Object.keys(metricsGroups).map(key => {
-                const group = metricsGroups[key];
-                let value = 0;
-                if (group.values.length > 0) {
-                    if (group.code === 'SUM') {
-                        value = group.values.reduce((acc, v) => acc + v, 0);
-                    } else if (group.code === 'AVG') {
-                        const sum = group.values.reduce((acc, v) => acc + v, 0);
-                        value = parseFloat((sum / group.values.length).toFixed(2));
-                    } else if (group.code === 'COUNT') {
-                        value = group.values.length;
-                    } else if (group.code === 'MIN') {
-                        value = Math.min(...group.values);
-                    } else if (group.code === 'MAX') {
-                        value = Math.max(...group.values);
-                    }
-                }
-                return {
-                    key,
-                    name: group.name,
-                    metricCode: group.code,
-                    value
-                };
-            });
+            const dynamicMetrics = metricRows.map((row) => ({
+                key: row.key,
+                name: row.name,
+                metricCode: row.metricCode,
+                value: Number(row.value) || 0,
+            }));
 
             return {
                 workStates,
                 workTrends,
                 recentActivity,
-                dynamicMetrics
+                dynamicMetrics,
             };
         } catch (error: any) {
-            console.error('Error en getDashboardAnalytics:', error.message);
+            console.error("Error en getDashboardAnalytics:", error.message);
             throw error;
         }
     }

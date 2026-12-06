@@ -49,7 +49,21 @@ export class DashboardController {
     public async getAnalyticsCtrl(req: Request, res: Response) {
         try {
             const cmp_uuid = req.params.cmp_uuid;
-            const analytics = await this.dashboardUseCase.getDashboardAnalytics(cmp_uuid);
+            const normalizeDateQuery = (val: unknown): string | undefined => {
+                if (typeof val !== 'string') return undefined;
+                const trimmed = val.trim();
+                if (!trimmed || trimmed.toLowerCase() === 'null' || trimmed.toLowerCase() === 'undefined') {
+                    return undefined;
+                }
+                return trimmed;
+            };
+
+            const window = {
+                startDate: normalizeDateQuery(req.query.startDate),
+                endDate: normalizeDateQuery(req.query.endDate),
+            };
+
+            const analytics = await this.dashboardUseCase.getDashboardAnalytics(cmp_uuid, window);
             return res.status(200).send({
                 success: true,
                 message: 'Métricas de dashboard retornadas.',
