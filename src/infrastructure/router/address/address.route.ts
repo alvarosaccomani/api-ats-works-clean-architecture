@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/address/sequelize-address.repository";
 import { AddressUseCase } from "../../../application/address/address-use-case";
@@ -15,7 +16,7 @@ function configureAddressRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
 
-    const addressUseCase = new AddressUseCase(sequelizeAddressRepository);
+    const addressUseCase = new AddressUseCase(sequelizeAddressRepository, timezoneConverter);
 
     /*
     *   Iniciar controller

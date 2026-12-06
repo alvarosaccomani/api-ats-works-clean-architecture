@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import * as bcrypt from "bcryptjs";
 import { UserEntity, UserUpdateData } from "../../../domain/user/user.entity";
 import { UserRepository } from "../../../domain/user/user.repository";
@@ -14,7 +15,7 @@ export class SequelizeRepository implements UserRepository {
             };
             return users;
         } catch (error: any) {
-            console.error('Error en getUsers:', error.message);
+            logger.error('Error en getUsers:', error.message);
             throw error;
         }
     }
@@ -30,7 +31,7 @@ export class SequelizeRepository implements UserRepository {
             });
             return { rows, total: count };
         } catch (error: any) {
-            console.error('Error en getUsersPaginated:', error.message);
+            logger.error('Error en getUsersPaginated:', error.message);
             throw error;
         }
     }
@@ -46,7 +47,7 @@ export class SequelizeRepository implements UserRepository {
             };
             return user.dataValues;
         } catch (error: any) {
-            console.error('Error en findUserById:', error.message);
+            logger.error('Error en findUserById:', error.message);
             throw error;
         }
     }
@@ -62,7 +63,7 @@ export class SequelizeRepository implements UserRepository {
             };
             return user.dataValues;
         } catch (error: any) {
-            console.error('Error en findUserByEmail:', error.message);
+            logger.error('Error en findUserByEmail:', error.message);
             throw error;
         }
     }
@@ -90,7 +91,7 @@ export class SequelizeRepository implements UserRepository {
 
             return result ? (result.dataValues as any) : null;
         } catch (error: any) {
-            console.error('Error en registerUser:', error.message);
+            logger.error('Error en registerUser:', error.message);
             throw error;
         }
     }
@@ -124,10 +125,21 @@ export class SequelizeRepository implements UserRepository {
             };
             return updatedUser.get({ plain: true }) as UserEntity;
         } catch (error: any) {
-            console.error('Error en updateUser:', error.message);
+            logger.error('Error en updateUser:', error.message);
             throw error;
         }
     }
+    async syncUserProfile(
+        usr_uuid: string,
+        data: Partial<Pick<UserEntity, 'usr_nick' | 'usr_name' | 'usr_surname' | 'usr_email' | 'usr_image' | 'usr_bio'>>
+    ): Promise<UserEntity | null> {
+        const [updatedCount, [updatedUser]] = await SequelizeUser.update(data, {
+            where: { usr_uuid },
+            returning: true,
+        });
+        return updatedCount > 0 ? (updatedUser.get({ plain: true }) as UserEntity) : null;
+    }
+
     async deleteUser(usr_uuid: string): Promise<UserEntity | null> {
         try {
             const user = await this.findUserById(usr_uuid);
@@ -141,7 +153,7 @@ export class SequelizeRepository implements UserRepository {
             };
             return user;
         } catch (error: any) {
-            console.error('Error en deleteUser:', error.message);
+            logger.error('Error en deleteUser:', error.message);
             throw error;
         }
     }
@@ -155,7 +167,7 @@ export class SequelizeRepository implements UserRepository {
             });
             return user;
         } catch (error: any) {
-            console.error('Error en userExist:', error.message);
+            logger.error('Error en userExist:', error.message);
             throw error;
         }
     }
@@ -205,7 +217,7 @@ export class SequelizeRepository implements UserRepository {
     
             return result.dataValues as SequelizeUser;
         } catch (error: any) {
-            console.error('Error al guardar el usuario:', error);
+            logger.error('Error al guardar el usuario:', error);
             throw error;
         }
     }
@@ -218,7 +230,7 @@ export class SequelizeRepository implements UserRepository {
             };
             return user;
         } catch (error: any) {
-            console.error('Error en setSocketUser:', error.message);
+            logger.error('Error en setSocketUser:', error.message);
             throw error;
         }
     }

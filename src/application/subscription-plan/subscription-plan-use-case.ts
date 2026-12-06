@@ -1,10 +1,12 @@
 import { SubscriptionPlanRepository } from "../../domain/subscription-plan/subscription-plan.repository";
 import { SubscriptionPlanValue } from "../../domain/subscription-plan/subscription-plan.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class SubscriptionPlanUseCase {
     constructor(
         private readonly subscriptionPlanRepository: SubscriptionPlanRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getSubscriptionPlans = this.getSubscriptionPlans.bind(this);
         this.getDetailSubscriptionPlan = this.getDetailSubscriptionPlan.bind(this);
@@ -26,11 +28,10 @@ export class SubscriptionPlanUseCase {
                 subp_name: subscriptionPlan.subp_name,
                 subp_description: subscriptionPlan.subp_description,
                 subp_active: subscriptionPlan.subp_active,
-                subp_createdat: TimezoneConverter.toIsoStringInTimezone(subscriptionPlan.subp_createdat, 'America/Buenos_Aires'),
-                subp_updatedat: TimezoneConverter.toIsoStringInTimezone(subscriptionPlan.subp_updatedat, 'America/Buenos_Aires')
+                subp_createdat: this.dateConverter.toIsoStringInTimezone(subscriptionPlan.subp_createdat, 'America/Buenos_Aires'),
+                subp_updatedat: this.dateConverter.toIsoStringInTimezone(subscriptionPlan.subp_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getAddresses (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -47,11 +48,10 @@ export class SubscriptionPlanUseCase {
                 subp_name: subscriptionPlan.subp_name,
                 subp_description: subscriptionPlan.subp_description,
                 subp_active: subscriptionPlan.subp_active,
-                subp_createdat: TimezoneConverter.toIsoStringInTimezone(subscriptionPlan.subp_createdat, 'America/Buenos_Aires'),
-                subp_updatedat: TimezoneConverter.toIsoStringInTimezone(subscriptionPlan.subp_updatedat, 'America/Buenos_Aires')
+                subp_createdat: this.dateConverter.toIsoStringInTimezone(subscriptionPlan.subp_createdat, 'America/Buenos_Aires'),
+                subp_updatedat: this.dateConverter.toIsoStringInTimezone(subscriptionPlan.subp_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailSubscriptionPlan (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -69,11 +69,10 @@ export class SubscriptionPlanUseCase {
                 subp_name: addressCreated.subp_name,
                 subp_description: addressCreated.subp_description,
                 subp_active: addressCreated.subp_active,
-                subp_createdat: TimezoneConverter.toIsoStringInTimezone(addressCreated.subp_createdat, 'America/Buenos_Aires'),
-                subp_updatedat: TimezoneConverter.toIsoStringInTimezone(addressCreated.subp_updatedat, 'America/Buenos_Aires')
+                subp_createdat: this.dateConverter.toIsoStringInTimezone(addressCreated.subp_createdat, 'America/Buenos_Aires'),
+                subp_updatedat: this.dateConverter.toIsoStringInTimezone(addressCreated.subp_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -90,11 +89,10 @@ export class SubscriptionPlanUseCase {
                 subp_name: addressUpdated.subp_name,
                 subp_description: addressUpdated.subp_description,
                 subp_active: addressUpdated.subp_active,
-                subp_createdat: TimezoneConverter.toIsoStringInTimezone(addressUpdated.subp_createdat, 'America/Buenos_Aires'),
-                subp_updatedat: TimezoneConverter.toIsoStringInTimezone(addressUpdated.subp_updatedat, 'America/Buenos_Aires')
+                subp_createdat: this.dateConverter.toIsoStringInTimezone(addressUpdated.subp_createdat, 'America/Buenos_Aires'),
+                subp_updatedat: this.dateConverter.toIsoStringInTimezone(addressUpdated.subp_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateSubscriptionPlan (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -110,11 +108,10 @@ export class SubscriptionPlanUseCase {
                 subp_uuid: addressDeleted.subp_uuid,
                 subp_description: addressDeleted.subp_description,
                 subp_active: addressDeleted.subp_active,
-                subp_createdat: TimezoneConverter.toIsoStringInTimezone(addressDeleted.subp_createdat, 'America/Buenos_Aires'),
-                subp_updatedat: TimezoneConverter.toIsoStringInTimezone(addressDeleted.subp_updatedat, 'America/Buenos_Aires')
+                subp_createdat: this.dateConverter.toIsoStringInTimezone(addressDeleted.subp_createdat, 'America/Buenos_Aires'),
+                subp_updatedat: this.dateConverter.toIsoStringInTimezone(addressDeleted.subp_updatedat, 'America/Buenos_Aires')
             };;
         } catch (error: any) {
-            console.error('Error en deleteSubscriptionPlan (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -127,7 +124,6 @@ export class SubscriptionPlanUseCase {
             }
             return address
         } catch (error: any) {
-            console.error('Error en findSubscriptionPlanByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

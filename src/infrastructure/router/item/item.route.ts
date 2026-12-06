@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/item/sequelize-item.repository";
 import { ItemUseCase } from "../../../application/item/item-use-case";
@@ -15,7 +16,7 @@ function configureItemRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
     
-    const itemUseCase = new ItemUseCase(sequelizeItemRepository);
+    const itemUseCase = new ItemUseCase(sequelizeItemRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

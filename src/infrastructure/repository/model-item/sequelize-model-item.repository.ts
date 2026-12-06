@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Sequelize, Op } from 'sequelize';
 import { ModelItemEntity, ModelItemUpdateData } from "../../../domain/model-item/model-item.entity";
 import { ModelItemRepository } from "../../../domain/model-item/model-item.repository";
@@ -39,7 +40,7 @@ export class SequelizeRepository implements ModelItemRepository {
             };
             return modelItems;
         } catch (error: any) {
-            console.error('Error en getModelItems:', error.message);
+            logger.error('Error en getModelItems:', error.message);
             throw error;
         }
     }
@@ -81,7 +82,7 @@ export class SequelizeRepository implements ModelItemRepository {
             };
             return modelItem.dataValues;
         } catch (error: any) {
-            console.error('Error en findModelItemById:', error.message);
+            logger.error('Error en findModelItemById:', error.message);
             throw error;
         }
     }
@@ -95,7 +96,7 @@ export class SequelizeRepository implements ModelItemRepository {
             let newModelItem = result.dataValues as SequelizeModelItem
             return newModelItem;
         } catch (error: any) {
-            console.error('Error en createModelItem:', error.message);
+            logger.error('Error en createModelItem:', error.message);
             throw error;
         }
     }
@@ -117,7 +118,7 @@ export class SequelizeRepository implements ModelItemRepository {
             };
             return updatedModelItem.get({ plain: true }) as ModelItemEntity;
         } catch (error: any) {
-            console.error('Error en updateModelItem:', error.message);
+            logger.error('Error en updateModelItem:', error.message);
             throw error;
         }
     }
@@ -134,7 +135,7 @@ export class SequelizeRepository implements ModelItemRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteModelItem:', error.message);
+            logger.error('Error en deleteModelItem:', error.message);
             throw error;
         }
     }
@@ -148,7 +149,7 @@ export class SequelizeRepository implements ModelItemRepository {
             });
             return modelItem;
         } catch (error: any) {
-            console.error('Error en existModelItem:', error.message);
+            logger.error('Error en existModelItem:', error.message);
             throw error;
         }
     }

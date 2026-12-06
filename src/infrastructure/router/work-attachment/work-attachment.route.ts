@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/work-attachment/sequelize-work-attachment.repository";
 import { WorkAttachmentUseCase } from "../../../application/work-attachment/work-attachment-use-case";
@@ -15,7 +16,7 @@ function configureWorkAttachmentRoutes(app: Express, socketAdapter: SocketAdapte
     *   Iniciar casos de uso
     */
     
-    const workAttachmentUseCase = new WorkAttachmentUseCase(sequelizeWorkAttachmentRepository);
+    const workAttachmentUseCase = new WorkAttachmentUseCase(sequelizeWorkAttachmentRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

@@ -1,10 +1,12 @@
 import { RolPermissionRepository } from "../../domain/rol-permission/rol-permission.repository";
 import { RolPermissionValue } from "../../domain/rol-permission/rol-permission.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class RolPermissionUseCase {
     constructor(
         private readonly rolPermissionRepository: RolPermissionRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getRolPermissions = this.getRolPermissions.bind(this);
         this.getDetailRolPermission = this.getDetailRolPermission.bind(this);
@@ -26,11 +28,10 @@ export class RolPermissionUseCase {
                 rol: rolPermission.rol,
                 per_uuid: rolPermission.per_uuid,
                 per: rolPermission.per,
-                rolper_createdat: TimezoneConverter.toIsoStringInTimezone(rolPermission.rolper_createdat, 'America/Argentina/Buenos_Aires'),
-                rolper_updatedat: TimezoneConverter.toIsoStringInTimezone(rolPermission.rolper_updatedat, 'America/Argentina/Buenos_Aires')
+                rolper_createdat: this.dateConverter.toIsoStringInTimezone(rolPermission.rolper_createdat, 'America/Argentina/Buenos_Aires'),
+                rolper_updatedat: this.dateConverter.toIsoStringInTimezone(rolPermission.rolper_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getRolPermissions (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -46,11 +47,10 @@ export class RolPermissionUseCase {
                 rol: rolPermission.rol,
                 per_uuid: rolPermission.per_uuid,
                 per: rolPermission.per,
-                rolper_createdat: TimezoneConverter.toIsoStringInTimezone(rolPermission.rolper_createdat, 'America/Argentina/Buenos_Aires'),
-                rolper_updatedat: TimezoneConverter.toIsoStringInTimezone(rolPermission.rolper_updatedat, 'America/Argentina/Buenos_Aires')
+                rolper_createdat: this.dateConverter.toIsoStringInTimezone(rolPermission.rolper_createdat, 'America/Argentina/Buenos_Aires'),
+                rolper_updatedat: this.dateConverter.toIsoStringInTimezone(rolPermission.rolper_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailRolPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -65,11 +65,10 @@ export class RolPermissionUseCase {
             return {
                 rol_uuid: rolPermissionCreated.rol_uuid,
                 per_uuid: rolPermissionCreated.per_uuid,
-                rolper_createdat: TimezoneConverter.toIsoStringInTimezone(rolPermissionCreated.rolper_createdat, 'America/Argentina/Buenos_Aires'),
-                rolper_updatedat: TimezoneConverter.toIsoStringInTimezone(rolPermissionCreated.rolper_updatedat, 'America/Argentina/Buenos_Aires')
+                rolper_createdat: this.dateConverter.toIsoStringInTimezone(rolPermissionCreated.rolper_createdat, 'America/Argentina/Buenos_Aires'),
+                rolper_updatedat: this.dateConverter.toIsoStringInTimezone(rolPermissionCreated.rolper_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createRolPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -83,11 +82,10 @@ export class RolPermissionUseCase {
             return {
                 rol_uuid: rolPermissionUpdated.rol_uuid,
                 per_uuid: rolPermissionUpdated.per_uuid,
-                rolper_createdat: TimezoneConverter.toIsoStringInTimezone(rolPermissionUpdated.rolper_createdat, 'America/Argentina/Buenos_Aires'),
-                rolper_updatedat: TimezoneConverter.toIsoStringInTimezone(rolPermissionUpdated.rolper_updatedat, 'America/Argentina/Buenos_Aires')
+                rolper_createdat: this.dateConverter.toIsoStringInTimezone(rolPermissionUpdated.rolper_createdat, 'America/Argentina/Buenos_Aires'),
+                rolper_updatedat: this.dateConverter.toIsoStringInTimezone(rolPermissionUpdated.rolper_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateRolPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -101,11 +99,10 @@ export class RolPermissionUseCase {
             return {
                 rol_uuid: rolPermissionDeleted.rol_uuid,
                 per_uuid: rolPermissionDeleted.per_uuid,
-                rolper_createdat: TimezoneConverter.toIsoStringInTimezone(rolPermissionDeleted.rolper_createdat, 'America/Argentina/Buenos_Aires'),
-                rolper_updatedat: TimezoneConverter.toIsoStringInTimezone(rolPermissionDeleted.rolper_updatedat, 'America/Argentina/Buenos_Aires')
+                rolper_createdat: this.dateConverter.toIsoStringInTimezone(rolPermissionDeleted.rolper_createdat, 'America/Argentina/Buenos_Aires'),
+                rolper_updatedat: this.dateConverter.toIsoStringInTimezone(rolPermissionDeleted.rolper_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteRolPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -115,7 +112,6 @@ export class RolPermissionUseCase {
             const rolPermission = this.rolPermissionRepository.existRolPermission(rol_uuid, per_uuid);
             return rolPermission;
         } catch (error: any) {
-            console.error('Error en existRolPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -125,7 +121,6 @@ export class RolPermissionUseCase {
             const rolPermissions = this.rolPermissionRepository.getRolPermissionsByRol(rol_uuid);
             return rolPermissions;
         } catch (error: any) {
-            console.error('Error en getRolPermissionsByRol (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -135,7 +130,6 @@ export class RolPermissionUseCase {
             const rolPermissions = this.rolPermissionRepository.getRolPermissionsByPermission(per_uuid);
             return rolPermissions;
         } catch (error: any) {
-            console.error('Error en getRolPermissionsByPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

@@ -1,10 +1,12 @@
 import { WorkDetailRepository } from "../../domain/work-detail/work-detail.repository";
 import { WorkDetailValue } from "../../domain/work-detail/work-detail.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class WorkDetailUseCase {
     constructor(
         private readonly workDetailRepository: WorkDetailRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getWorkDetails = this.getWorkDetails.bind(this);
         this.getDetailWorkDetail = this.getDetailWorkDetail.bind(this);
@@ -33,11 +35,10 @@ export class WorkDetailUseCase {
                 wrkd_metrictype: workDetail.wrkd_metrictype,
                 wrkd_isdashboard: workDetail.wrkd_isdashboard,
                 wrkd_worker: workDetail.wrkd_worker,
-                wrkd_createdat: TimezoneConverter.toIsoStringInTimezone(workDetail.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
-                wrkd_updatedat: TimezoneConverter.toIsoStringInTimezone(workDetail.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
+                wrkd_createdat: this.dateConverter.toIsoStringInTimezone(workDetail.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
+                wrkd_updatedat: this.dateConverter.toIsoStringInTimezone(workDetail.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getWorkDetails (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -62,11 +63,10 @@ export class WorkDetailUseCase {
                 wrkd_metrictype: workDetails.wrkd_metrictype,
                 wrkd_isdashboard: workDetails.wrkd_isdashboard,
                 wrkd_worker: workDetails.wrkd_worker,
-                wrkd_createdat: TimezoneConverter.toIsoStringInTimezone(workDetails.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
-                wrkd_updatedat: TimezoneConverter.toIsoStringInTimezone(workDetails.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
+                wrkd_createdat: this.dateConverter.toIsoStringInTimezone(workDetails.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
+                wrkd_updatedat: this.dateConverter.toIsoStringInTimezone(workDetails.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailWorkDetails (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -92,11 +92,10 @@ export class WorkDetailUseCase {
                 wrkd_metrictype: workDetailsCreated.wrkd_metrictype,
                 wrkd_isdashboard: workDetailsCreated.wrkd_isdashboard,
                 wrkd_worker: workDetailsCreated.wrkd_worker,
-                wrkd_createdat: TimezoneConverter.toIsoStringInTimezone(workDetailsCreated.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
-                wrkd_updatedat: TimezoneConverter.toIsoStringInTimezone(workDetailsCreated.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
+                wrkd_createdat: this.dateConverter.toIsoStringInTimezone(workDetailsCreated.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
+                wrkd_updatedat: this.dateConverter.toIsoStringInTimezone(workDetailsCreated.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createWorkDetails (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -121,11 +120,10 @@ export class WorkDetailUseCase {
                 wrkd_metrictype: workDetailsUpdated.wrkd_metrictype,
                 wrkd_isdashboard: workDetailsUpdated.wrkd_isdashboard,
                 wrkd_worker: workDetailsUpdated.wrkd_worker,
-                wrkd_createdat: TimezoneConverter.toIsoStringInTimezone(workDetailsUpdated.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
-                wrkd_updatedat: TimezoneConverter.toIsoStringInTimezone(workDetailsUpdated.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
+                wrkd_createdat: this.dateConverter.toIsoStringInTimezone(workDetailsUpdated.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
+                wrkd_updatedat: this.dateConverter.toIsoStringInTimezone(workDetailsUpdated.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateWorkDetails (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -148,11 +146,10 @@ export class WorkDetailUseCase {
                 wrkd_order: workDetailsDeleted.wrkd_order,
                 wrkd_groupkey: workDetailsDeleted.wrkd_groupkey,
                 wrkd_worker: workDetailsDeleted.wrkd_worker,
-                wrkd_createdat: TimezoneConverter.toIsoStringInTimezone(workDetailsDeleted.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
-                wrkd_updatedat: TimezoneConverter.toIsoStringInTimezone(workDetailsDeleted.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
+                wrkd_createdat: this.dateConverter.toIsoStringInTimezone(workDetailsDeleted.wrkd_createdat, 'America/Argentina/Buenos_Aires'),
+                wrkd_updatedat: this.dateConverter.toIsoStringInTimezone(workDetailsDeleted.wrkd_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteWorkDetails (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -162,7 +159,6 @@ export class WorkDetailUseCase {
             const workDetail = this.workDetailRepository.existWorkDetail(cmp_uuid, wrk_uuid, wrkd_uuid);
             return workDetail;
         } catch (error: any) {
-            console.error('Error en existWorkDetail (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

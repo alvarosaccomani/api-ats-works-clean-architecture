@@ -1,7 +1,7 @@
 import { v4 as uuid } from "uuid";
 import { ModelItemRepository } from "../../domain/model-item/model-item.repository";
 import { ModelItemValue } from "../../domain/model-item/model-item.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 import { DetailModelItemRepository } from "../../domain/detail-model-item/detail-model-item.repository";
 import { DetailModelItemEntity } from "../../domain/detail-model-item/detail-model-item.entity";
 
@@ -9,6 +9,8 @@ export class ModelItemUseCase {
     constructor(
         private readonly modelItemRepository: ModelItemRepository,
         private readonly detailModelItemRepository: DetailModelItemRepository,
+    
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getModelItems = this.getModelItems.bind(this);
         this.getDetailModelItem = this.getDetailModelItem.bind(this);
@@ -31,11 +33,10 @@ export class ModelItemUseCase {
                 mitm_name: modelItem.mitm_name,
                 mitm_description: modelItem.mitm_description,
                 mitm_active: modelItem.mitm_active,
-                mitm_createdat: TimezoneConverter.toIsoStringInTimezone(modelItem.mitm_createdat, 'America/Argentina/Buenos_Aires'),
-                mitm_updatedat: TimezoneConverter.toIsoStringInTimezone(modelItem.mitm_updatedat, 'America/Argentina/Buenos_Aires')
+                mitm_createdat: this.dateConverter.toIsoStringInTimezone(modelItem.mitm_createdat, 'America/Argentina/Buenos_Aires'),
+                mitm_updatedat: this.dateConverter.toIsoStringInTimezone(modelItem.mitm_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -54,12 +55,11 @@ export class ModelItemUseCase {
                 mitm_name: modelItems.mitm_name,
                 mitm_description: modelItems.mitm_description,
                 mitm_active: modelItems.mitm_active,
-                mitm_createdat: TimezoneConverter.toIsoStringInTimezone(modelItems.mitm_createdat, 'America/Argentina/Buenos_Aires'),
-                mitm_updatedat: TimezoneConverter.toIsoStringInTimezone(modelItems.mitm_updatedat, 'America/Argentina/Buenos_Aires'),
+                mitm_createdat: this.dateConverter.toIsoStringInTimezone(modelItems.mitm_createdat, 'America/Argentina/Buenos_Aires'),
+                mitm_updatedat: this.dateConverter.toIsoStringInTimezone(modelItems.mitm_updatedat, 'America/Argentina/Buenos_Aires'),
                 detailModelItems: modelItems.detailModelItems,
             };
         } catch (error: any) {
-            console.error('Error en getDetailModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -91,11 +91,10 @@ export class ModelItemUseCase {
                 mitm_name: modelItemsCreated.mitm_name,
                 mitm_description: modelItemsCreated.mitm_description,
                 mitm_active: modelItemsCreated.mitm_active,
-                mitm_createdat: TimezoneConverter.toIsoStringInTimezone(modelItemsCreated.mitm_createdat, 'America/Argentina/Buenos_Aires'),
-                mitm_updatedat: TimezoneConverter.toIsoStringInTimezone(modelItemsCreated.mitm_updatedat, 'America/Argentina/Buenos_Aires')
+                mitm_createdat: this.dateConverter.toIsoStringInTimezone(modelItemsCreated.mitm_createdat, 'America/Argentina/Buenos_Aires'),
+                mitm_updatedat: this.dateConverter.toIsoStringInTimezone(modelItemsCreated.mitm_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -114,11 +113,10 @@ export class ModelItemUseCase {
                 mitm_name: modelItemsUpdated.mitm_name,
                 mitm_description: modelItemsUpdated.mitm_description,
                 mitm_active: modelItemsUpdated.mitm_active,
-                mitm_createdat: TimezoneConverter.toIsoStringInTimezone(modelItemsUpdated.mitm_createdat, 'America/Argentina/Buenos_Aires'),
-                mitm_updatedat: TimezoneConverter.toIsoStringInTimezone(modelItemsUpdated.mitm_updatedat, 'America/Argentina/Buenos_Aires')
+                mitm_createdat: this.dateConverter.toIsoStringInTimezone(modelItemsUpdated.mitm_createdat, 'America/Argentina/Buenos_Aires'),
+                mitm_updatedat: this.dateConverter.toIsoStringInTimezone(modelItemsUpdated.mitm_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -137,11 +135,10 @@ export class ModelItemUseCase {
                 mitm_name: modelItemsDeleted.mitm_name,
                 mitm_description: modelItemsDeleted.mitm_description,
                 mitm_active: modelItemsDeleted.mitm_active,
-                mitm_createdat: TimezoneConverter.toIsoStringInTimezone(modelItemsDeleted.mitm_createdat, 'America/Argentina/Buenos_Aires'),
-                mitm_updatedat: TimezoneConverter.toIsoStringInTimezone(modelItemsDeleted.mitm_updatedat, 'America/Argentina/Buenos_Aires')
+                mitm_createdat: this.dateConverter.toIsoStringInTimezone(modelItemsDeleted.mitm_createdat, 'America/Argentina/Buenos_Aires'),
+                mitm_updatedat: this.dateConverter.toIsoStringInTimezone(modelItemsDeleted.mitm_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -151,7 +148,6 @@ export class ModelItemUseCase {
             const modelItem = this.modelItemRepository.existModelItem(cmp_uuid, itm_uuid, cmpitm_uuid, mitm_uuid);
             return modelItem;
         } catch (error: any) {
-            console.error('Error en existModelItem (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

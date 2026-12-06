@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/resource-type/sequelize-resource-type.repository";
 import { ResourceTypeUseCase } from "../../../application/resource-type/resource-type-use-case";
@@ -15,7 +16,7 @@ function configureResourceTypeRoutes(app: Express, socketAdapter: SocketAdapter)
     *   Iniciar casos de uso
     */
     
-    const resourceTypeUseCase = new ResourceTypeUseCase(sequelizeResourceTypeRepository);
+    const resourceTypeUseCase = new ResourceTypeUseCase(sequelizeResourceTypeRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

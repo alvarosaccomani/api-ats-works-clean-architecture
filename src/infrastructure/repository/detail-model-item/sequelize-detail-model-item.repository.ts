@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { DetailModelItemEntity, DetailModelItemUpdateData } from "../../../domain/detail-model-item/detail-model-item.entity";
 import { DetailModelItemRepository } from "../../../domain/detail-model-item/detail-model-item.repository";
 import { SequelizeDataType } from "../../model/data-type/data-type.model";
@@ -20,7 +21,7 @@ export class SequelizeRepository implements DetailModelItemRepository {
             };
             return detailModelItems;
         } catch (error: any) {
-            console.error('Error en getDetailModelItems:', error.message);
+            logger.error('Error en getDetailModelItems:', error.message);
             throw error;
         }
     }
@@ -54,7 +55,7 @@ export class SequelizeRepository implements DetailModelItemRepository {
             };
             return detailModelItem.dataValues;
         } catch (error: any) {
-            console.error('Error en findDetailModelItemById:', error.message);
+            logger.error('Error en findDetailModelItemById:', error.message);
             throw error;
         }
     }
@@ -68,7 +69,7 @@ export class SequelizeRepository implements DetailModelItemRepository {
             let newDetailModelItem = result.dataValues as SequelizeDetailModelItem
             return newDetailModelItem;
         } catch (error: any) {
-            console.error('Error en createDetailModelItem:', error.message);
+            logger.error('Error en createDetailModelItem:', error.message);
             throw error;
         }
     }
@@ -98,7 +99,7 @@ export class SequelizeRepository implements DetailModelItemRepository {
             };
             return UpdatedDetailModelItem.get({ plain: true }) as DetailModelItemEntity;
         } catch (error: any) {
-            console.error('Error en updateDetailModelItem:', error.message);
+            logger.error('Error en updateDetailModelItem:', error.message);
             throw error;
         }
     }
@@ -115,7 +116,7 @@ export class SequelizeRepository implements DetailModelItemRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteDetailModelItem:', error.message);
+            logger.error('Error en deleteDetailModelItem:', error.message);
             throw error;
         }
     }
@@ -132,7 +133,7 @@ export class SequelizeRepository implements DetailModelItemRepository {
             });
             return detailModelItem;
         } catch (error: any) {
-            console.error('Error en existDetailModelItem:', error.message);
+            logger.error('Error en existDetailModelItem:', error.message);
             throw error;
         }
     }

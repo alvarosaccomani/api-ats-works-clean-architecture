@@ -16,7 +16,6 @@ export class DashboardUseCase {
             }
             return dashboard;
         } catch (error: any) {
-            console.error('Error en getDashboards (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -29,7 +28,6 @@ export class DashboardUseCase {
             }
             return analytics;
         } catch (error: any) {
-            console.error('Error en getDashboardAnalytics (use case):', error.message);
             throw error;
         }
     }

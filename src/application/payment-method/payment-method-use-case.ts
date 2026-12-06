@@ -1,10 +1,12 @@
 import { PaymentMethodRepository } from "../../domain/payment-method/payment-method.repository";
 import { PaymentMethodValue } from "../../domain/payment-method/payment-method.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class PaymentMethodUseCase {
     constructor(
         private readonly paymentMethodRepository: PaymentMethodRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getPaymentMethods = this.getPaymentMethods.bind(this);
         this.getDetailPaymentMethod = this.getDetailPaymentMethod.bind(this);
@@ -28,11 +30,10 @@ export class PaymentMethodUseCase {
                 pmt_bkcolor: paymentMethod.pmt_bkcolor,    
                 pmt_frcolor: paymentMethod.pmt_frcolor,
                 pmt_active: paymentMethod.pmt_active,
-                pmt_createdat: TimezoneConverter.toIsoStringInTimezone(paymentMethod.pmt_createdat, 'America/Buenos_Aires'),
-                pmt_updatedat: TimezoneConverter.toIsoStringInTimezone(paymentMethod.pmt_updatedat, 'America/Buenos_Aires')
+                pmt_createdat: this.dateConverter.toIsoStringInTimezone(paymentMethod.pmt_createdat, 'America/Buenos_Aires'),
+                pmt_updatedat: this.dateConverter.toIsoStringInTimezone(paymentMethod.pmt_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getPaymentMethods (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -51,11 +52,10 @@ export class PaymentMethodUseCase {
                 pmt_bkcolor: paymentMethod.pmt_bkcolor,    
                 pmt_frcolor: paymentMethod.pmt_frcolor,
                 pmt_active: paymentMethod.pmt_active,
-                pmt_createdat: TimezoneConverter.toIsoStringInTimezone(paymentMethod.pmt_createdat, 'America/Buenos_Aires'),
-                pmt_updatedat: TimezoneConverter.toIsoStringInTimezone(paymentMethod.pmt_updatedat, 'America/Buenos_Aires')
+                pmt_createdat: this.dateConverter.toIsoStringInTimezone(paymentMethod.pmt_createdat, 'America/Buenos_Aires'),
+                pmt_updatedat: this.dateConverter.toIsoStringInTimezone(paymentMethod.pmt_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailPaymentMethod (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -75,11 +75,10 @@ export class PaymentMethodUseCase {
                 pmt_bkcolor: paymentMethodCreated.pmt_bkcolor,    
                 pmt_frcolor: paymentMethodCreated.pmt_frcolor,
                 pmt_active: paymentMethodCreated.pmt_active,
-                pmt_createdat: TimezoneConverter.toIsoStringInTimezone(paymentMethodCreated.pmt_createdat, 'America/Buenos_Aires'),
-                pmt_updatedat: TimezoneConverter.toIsoStringInTimezone(paymentMethodCreated.pmt_updatedat, 'America/Buenos_Aires')
+                pmt_createdat: this.dateConverter.toIsoStringInTimezone(paymentMethodCreated.pmt_createdat, 'America/Buenos_Aires'),
+                pmt_updatedat: this.dateConverter.toIsoStringInTimezone(paymentMethodCreated.pmt_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createPaymentMethod (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -98,11 +97,10 @@ export class PaymentMethodUseCase {
                 pmt_bkcolor: paymentMethodUpdated.pmt_bkcolor,    
                 pmt_frcolor: paymentMethodUpdated.pmt_frcolor,
                 pmt_active: paymentMethodUpdated.pmt_active,
-                pmt_createdat: TimezoneConverter.toIsoStringInTimezone(paymentMethodUpdated.pmt_createdat, 'America/Buenos_Aires'),
-                pmt_updatedat: TimezoneConverter.toIsoStringInTimezone(paymentMethodUpdated.pmt_updatedat, 'America/Buenos_Aires')
+                pmt_createdat: this.dateConverter.toIsoStringInTimezone(paymentMethodUpdated.pmt_createdat, 'America/Buenos_Aires'),
+                pmt_updatedat: this.dateConverter.toIsoStringInTimezone(paymentMethodUpdated.pmt_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updatePaymentMethod (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -121,11 +119,10 @@ export class PaymentMethodUseCase {
                 pmt_bkcolor: paymentMethodDeleted.pmt_bkcolor,    
                 pmt_frcolor: paymentMethodDeleted.pmt_frcolor,
                 pmt_active: paymentMethodDeleted.pmt_active,
-                pmt_createdat: TimezoneConverter.toIsoStringInTimezone(paymentMethodDeleted.pmt_createdat, 'America/Buenos_Aires'),
-                pmt_updatedat: TimezoneConverter.toIsoStringInTimezone(paymentMethodDeleted.pmt_updatedat, 'America/Buenos_Aires')
+                pmt_createdat: this.dateConverter.toIsoStringInTimezone(paymentMethodDeleted.pmt_createdat, 'America/Buenos_Aires'),
+                pmt_updatedat: this.dateConverter.toIsoStringInTimezone(paymentMethodDeleted.pmt_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deletePaymentMethod (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -138,7 +135,6 @@ export class PaymentMethodUseCase {
             }
             return paymentMethod
         } catch (error: any) {
-            console.error('Error en findPaymentMethodByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

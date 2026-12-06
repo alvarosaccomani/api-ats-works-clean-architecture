@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/metric-type/sequelize-metric-type.repository";
 import { MetricTypeUseCase } from "../../../application/metric-type/metric-type-use-case";
@@ -13,7 +14,7 @@ function configureMetricTypeRoutes(app: Express, socketAdapter: SocketAdapter) {
     /*
     *   Iniciar casos de uso
     */
-    const metricTypeUseCase = new MetricTypeUseCase(sequelizeMetricTypeRepository);
+    const metricTypeUseCase = new MetricTypeUseCase(sequelizeMetricTypeRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { ResourceModuleEntity, ResourceModuleUpdateData } from "../../../domain/resource-module/resource-module.entity";
 import { ResourceModuleRepository } from "../../../domain/resource-module/resource-module.repository";
 import { SequelizeResourceModule } from "../../model/resource-module/resource-module.model";
@@ -31,7 +32,7 @@ export class SequelizeRepository implements ResourceModuleRepository {
             };
             return resourceModules;
         } catch (error: any) {
-            console.error('Error en getResourceModules:', error.message);
+            logger.error('Error en getResourceModules:', error.message);
             throw error;
         }
     }
@@ -47,7 +48,7 @@ export class SequelizeRepository implements ResourceModuleRepository {
             };
             return resourceModule.dataValues;
         } catch (error: any) {
-            console.error('Error en findResourceModuleById:', error.message);
+            logger.error('Error en findResourceModuleById:', error.message);
             throw error;
         }
     }
@@ -61,7 +62,7 @@ export class SequelizeRepository implements ResourceModuleRepository {
             let newResourceModule = result.dataValues as SequelizeResourceModule
             return newResourceModule;
         } catch (error: any) {
-            console.error('Error en createResourceModule:', error.message);
+            logger.error('Error en createResourceModule:', error.message);
             throw error;
         }
     }
@@ -82,7 +83,7 @@ export class SequelizeRepository implements ResourceModuleRepository {
             };
             return updatedResourceModule.get({ plain: true }) as ResourceModuleEntity;
         } catch (error: any) {
-            console.error('Error en updateResourceModule:', error.message);
+            logger.error('Error en updateResourceModule:', error.message);
             throw error;
         }
     }
@@ -99,7 +100,7 @@ export class SequelizeRepository implements ResourceModuleRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteResourceModule:', error.message);
+            logger.error('Error en deleteResourceModule:', error.message);
             throw error;
         }
     }
@@ -114,7 +115,7 @@ export class SequelizeRepository implements ResourceModuleRepository {
             });
             return resourceModule;
         } catch (error: any) {
-            console.error('Error en findResourceModuleByName:', error.message);
+            logger.error('Error en findResourceModuleByName:', error.message);
             throw error;
         }
     }

@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { TypeWorkEntity, TypeWorkUpdateData } from "../../../domain/type-work/type-work.entity";
 import { TypeWorkRepository } from "../../../domain/type-work/type-work.repository";
 import { SequelizeTypeWork } from "../../model/type-work/type-work.model";
@@ -17,7 +18,7 @@ export class SequelizeRepository implements TypeWorkRepository {
             };
             return typeWorks;
         } catch (error: any) {
-            console.error('Error en getTypeWorks:', error.message);
+            logger.error('Error en getTypeWorks:', error.message);
             throw error;
         }
     }
@@ -34,7 +35,7 @@ export class SequelizeRepository implements TypeWorkRepository {
             };
             return typeWork.dataValues;
         } catch (error: any) {
-            console.error('Error en findTypeWorkById:', error.message);
+            logger.error('Error en findTypeWorkById:', error.message);
             throw error;
         }
     }
@@ -48,7 +49,7 @@ export class SequelizeRepository implements TypeWorkRepository {
             let newTypeWork = result.dataValues as SequelizeTypeWork
             return newTypeWork;
         } catch (error: any) {
-            console.error('Error en createTypeWork:', error.message);
+            logger.error('Error en createTypeWork:', error.message);
             throw error;
         }
     }
@@ -72,7 +73,7 @@ export class SequelizeRepository implements TypeWorkRepository {
             }
             return updatedTypeWork.get({ plain: true }) as TypeWorkEntity;
         } catch (error: any) {
-            console.error('Error en updateTypeWork:', error.message);
+            logger.error('Error en updateTypeWork:', error.message);
             throw error;
         }
     }
@@ -92,7 +93,7 @@ export class SequelizeRepository implements TypeWorkRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteTypeWork:', error.message);
+            logger.error('Error en deleteTypeWork:', error.message);
             throw error;
         }
     }
@@ -110,7 +111,7 @@ export class SequelizeRepository implements TypeWorkRepository {
             });
             return typeWork;
         } catch (error: any) {
-            console.error('Error en findTypeWorkByName:', error.message);
+            logger.error('Error en findTypeWorkByName:', error.message);
             throw error;
         }
     }

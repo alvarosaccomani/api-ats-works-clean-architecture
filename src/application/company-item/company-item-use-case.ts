@@ -1,10 +1,12 @@
 import { CompanyItemRepository } from "../../domain/company-item/company-item.repository";
 import { CompanyItemValue } from "../../domain/company-item/company-item.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class CompanyItemUseCase {
     constructor(
         private readonly companyItemRepository: CompanyItemRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getCompanyItems = this.getCompanyItems.bind(this);
         this.getDetailCompanyItem = this.getDetailCompanyItem.bind(this);
@@ -24,11 +26,10 @@ export class CompanyItemUseCase {
                 itm_uuid: companyItem.itm_uuid,
                 itm: companyItem.itm,
                 cmpitm_uuid: companyItem.cmpitm_uuid,
-                cmpitm_createdat: TimezoneConverter.toIsoStringInTimezone(companyItem.cmpitm_createdat, 'America/Buenos_Aires'),
-                cmpitm_updatedat: TimezoneConverter.toIsoStringInTimezone(companyItem.cmpitm_updatedat, 'America/Buenos_Aires')
+                cmpitm_createdat: this.dateConverter.toIsoStringInTimezone(companyItem.cmpitm_createdat, 'America/Buenos_Aires'),
+                cmpitm_updatedat: this.dateConverter.toIsoStringInTimezone(companyItem.cmpitm_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getCompanyItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -44,11 +45,10 @@ export class CompanyItemUseCase {
                 itm_uuid: companyItem.itm_uuid,
                 itm: companyItem.itm,
                 cmpitm_uuid: companyItem.cmpitm_uuid,
-                cmpitm_createdat: TimezoneConverter.toIsoStringInTimezone(companyItem.cmpitm_createdat, 'America/Buenos_Aires'),
-                cmpitm_updatedat: TimezoneConverter.toIsoStringInTimezone(companyItem.cmpitm_updatedat, 'America/Buenos_Aires')
+                cmpitm_createdat: this.dateConverter.toIsoStringInTimezone(companyItem.cmpitm_createdat, 'America/Buenos_Aires'),
+                cmpitm_updatedat: this.dateConverter.toIsoStringInTimezone(companyItem.cmpitm_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailCompanyItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -64,11 +64,10 @@ export class CompanyItemUseCase {
                 cmp_uuid: companyItemsCreated.cmp_uuid,
                 itm_uuid: companyItemsCreated.itm_uuid,
                 cmpitm_uuid: companyItemsCreated.cmpitm_uuid,
-                cmpitm_createdat: TimezoneConverter.toIsoStringInTimezone(companyItemsCreated.cmpitm_createdat, 'America/Buenos_Aires'),
-                cmpitm_updatedat: TimezoneConverter.toIsoStringInTimezone(companyItemsCreated.cmpitm_updatedat, 'America/Buenos_Aires')
+                cmpitm_createdat: this.dateConverter.toIsoStringInTimezone(companyItemsCreated.cmpitm_createdat, 'America/Buenos_Aires'),
+                cmpitm_updatedat: this.dateConverter.toIsoStringInTimezone(companyItemsCreated.cmpitm_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createCompanyItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -83,11 +82,10 @@ export class CompanyItemUseCase {
                 cmp_uuid: companyItemsUpdated.cmp_uuid,
                 itm_uuid: companyItemsUpdated.itm_uuid,
                 cmpitm_uuid: companyItemsUpdated.cmpitm_uuid,
-                cmpitm_createdat: TimezoneConverter.toIsoStringInTimezone(companyItemsUpdated.cmpitm_createdat, 'America/Buenos_Aires'),
-                cmpitm_updatedat: TimezoneConverter.toIsoStringInTimezone(companyItemsUpdated.cmpitm_updatedat, 'America/Buenos_Aires')
+                cmpitm_createdat: this.dateConverter.toIsoStringInTimezone(companyItemsUpdated.cmpitm_createdat, 'America/Buenos_Aires'),
+                cmpitm_updatedat: this.dateConverter.toIsoStringInTimezone(companyItemsUpdated.cmpitm_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateCompanyItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -102,11 +100,10 @@ export class CompanyItemUseCase {
                 cmp_uuid: companyItemsDeleted.cmp_uuid,
                 itm_uuid: companyItemsDeleted.itm_uuid,
                 cmpitm_uuid: companyItemsDeleted.cmpitm_uuid,
-                cmpitm_createdat: TimezoneConverter.toIsoStringInTimezone(companyItemsDeleted.cmpitm_createdat, 'America/Buenos_Aires'),
-                cmpitm_updatedat: TimezoneConverter.toIsoStringInTimezone(companyItemsDeleted.cmpitm_updatedat, 'America/Buenos_Aires')
+                cmpitm_createdat: this.dateConverter.toIsoStringInTimezone(companyItemsDeleted.cmpitm_createdat, 'America/Buenos_Aires'),
+                cmpitm_updatedat: this.dateConverter.toIsoStringInTimezone(companyItemsDeleted.cmpitm_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteCompanyItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -116,7 +113,6 @@ export class CompanyItemUseCase {
             const companyItem = this.companyItemRepository.existCompanyItem(cmp_uuid, itm_uuid);
             return companyItem;
         } catch (error: any) {
-            console.error('Error en existCompanyItem (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

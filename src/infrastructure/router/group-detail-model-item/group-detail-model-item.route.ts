@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/group-detail-model-item/sequelize-group-detail-model-item.repository";
 import { GroupDetailModelItemUseCase } from "../../../application/group-detail-model-item/group-detail-model-item-use-case";
@@ -15,7 +16,7 @@ function configureGroupDetailModelItemRoutes(app: Express, socketAdapter: Socket
     *   Iniciar casos de uso
     */
     
-    const groupDetailModelItemUseCase = new GroupDetailModelItemUseCase(sequelizeGroupDetailModelItemRepository);
+    const groupDetailModelItemUseCase = new GroupDetailModelItemUseCase(sequelizeGroupDetailModelItemRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

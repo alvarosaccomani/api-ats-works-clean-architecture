@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { UserRolCompanySettingEntity, UserRolCompanySettingUpdateData } from "../../../domain/user-rol-company-setting/user-rol-company-setting.entity";
 import { UserRolCompanySettingRepository } from "../../../domain/user-rol-company-setting/user-rol-company-setting.repository";
 import { SequelizeUserRolCompanySetting } from "../../model/user-rol-company-setting/user-rol-company-setting.model";
@@ -18,7 +19,7 @@ export class SequelizeRepository implements UserRolCompanySettingRepository {
             };
             return settings.map(s => s.dataValues);
         } catch (error: any) {
-            console.error('Error en getUserRolCompanySettings repository:', error.message);
+            logger.error('Error en getUserRolCompanySettings repository:', error.message);
             throw error;
         }
     }
@@ -38,7 +39,7 @@ export class SequelizeRepository implements UserRolCompanySettingRepository {
             };
             return setting.dataValues;
         } catch (error: any) {
-            console.error('Error en findUserRolCompanySettingById repository:', error.message);
+            logger.error('Error en findUserRolCompanySettingById repository:', error.message);
             throw error;
         }
     }
@@ -52,7 +53,7 @@ export class SequelizeRepository implements UserRolCompanySettingRepository {
             }
             return result.dataValues as UserRolCompanySettingEntity;
         } catch (error: any) {
-            console.error('Error en createUserRolCompanySetting repository:', error.message);
+            logger.error('Error en createUserRolCompanySetting repository:', error.message);
             throw error;
         }
     }
@@ -79,7 +80,7 @@ export class SequelizeRepository implements UserRolCompanySettingRepository {
             };
             return updatedSetting.get({ plain: true }) as UserRolCompanySettingEntity;
         } catch (error: any) {
-            console.error('Error en updateUserRolCompanySetting repository:', error.message);
+            logger.error('Error en updateUserRolCompanySetting repository:', error.message);
             throw error;
         }
     }
@@ -93,7 +94,7 @@ export class SequelizeRepository implements UserRolCompanySettingRepository {
             };
             return setting;
         } catch (error: any) {
-            console.error('Error en deleteUserRolCompanySetting repository:', error.message);
+            logger.error('Error en deleteUserRolCompanySetting repository:', error.message);
             throw error;
         }
     }
@@ -114,7 +115,7 @@ export class SequelizeRepository implements UserRolCompanySettingRepository {
             });
             return setting ? setting.dataValues : null;
         } catch (error: any) {
-            console.error('Error en findUserRolCompanySettingByKey repository:', error.message);
+            logger.error('Error en findUserRolCompanySettingByKey repository:', error.message);
             throw error;
         }
     }

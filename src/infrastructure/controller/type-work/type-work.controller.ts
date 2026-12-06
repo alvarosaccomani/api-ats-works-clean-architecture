@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { TypeWorkUseCase } from "../../../application/type-work/type-work-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -33,7 +34,7 @@ export class TypeWorkController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los tipos de trabajo.',
@@ -60,7 +61,7 @@ export class TypeWorkController {
                 data: typeWork
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el tipo de trabajo.',
@@ -95,7 +96,7 @@ export class TypeWorkController {
                 data: typeWork
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el tipo de trabajo.',
@@ -116,7 +117,7 @@ export class TypeWorkController {
                 data: typeWork
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el tipo de trabajo.',
@@ -143,7 +144,7 @@ export class TypeWorkController {
                 data: typeWork
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el tipo de trabajo.',

@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/user/sequelize-user.repository";
 import { UserUseCase } from "../../../application/user/user-use-case";
@@ -15,7 +16,7 @@ function configureUserRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
     
-    const userUseCase = new UserUseCase(sequelizeUserRepository);
+    const userUseCase = new UserUseCase(sequelizeUserRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

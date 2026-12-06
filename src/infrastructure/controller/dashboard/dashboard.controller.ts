@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { DashboardUseCase } from "../../../application/dashboard/dashboard-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -37,7 +38,7 @@ export class DashboardController {
                 data: dashboard
             });
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los dashboards.',
@@ -70,7 +71,7 @@ export class DashboardController {
                 data: analytics
             });
         } catch (error: any) {
-            console.error('Error en getAnalyticsCtrl (controller):', error.message);
+            logger.error('Error en getAnalyticsCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los datos de analíticas.',

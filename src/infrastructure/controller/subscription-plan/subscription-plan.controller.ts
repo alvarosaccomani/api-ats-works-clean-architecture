@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { SubscriptionPlanUseCase } from "../../../application/subscription-plan/subscription-plan-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -40,7 +41,7 @@ export class SubscriptionPlanController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los planes de suscripción.',
@@ -74,7 +75,7 @@ export class SubscriptionPlanController {
                 data: route
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el plan de suscripción.',
@@ -109,7 +110,7 @@ export class SubscriptionPlanController {
                 data: route
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el plan de suscripción.',
@@ -145,7 +146,7 @@ export class SubscriptionPlanController {
                 data: route
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el plan de suscripción.',
@@ -172,7 +173,7 @@ export class SubscriptionPlanController {
                 data: route
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar la ruta.',

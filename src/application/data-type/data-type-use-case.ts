@@ -1,10 +1,12 @@
 import { DataTypeRepository } from "../../domain/data-type/data-type.repository";
 import { DataTypeValue } from "../../domain/data-type/data-type.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class DataTypeUseCase {
     constructor(
         private readonly dataTypeRepository: DataTypeRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getDataTypes = this.getDataTypes.bind(this);
         this.getDetailDataType = this.getDetailDataType.bind(this);
@@ -26,11 +28,10 @@ export class DataTypeUseCase {
                 dtp_name: dataType.dtp_name,
                 dtp_description: dataType.dtp_description,
                 dtp_active: dataType.dtp_active,
-                dtp_createdat: TimezoneConverter.toIsoStringInTimezone(dataType.dtp_createdat, 'America/Argentina/Buenos_Aires'),
-                dtp_updatedat: TimezoneConverter.toIsoStringInTimezone(dataType.dtp_updatedat, 'America/Argentina/Buenos_Aires')
+                dtp_createdat: this.dateConverter.toIsoStringInTimezone(dataType.dtp_createdat, 'America/Argentina/Buenos_Aires'),
+                dtp_updatedat: this.dateConverter.toIsoStringInTimezone(dataType.dtp_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getDataTypes (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -47,11 +48,10 @@ export class DataTypeUseCase {
                 dtp_name: dataType.dtp_name,
                 dtp_description: dataType.dtp_description,
                 dtp_active: dataType.dtp_active,
-                dtp_createdat: TimezoneConverter.toIsoStringInTimezone(dataType.dtp_createdat, 'America/Argentina/Buenos_Aires'),
-                dtp_updatedat: TimezoneConverter.toIsoStringInTimezone(dataType.dtp_updatedat, 'America/Argentina/Buenos_Aires')
+                dtp_createdat: this.dateConverter.toIsoStringInTimezone(dataType.dtp_createdat, 'America/Argentina/Buenos_Aires'),
+                dtp_updatedat: this.dateConverter.toIsoStringInTimezone(dataType.dtp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailDataType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -69,11 +69,10 @@ export class DataTypeUseCase {
                 dtp_name: dataTypeCreated.dtp_name,
                 dtp_description: dataTypeCreated.dtp_description,
                 dtp_active: dataTypeCreated.dtp_active,
-                dtp_createdat: TimezoneConverter.toIsoStringInTimezone(dataTypeCreated.dtp_createdat, 'America/Argentina/Buenos_Aires'),
-                dtp_updatedat: TimezoneConverter.toIsoStringInTimezone(dataTypeCreated.dtp_updatedat, 'America/Argentina/Buenos_Aires')
+                dtp_createdat: this.dateConverter.toIsoStringInTimezone(dataTypeCreated.dtp_createdat, 'America/Argentina/Buenos_Aires'),
+                dtp_updatedat: this.dateConverter.toIsoStringInTimezone(dataTypeCreated.dtp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createDataType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -90,11 +89,10 @@ export class DataTypeUseCase {
                 dtp_name: dataTypeUpdated.dtp_name,
                 dtp_description: dataTypeUpdated.dtp_description,
                 dtp_active: dataTypeUpdated.dtp_active,
-                dtp_createdat: TimezoneConverter.toIsoStringInTimezone(dataTypeUpdated.dtp_createdat, 'America/Argentina/Buenos_Aires'),
-                dtp_updatedat: TimezoneConverter.toIsoStringInTimezone(dataTypeUpdated.dtp_updatedat, 'America/Argentina/Buenos_Aires')
+                dtp_createdat: this.dateConverter.toIsoStringInTimezone(dataTypeUpdated.dtp_createdat, 'America/Argentina/Buenos_Aires'),
+                dtp_updatedat: this.dateConverter.toIsoStringInTimezone(dataTypeUpdated.dtp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateDataType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -111,11 +109,10 @@ export class DataTypeUseCase {
                 dtp_name: dataTypeDeleted.dtp_name,
                 dtp_description: dataTypeDeleted.dtp_description,
                 dtp_active: dataTypeDeleted.dtp_active,
-                dtp_createdat: TimezoneConverter.toIsoStringInTimezone(dataTypeDeleted.dtp_createdat, 'America/Argentina/Buenos_Aires'),
-                dtp_updatedat: TimezoneConverter.toIsoStringInTimezone(dataTypeDeleted.dtp_updatedat, 'America/Argentina/Buenos_Aires')
+                dtp_createdat: this.dateConverter.toIsoStringInTimezone(dataTypeDeleted.dtp_createdat, 'America/Argentina/Buenos_Aires'),
+                dtp_updatedat: this.dateConverter.toIsoStringInTimezone(dataTypeDeleted.dtp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteDataType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -128,7 +125,6 @@ export class DataTypeUseCase {
             }
             return dataType
         } catch (error: any) {
-            console.error('Error en findDataTypeByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { CompanyEntity, CompanyUpdateData } from "../../../domain/company/company.entity";
 import { CompanyRepository } from "../../../domain/company/company.repository";
 import { SequelizeCompany } from "../../model/company/company.model";
@@ -13,7 +14,7 @@ export class SequelizeRepository implements CompanyRepository {
             };
             return companies;
         } catch (error: any) {
-            console.error('Error en getCompanies:', error.message);
+            logger.error('Error en getCompanies:', error.message);
             throw error;
         }
     }
@@ -29,7 +30,7 @@ export class SequelizeRepository implements CompanyRepository {
             };
             return company.dataValues;
         } catch (error: any) {
-            console.error('Error en findCompanyById:', error.message);
+            logger.error('Error en findCompanyById:', error.message);
             throw error;
         }
     }
@@ -43,7 +44,7 @@ export class SequelizeRepository implements CompanyRepository {
             let newCompany = result.dataValues as SequelizeCompany
             return newCompany;
         } catch (error: any) {
-            console.error('Error en createCompany:', error.message);
+            logger.error('Error en createCompany:', error.message);
             throw error;
         }
     }
@@ -65,7 +66,7 @@ export class SequelizeRepository implements CompanyRepository {
             };
             return updatedCompany.get({ plain: true }) as CompanyEntity;
         } catch (error: any) {
-            console.error('Error en updateCompany:', error.message);
+            logger.error('Error en updateCompany:', error.message);
             throw error;
         }
     }
@@ -82,7 +83,7 @@ export class SequelizeRepository implements CompanyRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteCompany:', error.message);
+            logger.error('Error en deleteCompany:', error.message);
             throw error;
         }
     }
@@ -97,7 +98,7 @@ export class SequelizeRepository implements CompanyRepository {
             });
             return company;
         } catch (error: any) {
-            console.error('Error en findCompanyByName:', error.message);
+            logger.error('Error en findCompanyByName:', error.message);
             throw error;
         }
     }

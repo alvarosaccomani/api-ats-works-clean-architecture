@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { GroupDetailModelItemEntity, GroupDetailModelItemUpdateData } from "../../../domain/group-detail-model-item/group-detail-model-item.entity";
 import { GroupDetailModelItemRepository } from "../../../domain/group-detail-model-item/group-detail-model-item.repository";
 import { SequelizeGroupDetailModelItem } from "../../model/group-detail-model-item/group-detail-model-item.model";
@@ -17,7 +18,7 @@ export class SequelizeRepository implements GroupDetailModelItemRepository {
             };
             return groupDetailModelItems;
         } catch (error: any) {
-            console.error('Error en getGroupDetailModelItems:', error.message);
+            logger.error('Error en getGroupDetailModelItems:', error.message);
             throw error;
         }
     }
@@ -37,7 +38,7 @@ export class SequelizeRepository implements GroupDetailModelItemRepository {
             };
             return groupDetailModelItem.dataValues;
         } catch (error: any) {
-            console.error('Error en findGroupDetailModelItemById:', error.message);
+            logger.error('Error en findGroupDetailModelItemById:', error.message);
             throw error;
         }
     }
@@ -51,7 +52,7 @@ export class SequelizeRepository implements GroupDetailModelItemRepository {
             let newGroupDetailModelItem = result.dataValues as SequelizeGroupDetailModelItem
             return newGroupDetailModelItem;
         } catch (error: any) {
-            console.error('Error en createGroupDetailModelItem:', error.message);
+            logger.error('Error en createGroupDetailModelItem:', error.message);
             throw error;
         }
     }
@@ -75,7 +76,7 @@ export class SequelizeRepository implements GroupDetailModelItemRepository {
             };
             return UpdatedGroupDetailModelItem.get({ plain: true }) as GroupDetailModelItemEntity;
         } catch (error: any) {
-            console.error('Error en updateGroupDetailModelItem:', error.message);
+            logger.error('Error en updateGroupDetailModelItem:', error.message);
             throw error;
         }
     }
@@ -92,7 +93,7 @@ export class SequelizeRepository implements GroupDetailModelItemRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteGroupDetailModelItem:', error.message);
+            logger.error('Error en deleteGroupDetailModelItem:', error.message);
             throw error;
         }
     }
@@ -109,7 +110,7 @@ export class SequelizeRepository implements GroupDetailModelItemRepository {
             });
             return groupDetailModelItem;
         } catch (error: any) {
-            console.error('Error en existGroupDetailModelItem:', error.message);
+            logger.error('Error en existGroupDetailModelItem:', error.message);
             throw error;
         }
     }

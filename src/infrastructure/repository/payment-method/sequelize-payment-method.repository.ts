@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { PaymentMethodEntity, PaymentMethodUpdateData } from "../../../domain/payment-method/payment-method.entity";
 import { PaymentMethodRepository } from "../../../domain/payment-method/payment-method.repository";
 import { SequelizePaymentMethod } from "../../model/payment-method/payment-method.model";
@@ -13,7 +14,7 @@ export class SequelizeRepository implements PaymentMethodRepository {
             };
             return paymentMethods;
         } catch (error: any) {
-            console.error('Error en getPaymentMethods:', error.message);
+            logger.error('Error en getPaymentMethods:', error.message);
             throw error;
         }
     }
@@ -30,7 +31,7 @@ export class SequelizeRepository implements PaymentMethodRepository {
             };
             return paymentMethod.dataValues;
         } catch (error: any) {
-            console.error('Error en findPaymentMethodById:', error.message);
+            logger.error('Error en findPaymentMethodById:', error.message);
             throw error;
         }
     }
@@ -44,7 +45,7 @@ export class SequelizeRepository implements PaymentMethodRepository {
             let newPaymentMethod = result.dataValues as SequelizePaymentMethod;
             return newPaymentMethod;
         } catch (error: any) {
-            console.error('Error en createPaymentMethod:', error.message);
+            logger.error('Error en createPaymentMethod:', error.message);
             throw error;
         }
     }
@@ -68,7 +69,7 @@ export class SequelizeRepository implements PaymentMethodRepository {
             };
             return updatedPaymentMethod.get({ plain: true }) as PaymentMethodEntity;
         } catch (error: any) {
-            console.error('Error en updatePaymentMethod:', error.message);
+            logger.error('Error en updatePaymentMethod:', error.message);
             throw error;
         }
     }
@@ -85,7 +86,7 @@ export class SequelizeRepository implements PaymentMethodRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deletePaymentMethod:', error.message);
+            logger.error('Error en deletePaymentMethod:', error.message);
             throw error;
         }
     }
@@ -100,7 +101,7 @@ export class SequelizeRepository implements PaymentMethodRepository {
             });
             return paymentMethod;
         } catch (error: any) {
-            console.error('Error en findPaymentMethodByName:', error.message);
+            logger.error('Error en findPaymentMethodByName:', error.message);
             throw error;
         }
     }

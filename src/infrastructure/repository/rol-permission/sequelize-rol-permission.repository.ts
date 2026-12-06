@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { RolPermissionEntity } from "../../../domain/rol-permission/rol-permission.entity";
 import { RolPermissionRepository } from "../../../domain/rol-permission/rol-permission.repository";
 import { SequelizeRolPermission } from "../../model/rol-permission/rol-permission.model";
@@ -22,7 +23,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             };
             return rolPermissions;
         } catch (error: any) {
-            console.error('Error en getRolPermissions:', error.message);
+            logger.error('Error en getRolPermissions:', error.message);
             throw error;
         }
     }
@@ -39,7 +40,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             };
             return rolPermission.dataValues;
         } catch (error: any) {
-            console.error('Error en findRolPermissionById:', error.message);
+            logger.error('Error en findRolPermissionById:', error.message);
             throw error;
         }
     }
@@ -53,7 +54,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             let newRolPermission = result.dataValues as SequelizeRolPermission
             return newRolPermission;
         } catch (error: any) {
-            console.error('Error en createRolPermission:', error.message);
+            logger.error('Error en createRolPermission:', error.message);
             throw error;
         }
     }
@@ -66,7 +67,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             };
             return rolPermission;
         } catch (error: any) {
-            console.error('Error en updateRolPermission:', error.message);
+            logger.error('Error en updateRolPermission:', error.message);
             throw error;
         }
     }
@@ -83,7 +84,7 @@ export class SequelizeRepository implements RolPermissionRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteRolPermission:', error.message);
+            logger.error('Error en deleteRolPermission:', error.message);
             throw error;
         }
     }
@@ -97,7 +98,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             });
             return rolPermission;
         } catch (error: any) {
-            console.error('Error en existRolPermission:', error.message);
+            logger.error('Error en existRolPermission:', error.message);
             throw error;
         }
     }
@@ -120,7 +121,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             }
             return rolPermissions;
         } catch (error: any) {
-            console.error('Error en getRolPermissionsByRol:', error.message);
+            logger.error('Error en getRolPermissionsByRol:', error.message);
             throw error;
         }
     }
@@ -142,7 +143,7 @@ export class SequelizeRepository implements RolPermissionRepository {
             }
             return rolPermissions;
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByCompanyUser:', error.message);
+            logger.error('Error en getUserRolesCompanyByCompanyUser:', error.message);
             throw error;
         }        
     }

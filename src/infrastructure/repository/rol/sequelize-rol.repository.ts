@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { RolEntity, RolUpdateData } from "../../../domain/rol/rol.entity";
 import { RolRepository } from "../../../domain/rol/rol.repository";
 import { SequelizeRol } from "../../model/rol/rol.model";
@@ -13,7 +14,7 @@ export class SequelizeRepository implements RolRepository {
             };
             return roles;
         } catch (error: any) {
-            console.error('Error en getRoles:', error.message);
+            logger.error('Error en getRoles:', error.message);
             throw error;
         }
     }
@@ -29,7 +30,7 @@ export class SequelizeRepository implements RolRepository {
             };
             return rol.dataValues;
         } catch (error: any) {
-            console.error('Error en findRolById:', error.message);
+            logger.error('Error en findRolById:', error.message);
             throw error;
         }
     }
@@ -43,7 +44,7 @@ export class SequelizeRepository implements RolRepository {
             let newRol = result.dataValues as SequelizeRol
             return newRol;
         } catch (error: any) {
-            console.error('Error en createRol:', error.message);
+            logger.error('Error en createRol:', error.message);
             throw error;
         }
     }
@@ -63,7 +64,7 @@ export class SequelizeRepository implements RolRepository {
             }
             return updatedRol.get({ plain: true }) as RolEntity;
         } catch (error: any) {
-            console.error('Error en updateRol:', error.message);
+            logger.error('Error en updateRol:', error.message);
             throw error;
         }
     }
@@ -80,7 +81,7 @@ export class SequelizeRepository implements RolRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteRol:', error.message);
+            logger.error('Error en deleteRol:', error.message);
             throw error;
         }
     }
@@ -95,7 +96,7 @@ export class SequelizeRepository implements RolRepository {
             });
             return rol;
         } catch (error: any) {
-            console.error('Error en findRolByName:', error.message);
+            logger.error('Error en findRolByName:', error.message);
             throw error;
         }
     }

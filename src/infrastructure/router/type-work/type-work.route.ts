@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/type-work/sequelize-type-work.repository";
 import { TypeWorkUseCase } from "../../../application/type-work/type-work-use-case";
@@ -15,7 +16,7 @@ function configureTypeWorkRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
     
-    const typeWorkUseCase = new TypeWorkUseCase(sequelizeTypeWorkRepository);
+    const typeWorkUseCase = new TypeWorkUseCase(sequelizeTypeWorkRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

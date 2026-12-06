@@ -1,11 +1,13 @@
 import { WorkHistoryRepository } from "../../domain/work-history/work-history.repository";
 import { WorkHistoryValue } from "../../domain/work-history/work-history.value";
 import { PaginationOptions } from "../../domain/shared/pagination.types";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class WorkHistoryUseCase {
     constructor(
         private readonly workHistoryRepository: WorkHistoryRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getWorksHistory = this.getWorksHistory.bind(this);
         this.getWorksHistoryPaginated = this.getWorksHistoryPaginated.bind(this);
@@ -23,7 +25,7 @@ export class WorkHistoryUseCase {
             wrks_uuid: history.wrks_uuid,
             usr_uuid: history.usr_uuid,
             wrkh_comment: history.wrkh_comment,
-            wrkh_createdat: TimezoneConverter.toIsoStringInTimezone(history.wrkh_createdat, 'America/Argentina/Buenos_Aires'),
+            wrkh_createdat: this.dateConverter.toIsoStringInTimezone(history.wrkh_createdat, 'America/Argentina/Buenos_Aires'),
             wrks: history.wrks ? {
                 cmp_uuid: history.wrks.cmp_uuid,
                 wrks_uuid: history.wrks.wrks_uuid,
@@ -50,7 +52,6 @@ export class WorkHistoryUseCase {
             }
             return histories.map((history) => this.formatHistory(history));
         } catch (error: any) {
-            console.error('Error en getWorksHistory (use case):', error.message);
             throw error;
         }
     }
@@ -63,7 +64,6 @@ export class WorkHistoryUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getWorksHistoryPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -76,7 +76,6 @@ export class WorkHistoryUseCase {
             }
             return this.formatHistory(history);
         } catch (error: any) {
-            console.error('Error en getDetailWorkHistory (use case):', error.message);
             throw error;
         }
     }
@@ -97,7 +96,6 @@ export class WorkHistoryUseCase {
             }
             return this.formatHistory(historyCreated);
         } catch (error: any) {
-            console.error('Error en createWorkHistory (use case):', error.message);
             throw error;
         }
     }
@@ -110,7 +108,6 @@ export class WorkHistoryUseCase {
             }
             return this.formatHistory(historyUpdated);
         } catch (error: any) {
-            console.error('Error en updateWorkHistory (use case):', error.message);
             throw error;
         }
     }
@@ -123,7 +120,6 @@ export class WorkHistoryUseCase {
             }
             return this.formatHistory(historyDeleted);
         } catch (error: any) {
-            console.error('Error en deleteWorkHistory (use case):', error.message);
             throw error;
         }
     }

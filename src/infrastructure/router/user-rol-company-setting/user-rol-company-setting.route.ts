@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository as SequelizeUserRolCompanySettingRepository } from "../../repository/user-rol-company-setting/sequelize-user-rol-company-setting.repository";
 import { UserRolCompanySettingUseCase } from "../../../application/user-rol-company-setting/user-rol-company-setting-use-case";
@@ -7,7 +8,7 @@ import { authMiddleware } from "../../middleware/auth.middleware";
 
 function configureUserRolCompanySettingRoutes(app: Express, socketAdapter: SocketAdapter) {
     const repository = new SequelizeUserRolCompanySettingRepository();
-    const useCase = new UserRolCompanySettingUseCase(repository);
+    const useCase = new UserRolCompanySettingUseCase(repository, timezoneConverter);
     const controller = new UserRolCompanySettingController(useCase, socketAdapter);
     
     /**

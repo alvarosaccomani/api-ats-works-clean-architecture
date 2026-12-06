@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { WorkHistoryEntity, WorkHistoryUpdateData } from "../../../domain/work-history/work-history.entity";
 import { WorkHistoryRepository } from "../../../domain/work-history/work-history.repository";
 import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
@@ -38,7 +39,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
             );
             return histories;
         } catch (error: any) {
-            console.error('Error en getWorksHistory:', error.message);
+            logger.error('Error en getWorksHistory:', error.message);
             throw error;
         }
     }
@@ -58,7 +59,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
             });
             return { rows, total: count };
         } catch (error: any) {
-            console.error('Error en getWorksHistoryPaginated:', error.message);
+            logger.error('Error en getWorksHistoryPaginated:', error.message);
             throw error;
         }
     }
@@ -88,7 +89,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
             }
             return history;
         } catch (error: any) {
-            console.error('Error en findWorkHistoryById:', error.message);
+            logger.error('Error en findWorkHistoryById:', error.message);
             throw error;
         }
     }
@@ -114,7 +115,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
             }
             return await this.findWorkHistoryById(cmp_uuid, wrk_uuid, result.wrkh_uuid);
         } catch (error: any) {
-            console.error('Error en createWorkHistory:', error.message);
+            logger.error('Error en createWorkHistory:', error.message);
             throw error;
         }
     }
@@ -134,7 +135,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
             }
             return await this.findWorkHistoryById(cmp_uuid, wrk_uuid, wrkh_uuid);
         } catch (error: any) {
-            console.error('Error en updateWorkHistory:', error.message);
+            logger.error('Error en updateWorkHistory:', error.message);
             throw error;
         }
     }
@@ -153,7 +154,7 @@ export class SequelizeRepository implements WorkHistoryRepository {
             if (error.name === 'SequelizeForeignKeyConstraintError') {
                 throw new Error(DbErrorHandler.handle(error));
             }
-            console.error('Error en deleteWorkHistory:', error.message);
+            logger.error('Error en deleteWorkHistory:', error.message);
             throw error;
         }
     }

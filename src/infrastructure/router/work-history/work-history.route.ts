@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/work-history/sequelize-work-history.repository";
 import { WorkHistoryUseCase } from "../../../application/work-history/work-history-use-case";
@@ -13,7 +14,7 @@ function configureWorkHistoryRoutes(app: Express, socketAdapter: SocketAdapter) 
     /*
     *   Iniciar casos de uso
     */
-    const workHistoryUseCase = new WorkHistoryUseCase(sequelizeWorkHistoryRepository);
+    const workHistoryUseCase = new WorkHistoryUseCase(sequelizeWorkHistoryRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

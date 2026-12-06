@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { UserRolCompanySettingUseCase } from "../../../application/user-rol-company-setting/user-rol-company-setting-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -33,7 +34,7 @@ export class UserRolCompanySettingController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl UserRolCompanySetting:', error.message);
+            logger.error('Error en getAllCtrl UserRolCompanySetting:', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar las configuraciones de roles por usuario.',
@@ -80,7 +81,7 @@ export class UserRolCompanySettingController {
                 data: setting
             });
         } catch (error: any) {
-            console.error('Error en getCtrl UserRolCompanySetting:', error.message);
+            logger.error('Error en getCtrl UserRolCompanySetting:', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar la configuración.',
@@ -129,7 +130,7 @@ export class UserRolCompanySettingController {
                 data: setting
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl UserRolCompanySetting:', error.message);
+            logger.error('Error en insertCtrl UserRolCompanySetting:', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar la configuración.',
@@ -149,7 +150,7 @@ export class UserRolCompanySettingController {
                 data: setting
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl UserRolCompanySetting:', error.message);
+            logger.error('Error en updateCtrl UserRolCompanySetting:', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar la configuración.',
@@ -168,7 +169,7 @@ export class UserRolCompanySettingController {
                 data: setting
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl UserRolCompanySetting:', error.message);
+            logger.error('Error en deleteCtrl UserRolCompanySetting:', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar la configuración.',

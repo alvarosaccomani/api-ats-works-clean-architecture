@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/subscription-plan/sequelize-subscription-plan.repository";
 import { SubscriptionPlanUseCase } from "../../../application/subscription-plan/subscription-plan-use-case";
@@ -15,7 +16,7 @@ function configureSubscriptionPlanRoutes(app: Express, socketAdapter: SocketAdap
     *   Iniciar casos de uso
     */
     
-    const subscriptionPlanUseCase = new SubscriptionPlanUseCase(sequelizeSubscriptionPlanRepository);
+    const subscriptionPlanUseCase = new SubscriptionPlanUseCase(sequelizeSubscriptionPlanRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { ItemEntity, ItemUpdateData } from "../../../domain/item/item.entity";
 import { ItemRepository } from "../../../domain/item/item.repository";
 import { SequelizeItem } from "../../model/item/item.model";
@@ -32,7 +33,7 @@ export class SequelizeRepository implements ItemRepository {
             };
             return items;
         } catch (error: any) {
-            console.error('Error en getItems:', error.message);
+            logger.error('Error en getItems:', error.message);
             throw error;
         }
     }
@@ -48,7 +49,7 @@ export class SequelizeRepository implements ItemRepository {
             };
             return item.dataValues;
         } catch (error: any) {
-            console.error('Error en findItemById:', error.message);
+            logger.error('Error en findItemById:', error.message);
             throw error;
         }
     }
@@ -62,7 +63,7 @@ export class SequelizeRepository implements ItemRepository {
             let newItem = result.dataValues as SequelizeItem
             return newItem;
         } catch (error: any) {
-            console.error('Error en createItem:', error.message);
+            logger.error('Error en createItem:', error.message);
             throw error;
         }
     }
@@ -83,7 +84,7 @@ export class SequelizeRepository implements ItemRepository {
             };
             return updatedItem.get({ plain: true }) as ItemEntity;
         } catch (error: any) {
-            console.error('Error en updateItem:', error.message);
+            logger.error('Error en updateItem:', error.message);
             throw error;
         }
     }
@@ -100,7 +101,7 @@ export class SequelizeRepository implements ItemRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteItem:', error.message);
+            logger.error('Error en deleteItem:', error.message);
             throw error;
         }
     }
@@ -115,7 +116,7 @@ export class SequelizeRepository implements ItemRepository {
             });
             return item;
         } catch (error: any) {
-            console.error('Error en findItemByName:', error.message);
+            logger.error('Error en findItemByName:', error.message);
             throw error;
         }
     }

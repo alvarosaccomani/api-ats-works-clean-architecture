@@ -1,10 +1,12 @@
 import { TypeWorkRepository } from "../../domain/type-work/type-work.repository";
 import { TypeWorkValue } from "../../domain/type-work/type-work.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class TypeWorkUseCase {
     constructor(
         private readonly typeWorkRepository: TypeWorkRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getTypeWorks = this.getTypeWorks.bind(this);
         this.getDetailTypeWork = this.getDetailTypeWork.bind(this);
@@ -24,11 +26,10 @@ export class TypeWorkUseCase {
                 twrk_uuid: typeWork.twrk_uuid,
                 twrk_name: typeWork.twrk_name,
                 twrk_description: typeWork.twrk_description,
-                twrk_createdat: TimezoneConverter.toIsoStringInTimezone(typeWork.twrk_createdat, 'America/Buenos_Aires'),
-                twrk_updatedat: TimezoneConverter.toIsoStringInTimezone(typeWork.twrk_updatedat, 'America/Buenos_Aires'),
+                twrk_createdat: this.dateConverter.toIsoStringInTimezone(typeWork.twrk_createdat, 'America/Buenos_Aires'),
+                twrk_updatedat: this.dateConverter.toIsoStringInTimezone(typeWork.twrk_updatedat, 'America/Buenos_Aires'),
             }));
         } catch (error: any) {
-            console.error('Error en getTypeWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -43,11 +44,10 @@ export class TypeWorkUseCase {
                 twrk_uuid: typeWork.twrk_uuid,
                 twrk_name: typeWork.twrk_name,
                 twrk_description: typeWork.twrk_description,
-                twrk_createdat: TimezoneConverter.toIsoStringInTimezone(typeWork.twrk_createdat, 'America/Buenos_Aires'),
-                twrk_updatedat: TimezoneConverter.toIsoStringInTimezone(typeWork.twrk_updatedat, 'America/Buenos_Aires'),
+                twrk_createdat: this.dateConverter.toIsoStringInTimezone(typeWork.twrk_createdat, 'America/Buenos_Aires'),
+                twrk_updatedat: this.dateConverter.toIsoStringInTimezone(typeWork.twrk_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en getDetailTypeWork (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -63,11 +63,10 @@ export class TypeWorkUseCase {
                 twrk_uuid: typeWorkCreated.twrk_uuid,
                 twrk_name: typeWorkCreated.twrk_name,
                 twrk_description: typeWorkCreated.twrk_description,
-                twrk_createdat: TimezoneConverter.toIsoStringInTimezone(typeWorkCreated.twrk_createdat, 'America/Buenos_Aires'),
-                twrk_updatedat: TimezoneConverter.toIsoStringInTimezone(typeWorkCreated.twrk_updatedat, 'America/Buenos_Aires'),
+                twrk_createdat: this.dateConverter.toIsoStringInTimezone(typeWorkCreated.twrk_createdat, 'America/Buenos_Aires'),
+                twrk_updatedat: this.dateConverter.toIsoStringInTimezone(typeWorkCreated.twrk_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en createTypeWork (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -82,11 +81,10 @@ export class TypeWorkUseCase {
                 twrk_uuid: typeWorkUpdated.twrk_uuid,
                 twrk_name: typeWorkUpdated.twrk_name,
                 twrk_description: typeWorkUpdated.twrk_description,
-                twrk_createdat: TimezoneConverter.toIsoStringInTimezone(typeWorkUpdated.twrk_createdat, 'America/Buenos_Aires'),
-                twrk_updatedat: TimezoneConverter.toIsoStringInTimezone(typeWorkUpdated.twrk_updatedat, 'America/Buenos_Aires'),
+                twrk_createdat: this.dateConverter.toIsoStringInTimezone(typeWorkUpdated.twrk_createdat, 'America/Buenos_Aires'),
+                twrk_updatedat: this.dateConverter.toIsoStringInTimezone(typeWorkUpdated.twrk_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en updateTypeWork (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -101,11 +99,10 @@ export class TypeWorkUseCase {
                 twrk_uuid: typeWorkDeleted.twrk_uuid,
                 twrk_name: typeWorkDeleted.twrk_name,
                 twrk_description: typeWorkDeleted.twrk_description,
-                twrk_createdat: TimezoneConverter.toIsoStringInTimezone(typeWorkDeleted.twrk_createdat, 'America/Buenos_Aires'),
-                twrk_updatedat: TimezoneConverter.toIsoStringInTimezone(typeWorkDeleted.twrk_updatedat, 'America/Buenos_Aires'),
+                twrk_createdat: this.dateConverter.toIsoStringInTimezone(typeWorkDeleted.twrk_createdat, 'America/Buenos_Aires'),
+                twrk_updatedat: this.dateConverter.toIsoStringInTimezone(typeWorkDeleted.twrk_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en deleteTypeWork (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -118,7 +115,6 @@ export class TypeWorkUseCase {
             }
             return typeWork
         } catch (error: any) {
-            console.error('Error en findTypeWorkByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

@@ -1,10 +1,12 @@
 import { WorkAttachmentRepository } from "../../domain/work-attachment/work-attachment.repository";
 import { WorkAttachmentValue } from "../../domain/work-attachment/work-attachment.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class WorkAttachmentUseCase {
     constructor(
         private readonly workAttachmentRepository: WorkAttachmentRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getWorkAttachments = this.getWorkAttachments.bind(this);
         this.getAttachmentWorkAttachment = this.getAttachmentWorkAttachment.bind(this);
@@ -25,11 +27,10 @@ export class WorkAttachmentUseCase {
                 wrka_uuid: workAttachment.wrka_uuid,
                 wrka_attachmenttype: workAttachment.wrka_attachmenttype,
                 wrka_filepath: workAttachment.wrka_filepath,
-                wrka_createdat: TimezoneConverter.toIsoStringInTimezone(workAttachment.wrka_createdat, 'America/Argentina/Buenos_Aires'),
-                wrka_updatedat: TimezoneConverter.toIsoStringInTimezone(workAttachment.wrka_updatedat, 'America/Argentina/Buenos_Aires')
+                wrka_createdat: this.dateConverter.toIsoStringInTimezone(workAttachment.wrka_createdat, 'America/Argentina/Buenos_Aires'),
+                wrka_updatedat: this.dateConverter.toIsoStringInTimezone(workAttachment.wrka_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getWorkAttachments (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -46,11 +47,10 @@ export class WorkAttachmentUseCase {
                 wrka_uuid: workAttachments.wrka_uuid,
                 wrka_attachmenttype: workAttachments.wrka_attachmenttype,
                 wrka_filepath: workAttachments.wrka_filepath,
-                wrka_createdat: TimezoneConverter.toIsoStringInTimezone(workAttachments.wrka_createdat, 'America/Argentina/Buenos_Aires'),
-                wrka_updatedat: TimezoneConverter.toIsoStringInTimezone(workAttachments.wrka_updatedat, 'America/Argentina/Buenos_Aires')
+                wrka_createdat: this.dateConverter.toIsoStringInTimezone(workAttachments.wrka_createdat, 'America/Argentina/Buenos_Aires'),
+                wrka_updatedat: this.dateConverter.toIsoStringInTimezone(workAttachments.wrka_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getAttachmentWorkAttachments (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -68,11 +68,10 @@ export class WorkAttachmentUseCase {
                 wrka_uuid: workAttachmentsCreated.wrka_uuid,
                 wrka_attachmenttype: workAttachmentsCreated.wrka_attachmenttype,
                 wrka_filepath: workAttachmentsCreated.wrka_filepath,
-                wrka_createdat: TimezoneConverter.toIsoStringInTimezone(workAttachmentsCreated.wrka_createdat, 'America/Argentina/Buenos_Aires'),
-                wrka_updatedat: TimezoneConverter.toIsoStringInTimezone(workAttachmentsCreated.wrka_updatedat, 'America/Argentina/Buenos_Aires')
+                wrka_createdat: this.dateConverter.toIsoStringInTimezone(workAttachmentsCreated.wrka_createdat, 'America/Argentina/Buenos_Aires'),
+                wrka_updatedat: this.dateConverter.toIsoStringInTimezone(workAttachmentsCreated.wrka_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createWorkAttachments (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -89,11 +88,10 @@ export class WorkAttachmentUseCase {
                 wrka_uuid: workAttachmentsUpdated.wrka_uuid,
                 wrka_attachmenttype: workAttachmentsUpdated.wrka_attachmenttype,
                 wrka_filepath: workAttachmentsUpdated.wrka_filepath,
-                wrka_createdat: TimezoneConverter.toIsoStringInTimezone(workAttachmentsUpdated.wrka_createdat, 'America/Argentina/Buenos_Aires'),
-                wrka_updatedat: TimezoneConverter.toIsoStringInTimezone(workAttachmentsUpdated.wrka_updatedat, 'America/Argentina/Buenos_Aires')
+                wrka_createdat: this.dateConverter.toIsoStringInTimezone(workAttachmentsUpdated.wrka_createdat, 'America/Argentina/Buenos_Aires'),
+                wrka_updatedat: this.dateConverter.toIsoStringInTimezone(workAttachmentsUpdated.wrka_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateWorkAttachments (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -110,11 +108,10 @@ export class WorkAttachmentUseCase {
                 wrka_uuid: workAttachmentsDeleted.wrka_uuid,
                 wrka_attachmenttype: workAttachmentsDeleted.wrka_attachmenttype,
                 wrka_filepath: workAttachmentsDeleted.wrka_filepath,
-                wrka_createdat: TimezoneConverter.toIsoStringInTimezone(workAttachmentsDeleted.wrka_createdat, 'America/Argentina/Buenos_Aires'),
-                wrka_updatedat: TimezoneConverter.toIsoStringInTimezone(workAttachmentsDeleted.wrka_updatedat, 'America/Argentina/Buenos_Aires')
+                wrka_createdat: this.dateConverter.toIsoStringInTimezone(workAttachmentsDeleted.wrka_createdat, 'America/Argentina/Buenos_Aires'),
+                wrka_updatedat: this.dateConverter.toIsoStringInTimezone(workAttachmentsDeleted.wrka_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteWorkAttachments (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -124,7 +121,6 @@ export class WorkAttachmentUseCase {
             const workAttachment = this.workAttachmentRepository.existWorkAttachment(cmp_uuid, wrk_uuid, wrka_uuid);
             return workAttachment;
         } catch (error: any) {
-            console.error('Error en existWorkAttachment (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

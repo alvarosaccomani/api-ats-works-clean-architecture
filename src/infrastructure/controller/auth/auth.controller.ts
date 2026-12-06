@@ -1,7 +1,7 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { AuthUseCase } from "../../../application/auth/auth-use-case";
 import { UserUseCase } from "../../../application/user/user-use-case";
-import { SequelizeUser } from "../../model/user/user.model";
 import { createToken } from "../../services/jwt.service";
 import { getSsoCallbackUrl } from "../../config/security.config";
 
@@ -39,7 +39,7 @@ export class AuthController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en loginUser (controller):', error.message);
+            logger.error('Error en loginUser (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo iniciar sesión.',
@@ -88,7 +88,7 @@ export class AuthController {
                 data: user
             });
         } catch (error: any) {
-            console.error('Error en saveCtrl (controller):', error.message);
+            logger.error('Error en saveCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo crear el usuario.',
@@ -133,7 +133,7 @@ export class AuthController {
                 data: userRecord,
             });
         } catch (error: any) {
-            console.error('Error en forgotCtrl (controller):', error.message);
+            logger.error('Error en forgotCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo reestablecer la contraseña.',
@@ -170,7 +170,7 @@ export class AuthController {
                 message: 'Tu contraseña ha sido restablecida con éxito.',
             });
         } catch (error: any) {
-            console.error('Error en resetCtrl (controller):', error.message);
+            logger.error('Error en resetCtrl (controller):', error.message);
             return res.status(500).json({
                 success: false,
                 message: 'Ocurrió un error al procesar la solicitud.',
@@ -212,19 +212,17 @@ export class AuthController {
                 // Si el usuario local ya existe pero su nick u otros datos difieren del central, sincronizamos
                 if (localUser && centralUser.usr_nick && localUser.usr_nick !== centralUser.usr_nick) {
                     try {
-                        await SequelizeUser.update({
+                        await this.userUseCase.syncUserProfile(centralUser.usr_uuid, {
                             usr_nick: centralUser.usr_nick,
                             usr_name: centralUser.usr_name || localUser.usr_name,
                             usr_surname: centralUser.usr_surname || localUser.usr_surname,
                             usr_email: centralUser.usr_email || localUser.usr_email,
                             usr_image: centralUser.usr_image || localUser.usr_image || '',
-                            usr_bio: centralUser.usr_bio || localUser.usr_bio || 'Federated SSO User'
-                        }, {
-                            where: { usr_uuid: centralUser.usr_uuid }
+                            usr_bio: centralUser.usr_bio || localUser.usr_bio || 'Federated SSO User',
                         });
                         localUser = await this.userUseCase.getDetailUser(centralUser.usr_uuid);
                     } catch (syncErr: any) {
-                        console.warn('[SSO] No se pudo sincronizar usuario existente con datos de ATS Central:', syncErr.message);
+                        logger.warn('[SSO] No se pudo sincronizar usuario existente con datos de ATS Central:', syncErr.message);
                     }
                 }
             } catch (err: any) {
@@ -261,7 +259,7 @@ export class AuthController {
             });
 
         } catch (error: any) {
-            console.error('Error en verifySSOTokenCtrl (works backend):', error.message);
+            logger.error('Error en verifySSOTokenCtrl (works backend):', error.message);
             return res.status(500).json({
                 success: false,
                 message: 'Ocurrió un error al procesar el inicio de sesión SSO.',
@@ -292,7 +290,7 @@ export class AuthController {
                 central_login_url: `${centralData.app_url}/auth/login?redirect=${ssoCallbackUrl}`
             });
         } catch (error: any) {
-            console.error('Error fetching app config from central:', error.message);
+            logger.error('Error fetching app config from central:', error.message);
             return res.status(200).json({
                 success: true,
                 app_login_mode: 'local',
@@ -323,7 +321,7 @@ export class AuthController {
             const centralData = await centralRes.json() as any;
             return res.status(centralRes.status).json(centralData);
         } catch (error: any) {
-            console.error('Error forwarding auth log to central:', error.message);
+            logger.error('Error forwarding auth log to central:', error.message);
             return res.status(500).json({ success: false, error: error.message });
         }
     }

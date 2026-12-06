@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { WorkStateUseCase } from "../../../application/work-state/work-state-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -40,7 +41,7 @@ export class WorkStateController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los work states.',
@@ -74,7 +75,7 @@ export class WorkStateController {
                 data: workState
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el work state.',
@@ -116,7 +117,7 @@ export class WorkStateController {
                 data: workState
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el work state.',
@@ -159,7 +160,7 @@ export class WorkStateController {
                 data: workState
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el work state.',
@@ -186,7 +187,7 @@ export class WorkStateController {
                 data: workState
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el work state.',

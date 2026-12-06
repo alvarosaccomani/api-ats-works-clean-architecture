@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { CustomerUseCase } from "../../../application/customer/customer-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -59,7 +60,7 @@ export class CustomerController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los customers.',
@@ -93,7 +94,7 @@ export class CustomerController {
                 data: customer
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el customer.',
@@ -136,7 +137,7 @@ export class CustomerController {
                 data: customer
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el customer.',
@@ -172,7 +173,7 @@ export class CustomerController {
                 data: customer
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el customer.',
@@ -207,7 +208,7 @@ export class CustomerController {
                 data: customer
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el customer.',
@@ -241,7 +242,7 @@ export class CustomerController {
                 data: customer
             });
         } catch (error: any) {
-            console.error('Error en softDeleteCtrl (controller):', error.message);
+            logger.error('Error en softDeleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo desactivar el customer.',
@@ -275,7 +276,7 @@ export class CustomerController {
                 data: customer
             });
         } catch (error: any) {
-            console.error('Error en getByUserIdCtrl (controller):', error.message);
+            logger.error('Error en getByUserIdCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el customer.',
@@ -317,7 +318,7 @@ export class CustomerController {
                 message: 'Orden de clientes actualizado con éxito.'
             });
         } catch (error: any) {
-            console.error('Error en updateCustomersOrderCtrl (controller):', error.message);
+            logger.error('Error en updateCustomersOrderCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el orden de los clientes.',

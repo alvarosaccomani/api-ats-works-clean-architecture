@@ -1,10 +1,12 @@
 import { UserRolCompanySettingRepository } from "../../domain/user-rol-company-setting/user-rol-company-setting.repository";
 import { UserRolCompanySettingValue } from "../../domain/user-rol-company-setting/user-rol-company-setting.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class UserRolCompanySettingUseCase {
     constructor(
         private readonly repository: UserRolCompanySettingRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getUserRolCompanySettings = this.getUserRolCompanySettings.bind(this);
         this.getDetailUserRolCompanySetting = this.getDetailUserRolCompanySetting.bind(this);
@@ -32,11 +34,10 @@ export class UserRolCompanySettingUseCase {
                 dtp_uuid: setting.dtp_uuid,
                 usrrolcmpset_options: setting.usrrolcmpset_options,
                 usrrolcmpset_group: setting.usrrolcmpset_group,
-                usrrolcmpset_createdat: TimezoneConverter.toIsoStringInTimezone(setting.usrrolcmpset_createdat, 'America/Buenos_Aires'),
-                usrrolcmpset_updatedat: TimezoneConverter.toIsoStringInTimezone(setting.usrrolcmpset_updatedat, 'America/Buenos_Aires')
+                usrrolcmpset_createdat: this.dateConverter.toIsoStringInTimezone(setting.usrrolcmpset_createdat, 'America/Buenos_Aires'),
+                usrrolcmpset_updatedat: this.dateConverter.toIsoStringInTimezone(setting.usrrolcmpset_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getUserRolCompanySettings (use case):', error.message);
             throw error;
         }
     }
@@ -59,11 +60,10 @@ export class UserRolCompanySettingUseCase {
                 dtp_uuid: setting.dtp_uuid,
                 usrrolcmpset_options: setting.usrrolcmpset_options,
                 usrrolcmpset_group: setting.usrrolcmpset_group,
-                usrrolcmpset_createdat: TimezoneConverter.toIsoStringInTimezone(setting.usrrolcmpset_createdat, 'America/Buenos_Aires'),
-                usrrolcmpset_updatedat: TimezoneConverter.toIsoStringInTimezone(setting.usrrolcmpset_updatedat, 'America/Buenos_Aires')
+                usrrolcmpset_createdat: this.dateConverter.toIsoStringInTimezone(setting.usrrolcmpset_createdat, 'America/Buenos_Aires'),
+                usrrolcmpset_updatedat: this.dateConverter.toIsoStringInTimezone(setting.usrrolcmpset_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailUserRolCompanySetting (use case):', error.message);
             throw error;
         }
     }
@@ -87,11 +87,10 @@ export class UserRolCompanySettingUseCase {
                 dtp_uuid: settingCreated.dtp_uuid,
                 usrrolcmpset_options: settingCreated.usrrolcmpset_options,
                 usrrolcmpset_group: settingCreated.usrrolcmpset_group,
-                usrrolcmpset_createdat: TimezoneConverter.toIsoStringInTimezone(settingCreated.usrrolcmpset_createdat, 'America/Buenos_Aires'),
-                usrrolcmpset_updatedat: TimezoneConverter.toIsoStringInTimezone(settingCreated.usrrolcmpset_updatedat, 'America/Buenos_Aires')
+                usrrolcmpset_createdat: this.dateConverter.toIsoStringInTimezone(settingCreated.usrrolcmpset_createdat, 'America/Buenos_Aires'),
+                usrrolcmpset_updatedat: this.dateConverter.toIsoStringInTimezone(settingCreated.usrrolcmpset_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createUserRolCompanySetting (use case):', error.message);
             throw error;
         }
     }
@@ -114,11 +113,10 @@ export class UserRolCompanySettingUseCase {
                 dtp_uuid: settingUpdated.dtp_uuid,
                 usrrolcmpset_options: settingUpdated.usrrolcmpset_options,
                 usrrolcmpset_group: settingUpdated.usrrolcmpset_group,
-                usrrolcmpset_createdat: TimezoneConverter.toIsoStringInTimezone(settingUpdated.usrrolcmpset_createdat, 'America/Buenos_Aires'),
-                usrrolcmpset_updatedat: TimezoneConverter.toIsoStringInTimezone(settingUpdated.usrrolcmpset_updatedat, 'America/Buenos_Aires')
+                usrrolcmpset_createdat: this.dateConverter.toIsoStringInTimezone(settingUpdated.usrrolcmpset_createdat, 'America/Buenos_Aires'),
+                usrrolcmpset_updatedat: this.dateConverter.toIsoStringInTimezone(settingUpdated.usrrolcmpset_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateUserRolCompanySetting (use case):', error.message);
             throw error;
         }
     }
@@ -141,11 +139,10 @@ export class UserRolCompanySettingUseCase {
                 dtp_uuid: settingDeleted.dtp_uuid,
                 usrrolcmpset_options: settingDeleted.usrrolcmpset_options,
                 usrrolcmpset_group: settingDeleted.usrrolcmpset_group,
-                usrrolcmpset_createdat: TimezoneConverter.toIsoStringInTimezone(settingDeleted.usrrolcmpset_createdat, 'America/Buenos_Aires'),
-                usrrolcmpset_updatedat: TimezoneConverter.toIsoStringInTimezone(settingDeleted.usrrolcmpset_updatedat, 'America/Buenos_Aires')
+                usrrolcmpset_createdat: this.dateConverter.toIsoStringInTimezone(settingDeleted.usrrolcmpset_createdat, 'America/Buenos_Aires'),
+                usrrolcmpset_updatedat: this.dateConverter.toIsoStringInTimezone(settingDeleted.usrrolcmpset_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteUserRolCompanySetting (use case):', error.message);
             throw error;
         }
     }
@@ -158,7 +155,6 @@ export class UserRolCompanySettingUseCase {
             }
             return setting;
         } catch (error: any) {
-            console.error('Error en findUserRolCompanySettingByKey (use case):', error.message);
             throw error;
         }
     }

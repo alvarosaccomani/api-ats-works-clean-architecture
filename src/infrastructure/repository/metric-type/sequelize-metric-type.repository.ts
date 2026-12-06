@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { MetricTypeEntity, MetricTypeUpdateMetric } from "../../../domain/metric-type/metric-type.entity";
 import { MetricTypeRepository } from "../../../domain/metric-type/metric-type.repository";
 import { SequelizeMetricType } from "../../model/metric-type/metric-type.model";
@@ -22,7 +23,7 @@ export class SequelizeRepository implements MetricTypeRepository {
             };
             return metricTypes;
         } catch (error: any) {
-            console.error('Error en getMetricTypes:', error.message);
+            logger.error('Error en getMetricTypes:', error.message);
             throw error;
         }
     }
@@ -38,7 +39,7 @@ export class SequelizeRepository implements MetricTypeRepository {
             };
             return metricType.dataValues;
         } catch (error: any) {
-            console.error('Error en findMetricTypeById:', error.message);
+            logger.error('Error en findMetricTypeById:', error.message);
             throw error;
         }
     }
@@ -52,7 +53,7 @@ export class SequelizeRepository implements MetricTypeRepository {
             let newMetricType = result.dataValues as SequelizeMetricType;
             return newMetricType;
         } catch (error: any) {
-            console.error('Error en createMetricType:', error.message);
+            logger.error('Error en createMetricType:', error.message);
             throw error;
         }
     }
@@ -75,7 +76,7 @@ export class SequelizeRepository implements MetricTypeRepository {
             };
             return UpdatedMetricType.get({ plain: true }) as MetricTypeEntity;
         } catch (error: any) {
-            console.error('Error en updateMetricType:', error.message);
+            logger.error('Error en updateMetricType:', error.message);
             throw error;
         }
     }
@@ -92,7 +93,7 @@ export class SequelizeRepository implements MetricTypeRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteMetricType:', error.message);
+            logger.error('Error en deleteMetricType:', error.message);
             throw error;
         }
     }
@@ -107,7 +108,7 @@ export class SequelizeRepository implements MetricTypeRepository {
             });
             return metricType;
         } catch (error: any) {
-            console.error('Error en findMetricTypeByName:', error.message);
+            logger.error('Error en findMetricTypeByName:', error.message);
             throw error;
         }
     }

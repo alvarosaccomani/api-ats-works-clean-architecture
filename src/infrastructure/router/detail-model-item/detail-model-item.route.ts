@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/detail-model-item/sequelize-detail-model-item.repository";
 import { DetailModelItemUseCase } from "../../../application/detail-model-item/detail-model-item-use-case";
@@ -15,7 +16,7 @@ function configureDetailModelItemRoutes(app: Express, socketAdapter: SocketAdapt
     *   Iniciar casos de uso
     */
     
-    const detailModelItemUseCase = new DetailModelItemUseCase(sequelizeDetailModelItemRepository);
+    const detailModelItemUseCase = new DetailModelItemUseCase(sequelizeDetailModelItemRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

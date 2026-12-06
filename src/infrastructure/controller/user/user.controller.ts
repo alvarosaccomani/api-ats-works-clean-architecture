@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { UserUseCase } from "../../../application/user/user-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -38,7 +39,7 @@ export class UserController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los usuarios.',
@@ -64,7 +65,7 @@ export class UserController {
                 data: user
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el usuario.',
@@ -120,7 +121,7 @@ export class UserController {
                 data: user
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el usuario.',
@@ -154,7 +155,7 @@ export class UserController {
                 data: user
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el usuario.',
@@ -190,7 +191,7 @@ export class UserController {
                 data: user
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el usuario.',
@@ -218,7 +219,7 @@ export class UserController {
                 data: exists,
             });
         } catch (error: any) {
-            console.error('Error en userNickExistCtrl (controller):', error.message);
+            logger.error('Error en userNickExistCtrl (controller):', error.message);
             return res.status(500).json({
                 success: false,
                 message: 'No se pudo verificar el nick de usuario.',
@@ -245,7 +246,7 @@ export class UserController {
                 data: exists,
             });
         } catch (error: any) {
-            console.error('Error en userEmailExistCtrl (controller):', error.message);
+            logger.error('Error en userEmailExistCtrl (controller):', error.message);
             return res.status(500).json({
                 success: false,
                 message: 'No se pudo verificar el correo electrónico.',

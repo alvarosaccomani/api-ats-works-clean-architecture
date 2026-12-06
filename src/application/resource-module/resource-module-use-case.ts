@@ -1,10 +1,12 @@
 import { ResourceModuleRepository } from "../../domain/resource-module/resource-module.repository";
 import { ResourceModuleValue } from "../../domain/resource-module/resource-module.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class ResourceModuleUseCase {
     constructor(
         private readonly resourceModuleRepository: ResourceModuleRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getResourceModules = this.getResourceModules.bind(this);
         this.getDetailResourceModule = this.getDetailResourceModule.bind(this);
@@ -24,11 +26,10 @@ export class ResourceModuleUseCase {
                 remo_uuid: resourceModule.remo_uuid,
                 remo_name: resourceModule.remo_name,
                 remo_description: resourceModule.remo_description,
-                remo_createdat: TimezoneConverter.toIsoStringInTimezone(resourceModule.remo_createdat, 'America/Argentina/Buenos_Aires'),
-                remo_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceModule.remo_updatedat, 'America/Argentina/Buenos_Aires')
+                remo_createdat: this.dateConverter.toIsoStringInTimezone(resourceModule.remo_createdat, 'America/Argentina/Buenos_Aires'),
+                remo_updatedat: this.dateConverter.toIsoStringInTimezone(resourceModule.remo_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getResourceModules (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -43,11 +44,10 @@ export class ResourceModuleUseCase {
                 remo_uuid: resourceModule.remo_uuid,
                 remo_name: resourceModule.remo_name,
                 remo_description: resourceModule.remo_description,
-                remo_createdat: TimezoneConverter.toIsoStringInTimezone(resourceModule.remo_createdat, 'America/Argentina/Buenos_Aires'),
-                remo_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceModule.remo_updatedat, 'America/Argentina/Buenos_Aires')
+                remo_createdat: this.dateConverter.toIsoStringInTimezone(resourceModule.remo_createdat, 'America/Argentina/Buenos_Aires'),
+                remo_updatedat: this.dateConverter.toIsoStringInTimezone(resourceModule.remo_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailResourceModule (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -63,11 +63,10 @@ export class ResourceModuleUseCase {
                 remo_uuid: resourceModuleCreated.remo_uuid,
                 remo_name: resourceModuleCreated.remo_name,
                 remo_description: resourceModuleCreated.remo_description,
-                remo_createdat: TimezoneConverter.toIsoStringInTimezone(resourceModuleCreated.remo_createdat, 'America/Argentina/Buenos_Aires'),
-                remo_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceModuleCreated.remo_updatedat, 'America/Argentina/Buenos_Aires')
+                remo_createdat: this.dateConverter.toIsoStringInTimezone(resourceModuleCreated.remo_createdat, 'America/Argentina/Buenos_Aires'),
+                remo_updatedat: this.dateConverter.toIsoStringInTimezone(resourceModuleCreated.remo_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createResourceModule (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -82,11 +81,10 @@ export class ResourceModuleUseCase {
                 remo_uuid: resourceModuleUpdated.remo_uuid,
                 remo_name: resourceModuleUpdated.remo_name,
                 remo_description: resourceModuleUpdated.remo_description,
-                remo_createdat: TimezoneConverter.toIsoStringInTimezone(resourceModuleUpdated.remo_createdat, 'America/Argentina/Buenos_Aires'),
-                remo_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceModuleUpdated.remo_updatedat, 'America/Argentina/Buenos_Aires')
+                remo_createdat: this.dateConverter.toIsoStringInTimezone(resourceModuleUpdated.remo_createdat, 'America/Argentina/Buenos_Aires'),
+                remo_updatedat: this.dateConverter.toIsoStringInTimezone(resourceModuleUpdated.remo_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateResourceModule (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -101,11 +99,10 @@ export class ResourceModuleUseCase {
                 remo_uuid: resourceModuleDeleted.remo_uuid,
                 remo_name: resourceModuleDeleted.remo_name,
                 remo_description: resourceModuleDeleted.remo_description,
-                remo_createdat: TimezoneConverter.toIsoStringInTimezone(resourceModuleDeleted.remo_createdat, 'America/Argentina/Buenos_Aires'),
-                remo_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceModuleDeleted.remo_updatedat, 'America/Argentina/Buenos_Aires')
+                remo_createdat: this.dateConverter.toIsoStringInTimezone(resourceModuleDeleted.remo_createdat, 'America/Argentina/Buenos_Aires'),
+                remo_updatedat: this.dateConverter.toIsoStringInTimezone(resourceModuleDeleted.remo_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteResourceModule (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -118,7 +115,6 @@ export class ResourceModuleUseCase {
             }
             return resourceModule
         } catch (error: any) {
-            console.error('Error en findResourceModuleByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

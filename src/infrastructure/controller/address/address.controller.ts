@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { AddressUseCase } from "../../../application/address/address-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -51,7 +52,7 @@ export class AddressController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los addresses.',
@@ -93,7 +94,7 @@ export class AddressController {
                 data: address
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el address.',
@@ -143,7 +144,7 @@ export class AddressController {
                 data: address
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el address.',
@@ -165,7 +166,7 @@ export class AddressController {
                 data: address
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el address.',
@@ -207,7 +208,7 @@ export class AddressController {
                 data: address
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el address.',
@@ -247,7 +248,7 @@ export class AddressController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllWithClientCtrl (controller):', error.message);
+            logger.error('Error en getAllWithClientCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los addresses with client.',

@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import * as bcrypt from "bcryptjs";
 import { UserEntity } from "../../../domain/user/user.entity";
 import { AuthRepository } from "../../../domain/auth/auth.repository";
@@ -32,7 +33,7 @@ export class SequelizeAuthRepository implements AuthRepository {
                     throw new Error('El usuario no se encuentra confirmado');
                 }
             } catch (err: any) {
-                console.error('Error al verificar confirmación en Central:', err.message);
+                logger.error('Error al verificar confirmación en Central:', err.message);
                 throw new Error(err.message || 'Error de conexión con el Kernel Central para validar el estado de confirmación.');
             }
             
@@ -44,7 +45,7 @@ export class SequelizeAuthRepository implements AuthRepository {
             return user.dataValues as UserEntity;
 
         } catch (error: any) {
-            console.error('Error en loginUser:', error.message);
+            logger.error('Error en loginUser:', error.message);
             throw error;
         }
     }
@@ -81,7 +82,7 @@ export class SequelizeAuthRepository implements AuthRepository {
             });
             return user ? (user.dataValues as UserEntity) : null;
         } catch (error: any) {
-            console.error('Error en findUserByEmail:', error.message);
+            logger.error('Error en findUserByEmail:', error.message);
             throw error;
         }
     }

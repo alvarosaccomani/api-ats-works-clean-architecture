@@ -1,10 +1,12 @@
 import { WorkStateRepository } from "../../domain/work-state/work-state.repository";
 import { WorkStateValue } from "../../domain/work-state/work-state.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class WorkStateUseCase {
     constructor(
         private readonly workstateRepository: WorkStateRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getWorkStates = this.getWorkStates.bind(this);
         this.getDetailWorkState = this.getDetailWorkState.bind(this);
@@ -27,11 +29,10 @@ export class WorkStateUseCase {
                 wrks_description: workState.wrks_description,
                 wrks_bkcolor: workState.wrks_bkcolor,
                 wrks_frcolor: workState.wrks_frcolor,
-                wrks_createdat: TimezoneConverter.toIsoStringInTimezone(workState.wrks_createdat, 'America/Argentina/Buenos_Aires'),
-                wrks_updatedat: TimezoneConverter.toIsoStringInTimezone(workState.wrks_updatedat, 'America/Argentina/Buenos_Aires')
+                wrks_createdat: this.dateConverter.toIsoStringInTimezone(workState.wrks_createdat, 'America/Argentina/Buenos_Aires'),
+                wrks_updatedat: this.dateConverter.toIsoStringInTimezone(workState.wrks_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getWorkStates (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -49,11 +50,10 @@ export class WorkStateUseCase {
                 wrks_description: workState.wrks_description,
                 wrks_bkcolor: workState.wrks_bkcolor,
                 wrks_frcolor: workState.wrks_frcolor,
-                wrks_createdat: TimezoneConverter.toIsoStringInTimezone(workState.wrks_createdat, 'America/Argentina/Buenos_Aires'),
-                wrks_updatedat: TimezoneConverter.toIsoStringInTimezone(workState.wrks_updatedat, 'America/Argentina/Buenos_Aires')
+                wrks_createdat: this.dateConverter.toIsoStringInTimezone(workState.wrks_createdat, 'America/Argentina/Buenos_Aires'),
+                wrks_updatedat: this.dateConverter.toIsoStringInTimezone(workState.wrks_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailWorkState (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -72,11 +72,10 @@ export class WorkStateUseCase {
                 wrks_description: workStateCreated.wrks_description,
                 wrks_bkcolor: workStateCreated.wrks_bkcolor,
                 wrks_frcolor: workStateCreated.wrks_frcolor,
-                wrks_createdat: TimezoneConverter.toIsoStringInTimezone(workStateCreated.wrks_createdat, 'America/Argentina/Buenos_Aires'),
-                wrks_updatedat: TimezoneConverter.toIsoStringInTimezone(workStateCreated.wrks_updatedat, 'America/Argentina/Buenos_Aires')
+                wrks_createdat: this.dateConverter.toIsoStringInTimezone(workStateCreated.wrks_createdat, 'America/Argentina/Buenos_Aires'),
+                wrks_updatedat: this.dateConverter.toIsoStringInTimezone(workStateCreated.wrks_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createWorkState (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -94,11 +93,10 @@ export class WorkStateUseCase {
                 wrks_description: workStateUpdated.wrks_description,
                 wrks_bkcolor: workStateUpdated.wrks_bkcolor,
                 wrks_frcolor: workStateUpdated.wrks_frcolor,
-                wrks_createdat: TimezoneConverter.toIsoStringInTimezone(workStateUpdated.wrks_createdat, 'America/Argentina/Buenos_Aires'),
-                wrks_updatedat: TimezoneConverter.toIsoStringInTimezone(workStateUpdated.wrks_updatedat, 'America/Argentina/Buenos_Aires')
+                wrks_createdat: this.dateConverter.toIsoStringInTimezone(workStateUpdated.wrks_createdat, 'America/Argentina/Buenos_Aires'),
+                wrks_updatedat: this.dateConverter.toIsoStringInTimezone(workStateUpdated.wrks_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateWorkState (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -116,11 +114,10 @@ export class WorkStateUseCase {
                 wrks_description: workStateDeleted.wrks_description,
                 wrks_bkcolor: workStateDeleted.wrks_bkcolor,
                 wrks_frcolor: workStateDeleted.wrks_frcolor,
-                wrks_createdat: TimezoneConverter.toIsoStringInTimezone(workStateDeleted.wrks_createdat, 'America/Argentina/Buenos_Aires'),
-                wrks_updatedat: TimezoneConverter.toIsoStringInTimezone(workStateDeleted.wrks_updatedat, 'America/Argentina/Buenos_Aires')
+                wrks_createdat: this.dateConverter.toIsoStringInTimezone(workStateDeleted.wrks_createdat, 'America/Argentina/Buenos_Aires'),
+                wrks_updatedat: this.dateConverter.toIsoStringInTimezone(workStateDeleted.wrks_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteWorkState (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -133,7 +130,6 @@ export class WorkStateUseCase {
             }
             return workState
         } catch (error: any) {
-            console.error('Error en findWorkStateByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

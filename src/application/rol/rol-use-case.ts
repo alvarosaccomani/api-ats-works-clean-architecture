@@ -1,10 +1,12 @@
 import { RolRepository } from "../../domain/rol/rol.repository";
 import { RolValue } from "../../domain/rol/rol.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class RolUseCase {
     constructor(
         private readonly rolRepository: RolRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getRoles = this.getRoles.bind(this);
         this.getDetailRol = this.getDetailRol.bind(this);
@@ -23,11 +25,10 @@ export class RolUseCase {
             return roles.map(rol => ({
                 rol_uuid: rol.rol_uuid,
                 rol_name: rol.rol_name,
-                rol_createdat: TimezoneConverter.toIsoStringInTimezone(rol.rol_createdat, 'America/Buenos_Aires'),
-                rol_updatedat: TimezoneConverter.toIsoStringInTimezone(rol.rol_updatedat, 'America/Buenos_Aires'),
+                rol_createdat: this.dateConverter.toIsoStringInTimezone(rol.rol_createdat, 'America/Buenos_Aires'),
+                rol_updatedat: this.dateConverter.toIsoStringInTimezone(rol.rol_updatedat, 'America/Buenos_Aires'),
             }));
         } catch (error: any) {
-            console.error('Error en getRoles (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -41,11 +42,10 @@ export class RolUseCase {
             return {
                 rol_uuid: rol.rol_uuid,
                 rol_name: rol.rol_name,
-                rol_createdat: TimezoneConverter.toIsoStringInTimezone(rol.rol_createdat, 'America/Buenos_Aires'),
-                rol_updatedat: TimezoneConverter.toIsoStringInTimezone(rol.rol_updatedat, 'America/Buenos_Aires'),
+                rol_createdat: this.dateConverter.toIsoStringInTimezone(rol.rol_createdat, 'America/Buenos_Aires'),
+                rol_updatedat: this.dateConverter.toIsoStringInTimezone(rol.rol_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en getDetailRol (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -60,11 +60,10 @@ export class RolUseCase {
             return {
                 rol_uuid: rolCreated.rol_uuid,
                 rol_name: rolCreated.rol_name,
-                rol_createdat: TimezoneConverter.toIsoStringInTimezone(rolCreated.rol_createdat, 'America/Buenos_Aires'),
-                rol_updatedat: TimezoneConverter.toIsoStringInTimezone(rolCreated.rol_updatedat, 'America/Buenos_Aires'),
+                rol_createdat: this.dateConverter.toIsoStringInTimezone(rolCreated.rol_createdat, 'America/Buenos_Aires'),
+                rol_updatedat: this.dateConverter.toIsoStringInTimezone(rolCreated.rol_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en createRol (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -78,11 +77,10 @@ export class RolUseCase {
             return {
                 rol_uuid: rolUpdated.rol_uuid,
                 rol_name: rolUpdated.rol_name,
-                rol_createdat: TimezoneConverter.toIsoStringInTimezone(rolUpdated.rol_createdat, 'America/Buenos_Aires'),
-                rol_updatedat: TimezoneConverter.toIsoStringInTimezone(rolUpdated.rol_updatedat, 'America/Buenos_Aires'),
+                rol_createdat: this.dateConverter.toIsoStringInTimezone(rolUpdated.rol_createdat, 'America/Buenos_Aires'),
+                rol_updatedat: this.dateConverter.toIsoStringInTimezone(rolUpdated.rol_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en updateRol (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -96,11 +94,10 @@ export class RolUseCase {
             return {
                 rol_uuid: rolDeleted.rol_uuid,
                 rol_name: rolDeleted.rol_name,
-                rol_createdat: TimezoneConverter.toIsoStringInTimezone(rolDeleted.rol_createdat, 'America/Buenos_Aires'),
-                rol_updatedat: TimezoneConverter.toIsoStringInTimezone(rolDeleted.rol_updatedat, 'America/Buenos_Aires'),
+                rol_createdat: this.dateConverter.toIsoStringInTimezone(rolDeleted.rol_createdat, 'America/Buenos_Aires'),
+                rol_updatedat: this.dateConverter.toIsoStringInTimezone(rolDeleted.rol_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en deleteRol (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -113,7 +110,6 @@ export class RolUseCase {
             }
             return rol
         } catch (error: any) {
-            console.error('Error en findRolByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

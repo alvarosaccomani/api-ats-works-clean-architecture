@@ -1,10 +1,12 @@
 import { ResourceTypeRepository } from "../../domain/resource-type/resource-type.repository";
 import { ResourceTypeValue } from "../../domain/resource-type/resource-type.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class ResourceTypeUseCase {
     constructor(
         private readonly resourceTypeRepository: ResourceTypeRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getResourceTypes = this.getResourceTypes.bind(this);
         this.getDetailResourceType = this.getDetailResourceType.bind(this);
@@ -24,11 +26,10 @@ export class ResourceTypeUseCase {
                 rety_uuid: resourceType.rety_uuid,
                 rety_name: resourceType.rety_name,
                 rety_description: resourceType.rety_description,
-                rety_createdat: TimezoneConverter.toIsoStringInTimezone(resourceType.rety_createdat, 'America/Argentina/Buenos_Aires'),
-                rety_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceType.rety_updatedat, 'America/Argentina/Buenos_Aires')
+                rety_createdat: this.dateConverter.toIsoStringInTimezone(resourceType.rety_createdat, 'America/Argentina/Buenos_Aires'),
+                rety_updatedat: this.dateConverter.toIsoStringInTimezone(resourceType.rety_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getResourceTypes (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -43,11 +44,10 @@ export class ResourceTypeUseCase {
                 rety_uuid: resourceType.rety_uuid,
                 rety_name: resourceType.rety_name,
                 rety_description: resourceType.rety_description,
-                rety_createdat: TimezoneConverter.toIsoStringInTimezone(resourceType.rety_createdat, 'America/Argentina/Buenos_Aires'),
-                rety_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceType.rety_updatedat, 'America/Argentina/Buenos_Aires')
+                rety_createdat: this.dateConverter.toIsoStringInTimezone(resourceType.rety_createdat, 'America/Argentina/Buenos_Aires'),
+                rety_updatedat: this.dateConverter.toIsoStringInTimezone(resourceType.rety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailResourceType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -63,11 +63,10 @@ export class ResourceTypeUseCase {
                 rety_uuid: resourceTypeCreated.rety_uuid,
                 rety_name: resourceTypeCreated.rety_name,
                 rety_description: resourceTypeCreated.rety_description,
-                rety_createdat: TimezoneConverter.toIsoStringInTimezone(resourceTypeCreated.rety_createdat, 'America/Argentina/Buenos_Aires'),
-                rety_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceTypeCreated.rety_updatedat, 'America/Argentina/Buenos_Aires')
+                rety_createdat: this.dateConverter.toIsoStringInTimezone(resourceTypeCreated.rety_createdat, 'America/Argentina/Buenos_Aires'),
+                rety_updatedat: this.dateConverter.toIsoStringInTimezone(resourceTypeCreated.rety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createResourceType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -82,11 +81,10 @@ export class ResourceTypeUseCase {
                 rety_uuid: resourceTypeUpdated.rety_uuid,
                 rety_name: resourceTypeUpdated.rety_name,
                 rety_description: resourceTypeUpdated.rety_description,
-                rety_createdat: TimezoneConverter.toIsoStringInTimezone(resourceTypeUpdated.rety_createdat, 'America/Argentina/Buenos_Aires'),
-                rety_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceTypeUpdated.rety_updatedat, 'America/Argentina/Buenos_Aires')
+                rety_createdat: this.dateConverter.toIsoStringInTimezone(resourceTypeUpdated.rety_createdat, 'America/Argentina/Buenos_Aires'),
+                rety_updatedat: this.dateConverter.toIsoStringInTimezone(resourceTypeUpdated.rety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateResourceType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -101,11 +99,10 @@ export class ResourceTypeUseCase {
                 rety_uuid: resourceTypeDeleted.rety_uuid,
                 rety_name: resourceTypeDeleted.rety_name,
                 rety_description: resourceTypeDeleted.rety_description,
-                rety_createdat: TimezoneConverter.toIsoStringInTimezone(resourceTypeDeleted.rety_createdat, 'America/Argentina/Buenos_Aires'),
-                rety_updatedat: TimezoneConverter.toIsoStringInTimezone(resourceTypeDeleted.rety_updatedat, 'America/Argentina/Buenos_Aires')
+                rety_createdat: this.dateConverter.toIsoStringInTimezone(resourceTypeDeleted.rety_createdat, 'America/Argentina/Buenos_Aires'),
+                rety_updatedat: this.dateConverter.toIsoStringInTimezone(resourceTypeDeleted.rety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteResourceType (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -118,7 +115,6 @@ export class ResourceTypeUseCase {
             }
             return resourceType
         } catch (error: any) {
-            console.error('Error en findResourceTypeByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

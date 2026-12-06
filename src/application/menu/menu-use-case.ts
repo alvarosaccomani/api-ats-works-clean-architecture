@@ -1,9 +1,11 @@
 import { MenuRepository } from "../../domain/menu/menu.repository";
 import { MenuValue } from "../../domain/menu/menu.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class MenuUseCase {
-    constructor(private readonly menuRepository: MenuRepository) {
+    constructor(private readonly menuRepository: MenuRepository,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
+    ) {
         this.getMenus = this.getMenus.bind(this);
         this.getDetailMenu = this.getDetailMenu.bind(this);
         this.createMenu = this.createMenu.bind(this);
@@ -33,11 +35,10 @@ export class MenuUseCase {
                 mnu_dashboardicon: menu.mnu_dashboardicon,
                 mnu_showondashboard: menu.mnu_showondashboard,
                 mnu_dashboardtitle: menu.mnu_dashboardtitle,
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires')
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getMenus (use case):', error.message);
             throw error;
         }
     }
@@ -63,11 +64,10 @@ export class MenuUseCase {
                 mnu_showondashboard: menu.mnu_showondashboard,
                 mnu_dashboardtitle: menu.mnu_dashboardtitle,
                 allowedRoles: (menu as any).permission?.rolPermissions?.map((rp: any) => rp.rol?.rol_name).filter(Boolean) || [],
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires')
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailMenu (use case):', error.message);
             throw error;
         }
     }
@@ -93,11 +93,10 @@ export class MenuUseCase {
                 mnu_dashboardicon: menuCreated.mnu_dashboardicon,
                 mnu_showondashboard: menuCreated.mnu_showondashboard,
                 mnu_dashboardtitle: menuCreated.mnu_dashboardtitle,
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menuCreated.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menuCreated.mnu_updatedat, 'America/Buenos_Aires')
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menuCreated.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menuCreated.mnu_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createMenu (use case):', error.message);
             throw error;
         }
     }
@@ -122,11 +121,10 @@ export class MenuUseCase {
                 mnu_dashboardicon: menuUpdated.mnu_dashboardicon,
                 mnu_showondashboard: menuUpdated.mnu_showondashboard,
                 mnu_dashboardtitle: menuUpdated.mnu_dashboardtitle,
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menuUpdated.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menuUpdated.mnu_updatedat, 'America/Buenos_Aires')
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menuUpdated.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menuUpdated.mnu_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateMenu (use case):', error.message);
             throw error;
         }
     }
@@ -151,11 +149,10 @@ export class MenuUseCase {
                 mnu_dashboardicon: menuDeleted.mnu_dashboardicon,
                 mnu_showondashboard: menuDeleted.mnu_showondashboard,
                 mnu_dashboardtitle: menuDeleted.mnu_dashboardtitle,
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menuDeleted.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menuDeleted.mnu_updatedat, 'America/Buenos_Aires')
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menuDeleted.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menuDeleted.mnu_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteMenu (use case):', error.message);
             throw error;
         }
     }
@@ -183,15 +180,14 @@ export class MenuUseCase {
                 mnu_showondashboard: menu.mnu_showondashboard,
                 mnu_dashboardtitle: menu.mnu_dashboardtitle,
                 allowedRoles: menu.permission?.rolPermissions?.map((rp: any) => rp.rol?.rol_name).filter(Boolean) || [],
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires'),
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires'),
                 items: [] as any[]
             }));
 
             // Construir el árbol
             return this.buildMenuTree(flatMenus);
         } catch (error: any) {
-            console.error('Error en getMenuItems (use case):', error.message);
             throw error;
         }
     }
@@ -218,11 +214,10 @@ export class MenuUseCase {
                 mnu_showondashboard: menu.mnu_showondashboard,
                 mnu_dashboardtitle: menu.mnu_dashboardtitle,
                 allowedRoles: menu.permission?.rolPermissions?.map((rp: any) => rp.rol?.rol_name).filter(Boolean) || [],
-                mnu_createdat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
-                mnu_updatedat: TimezoneConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires')
+                mnu_createdat: this.dateConverter.toIsoStringInTimezone(menu.mnu_createdat, 'America/Buenos_Aires'),
+                mnu_updatedat: this.dateConverter.toIsoStringInTimezone(menu.mnu_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getDashboardMenuItems (use case):', error.message);
             throw error;
         }
     }

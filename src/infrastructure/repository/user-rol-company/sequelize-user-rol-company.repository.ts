@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { UserRolCompanyEntity } from "../../../domain/user-rol-company/user-rol-company.entity";
 import { UserRolCompanyRepository } from "../../../domain/user-rol-company/user-rol-company.repository";
 import { SequelizeUserRolCompany } from "../../model/user-rol-company/user-rol-company.model";
@@ -26,7 +27,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             };
             return userRolesCompany;
         } catch (error: any) {
-            console.error('Error en getUserRolesCompany:', error.message);
+            logger.error('Error en getUserRolesCompany:', error.message);
             throw error;
         }
     }
@@ -44,7 +45,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             };
             return userRolCompany.dataValues;
         } catch (error: any) {
-            console.error('Error en findUserRolCompanyById:', error.message);
+            logger.error('Error en findUserRolCompanyById:', error.message);
             throw error;
         }
     }
@@ -58,7 +59,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             let newUserRolCompany = result.dataValues as SequelizeUserRolCompany
             return newUserRolCompany;
         } catch (error: any) {
-            console.error('Error en createUserRolCompany:', error.message);
+            logger.error('Error en createUserRolCompany:', error.message);
             throw error;
         }
     }
@@ -71,7 +72,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             };
             return userRolCompany;
         } catch (error: any) {
-            console.error('Error en updateUserRolCompany:', error.message);
+            logger.error('Error en updateUserRolCompany:', error.message);
             throw error;
         }
     }
@@ -88,7 +89,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteUserRolCompany:', error.message);
+            logger.error('Error en deleteUserRolCompany:', error.message);
             throw error;
         }
     }
@@ -103,7 +104,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             });
             return userRolCompany;
         } catch (error: any) {
-            console.error('Error en existUserRolCompany:', error.message);
+            logger.error('Error en existUserRolCompany:', error.message);
             throw error;
         }
     }
@@ -141,7 +142,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             }
             return userRolesCompany;
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByUser:', error.message);
+            logger.error('Error en getUserRolesCompanyByUser:', error.message);
             throw error;
         }
     }
@@ -165,7 +166,7 @@ export class SequelizeRepository implements UserRolCompanyRepository {
             }
             return userRolesCompany;
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByCompanyUser:', error.message);
+            logger.error('Error en getUserRolesCompanyByCompanyUser:', error.message);
             throw error;
         }        
     }

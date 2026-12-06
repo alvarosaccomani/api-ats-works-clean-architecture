@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { WorkStateEntity, WorkStateUpdateData } from "../../../domain/work-state/work-state.entity";
 import { WorkStateRepository } from "../../../domain/work-state/work-state.repository";
 import { SequelizeWorkState } from "../../model/work-state/work-state.model";
@@ -17,7 +18,7 @@ export class SequelizeRepository implements WorkStateRepository {
             };
             return workStates;
         } catch (error: any) {
-            console.error('Error en getWorkStates:', error.message);
+            logger.error('Error en getWorkStates:', error.message);
             throw error;
         }
     }
@@ -34,7 +35,7 @@ export class SequelizeRepository implements WorkStateRepository {
             };
             return workState.dataValues;
         } catch (error: any) {
-            console.error('Error en findWorkStateById:', error.message);
+            logger.error('Error en findWorkStateById:', error.message);
             throw error;
         }
     }
@@ -48,7 +49,7 @@ export class SequelizeRepository implements WorkStateRepository {
             let newWorkState = result.dataValues as SequelizeWorkState
             return newWorkState;
         } catch (error: any) {
-            console.error('Error en createWorkState:', error.message);
+            logger.error('Error en createWorkState:', error.message);
             throw error;
         }
     }
@@ -71,7 +72,7 @@ export class SequelizeRepository implements WorkStateRepository {
             };
             return updatedWorkState.get({ plain: true }) as WorkStateEntity;
         } catch (error: any) {
-            console.error('Error en updateWorkState:', error.message);
+            logger.error('Error en updateWorkState:', error.message);
             throw error;
         }
     }
@@ -88,7 +89,7 @@ export class SequelizeRepository implements WorkStateRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteWorkState:', error.message);
+            logger.error('Error en deleteWorkState:', error.message);
             throw error;
         }
     }
@@ -106,7 +107,7 @@ export class SequelizeRepository implements WorkStateRepository {
             });
             return workState;
         } catch (error: any) {
-            console.error('Error en findWorkStateByName:', error.message);
+            logger.error('Error en findWorkStateByName:', error.message);
             throw error;
         }
     }

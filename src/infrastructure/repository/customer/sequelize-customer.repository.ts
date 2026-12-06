@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { CustomerEntity, CustomerUpdateData } from "../../../domain/customer/customer.entity";
 import { CustomerRepository } from "../../../domain/customer/customer.repository";
 import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
@@ -219,7 +220,7 @@ export class SequelizeRepository implements CustomerRepository {
 
             return customers;
         } catch (error: any) {
-            console.error('Error en getCustomers:', error.message);
+            logger.error('Error en getCustomers:', error.message);
             throw error;
         }
     }
@@ -353,7 +354,7 @@ export class SequelizeRepository implements CustomerRepository {
 
             return { rows, total };
         } catch (error: any) {
-            console.error('Error en getCustomersPaginated:', error.message);
+            logger.error('Error en getCustomersPaginated:', error.message);
             throw error;
         }
     }
@@ -391,7 +392,7 @@ export class SequelizeRepository implements CustomerRepository {
 
             return customerData;
         } catch (error: any) {
-            console.error('Error en findCustomerById:', error.message);
+            logger.error('Error en findCustomerById:', error.message);
             throw error;
         }
     }
@@ -417,7 +418,7 @@ export class SequelizeRepository implements CustomerRepository {
 
             return newCustomer;
         } catch (error: any) {
-            console.error('Error en createCustomer:', error.message);
+            logger.error('Error en createCustomer:', error.message);
             throw error;
         }
     }
@@ -465,7 +466,7 @@ export class SequelizeRepository implements CustomerRepository {
             updatedCustomerData.rou_uuids = customer.rou_uuids || [];
             return updatedCustomerData;
         } catch (error: any) {
-            console.error('Error en updateCustomer:', error.message);
+            logger.error('Error en updateCustomer:', error.message);
             throw error;
         }
     }
@@ -486,7 +487,7 @@ export class SequelizeRepository implements CustomerRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteCustomer:', error.message);
+            logger.error('Error en deleteCustomer:', error.message);
             throw error;
         }
     }
@@ -505,7 +506,7 @@ export class SequelizeRepository implements CustomerRepository {
             customer.cus_active = false;
             return customer;
         } catch (error: any) {
-            console.error('Error en softDeleteCustomer:', error.message);
+            logger.error('Error en softDeleteCustomer:', error.message);
             throw error;
         }
     }
@@ -523,7 +524,7 @@ export class SequelizeRepository implements CustomerRepository {
             });
             return customer;
         } catch (error: any) {
-            console.error('Error en findCustomerByName:', error.message);
+            logger.error('Error en findCustomerByName:', error.message);
             throw error;
         }
     }
@@ -560,7 +561,7 @@ export class SequelizeRepository implements CustomerRepository {
 
             return customerData;
         } catch (error: any) {
-            console.error('Error en findCustomerByUserId:', error.message);
+            logger.error('Error en findCustomerByUserId:', error.message);
             throw error;
         }
     }
@@ -585,7 +586,7 @@ export class SequelizeRepository implements CustomerRepository {
             return true;
         } catch (error: any) {
             await transaction.rollback();
-            console.error('Error en updateCustomersOrder:', error.message);
+            logger.error('Error en updateCustomersOrder:', error.message);
             throw error;
         }
     }

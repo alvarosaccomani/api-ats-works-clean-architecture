@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { PermissionEntity, PermissionUpdateData } from "../../../domain/permission/permission.entity";
 import { PermissionRepository } from "../../../domain/permission/permission.repository";
 import { SequelizePermission } from "../../model/permission/permission.model";
@@ -26,7 +27,7 @@ export class SequelizeRepository implements PermissionRepository {
             };
             return permissions;
         } catch (error: any) {
-            console.error('Error en getPermissions:', error.message);
+            logger.error('Error en getPermissions:', error.message);
             throw error;
         }
     }
@@ -52,7 +53,7 @@ export class SequelizeRepository implements PermissionRepository {
             };
             return permission.dataValues;
         } catch (error: any) {
-            console.error('Error en findPermissionById:', error.message);
+            logger.error('Error en findPermissionById:', error.message);
             throw error;
         }
     }
@@ -66,7 +67,7 @@ export class SequelizeRepository implements PermissionRepository {
             let newPermission = result.dataValues as SequelizePermission
             return newPermission;
         } catch (error: any) {
-            console.error('Error en createPermission:', error.message);
+            logger.error('Error en createPermission:', error.message);
             throw error;
         }
     }
@@ -89,7 +90,7 @@ export class SequelizeRepository implements PermissionRepository {
             };
             return updatedPermission.get({ plain: true }) as PermissionEntity;
         } catch (error: any) {
-            console.error('Error en updatePermission:', error.message);
+            logger.error('Error en updatePermission:', error.message);
             throw error;
         }
     }
@@ -106,7 +107,7 @@ export class SequelizeRepository implements PermissionRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deletePermission:', error.message);
+            logger.error('Error en deletePermission:', error.message);
             throw error;
         }
     }
@@ -123,7 +124,7 @@ export class SequelizeRepository implements PermissionRepository {
             });
             return permission;
         } catch (error: any) {
-            console.error('Error en findPermissionBySlug:', error.message);
+            logger.error('Error en findPermissionBySlug:', error.message);
             throw error;
         }
     }

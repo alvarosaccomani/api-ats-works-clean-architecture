@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { UserRolCompanyUseCase } from "../../../application/user-rol-company/user-rol-company-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -42,7 +43,7 @@ export class UserRolCompanyController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los user roles company.',
@@ -70,7 +71,7 @@ export class UserRolCompanyController {
                 data: userRolCompany
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el user rol company.',
@@ -102,7 +103,7 @@ export class UserRolCompanyController {
                 data: userRolCompany
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el user rol company.',
@@ -139,7 +140,7 @@ export class UserRolCompanyController {
                 data: userRolCompany
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el user rol company.',
@@ -168,7 +169,7 @@ export class UserRolCompanyController {
                 data: userRolCompany
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el user rol company.',
@@ -187,7 +188,7 @@ export class UserRolCompanyController {
                 data: userRolesCompany
             });
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByUserCtrl (controller):', error.message);
+            logger.error('Error en getUserRolesCompanyByUserCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los user roles company',
@@ -207,7 +208,7 @@ export class UserRolCompanyController {
                 data: userRolesCompany
             });
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByCompanyUserCtrl (controller):', error.message);
+            logger.error('Error en getUserRolesCompanyByCompanyUserCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los user roles company por company user.',

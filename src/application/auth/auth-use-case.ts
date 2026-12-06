@@ -18,7 +18,6 @@ export class AuthUseCase {
             }
             return user;
         } catch (error: any) {
-            console.error('Error en loginUser (use case):', error.message);
             throw error;
         }
     }
@@ -32,7 +31,6 @@ export class AuthUseCase {
         try {
             throw new Error('Debe proporcionar la entidad de usuario para generar el restablecimiento.');
         } catch (error: any) {
-            console.error('Error en forgotPassword (use case):', error.message);
             throw error;
         }
     }
@@ -42,7 +40,6 @@ export class AuthUseCase {
             const userForgotPassword = await this.authRepository.forgotPassword(user);
             return userForgotPassword;
         } catch (error: any) {
-            console.error('Error en forgotPasswordForUser (use case):', error.message);
             throw error;
         }
     }
@@ -55,7 +52,6 @@ export class AuthUseCase {
             }
             return user;
         } catch (error: any) {
-            console.error('Error en getUserByResetToken (use case):', error.message);
             throw error;
         }
     }
@@ -64,7 +60,6 @@ export class AuthUseCase {
         try {
             await this.authRepository.updatePassword(usr_uuid, newPassword);
         } catch (error: any) {
-            console.error('Error en updatePassword (use case):', error.message);
             throw error;
         }
     }

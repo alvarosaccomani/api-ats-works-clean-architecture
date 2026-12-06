@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository as SequelizeMenuRepository } from "../../repository/menu/sequelize-menu.repository";
 import { MenuUseCase } from "../../../application/menu/menu-use-case";
@@ -15,7 +16,7 @@ function configureMenuRoutes(app: Express) {
     *   Iniciar casos de uso
     */
     
-    const menuUseCase = new MenuUseCase(sequelizeMenuRepository);
+    const menuUseCase = new MenuUseCase(sequelizeMenuRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

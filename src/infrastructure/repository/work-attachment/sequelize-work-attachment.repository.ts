@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { WorkAttachmentEntity, WorkAttachmentUpdateData } from "../../../domain/work-attachment/work-attachment.entity";
 import { WorkAttachmentRepository } from "../../../domain/work-attachment/work-attachment.repository";
 import { SequelizeWorkAttachment } from "../../model/work-attachment/work-attachment.model";
@@ -16,7 +17,7 @@ export class SequelizeRepository implements WorkAttachmentRepository {
             };
             return workAttachments;
         } catch (error: any) {
-            console.error('Error en getWorkAttachments:', error.message);
+            logger.error('Error en getWorkAttachments:', error.message);
             throw error;
         }
     }
@@ -34,7 +35,7 @@ export class SequelizeRepository implements WorkAttachmentRepository {
             };
             return workAttachment.dataValues;
         } catch (error: any) {
-            console.error('Error en findWorkAttachmentById:', error.message);
+            logger.error('Error en findWorkAttachmentById:', error.message);
             throw error;
         }
     }
@@ -48,7 +49,7 @@ export class SequelizeRepository implements WorkAttachmentRepository {
             let newWorkAttachment = result.dataValues as SequelizeWorkAttachment
             return newWorkAttachment;
         } catch (error: any) {
-            console.error('Error en createWorkAttachment:', error.message);
+            logger.error('Error en createWorkAttachment:', error.message);
             throw error;
         }
     }
@@ -69,7 +70,7 @@ export class SequelizeRepository implements WorkAttachmentRepository {
             };
             return updatedWorkAttachment.get({ plain: true }) as WorkAttachmentEntity;
         } catch (error: any) {
-            console.error('Error en updateWorkAttachment:', error.message);
+            logger.error('Error en updateWorkAttachment:', error.message);
             throw error;
         }
     }
@@ -86,7 +87,7 @@ export class SequelizeRepository implements WorkAttachmentRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteWorkAttachment:', error.message);
+            logger.error('Error en deleteWorkAttachment:', error.message);
             throw error;
         }
     }
@@ -100,7 +101,7 @@ export class SequelizeRepository implements WorkAttachmentRepository {
             });
             return workattachment;
         } catch (error: any) {
-            console.error('Error en existWorkAttachment:', error.message);
+            logger.error('Error en existWorkAttachment:', error.message);
             throw error;
         }
     }

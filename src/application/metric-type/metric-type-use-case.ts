@@ -1,10 +1,12 @@
 import { MetricTypeRepository } from "../../domain/metric-type/metric-type.repository";
 import { MetricTypeValue } from "../../domain/metric-type/metric-type.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class MetricTypeUseCase {
     constructor(
         private readonly metricTypeRepository: MetricTypeRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getMetricTypes = this.getMetricTypes.bind(this);
         this.getDetailMetricType = this.getDetailMetricType.bind(this);
@@ -26,11 +28,10 @@ export class MetricTypeUseCase {
                 mety_name: metricType.mety_name,
                 mety_description: metricType.mety_description,
                 mety_active: metricType.mety_active,
-                mety_createdat: TimezoneConverter.toIsoStringInTimezone(metricType.mety_createdat, 'America/Argentina/Buenos_Aires'),
-                mety_updatedat: TimezoneConverter.toIsoStringInTimezone(metricType.mety_updatedat, 'America/Argentina/Buenos_Aires')
+                mety_createdat: this.dateConverter.toIsoStringInTimezone(metricType.mety_createdat, 'America/Argentina/Buenos_Aires'),
+                mety_updatedat: this.dateConverter.toIsoStringInTimezone(metricType.mety_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getMetricTypes (use case):', error.message);
             throw error;
         }
     }
@@ -47,11 +48,10 @@ export class MetricTypeUseCase {
                 mety_name: metricType.mety_name,
                 mety_description: metricType.mety_description,
                 mety_active: metricType.mety_active,
-                mety_createdat: TimezoneConverter.toIsoStringInTimezone(metricType.mety_createdat, 'America/Argentina/Buenos_Aires'),
-                mety_updatedat: TimezoneConverter.toIsoStringInTimezone(metricType.mety_updatedat, 'America/Argentina/Buenos_Aires')
+                mety_createdat: this.dateConverter.toIsoStringInTimezone(metricType.mety_createdat, 'America/Argentina/Buenos_Aires'),
+                mety_updatedat: this.dateConverter.toIsoStringInTimezone(metricType.mety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailMetricType (use case):', error.message);
             throw error;
         }
     }
@@ -69,11 +69,10 @@ export class MetricTypeUseCase {
                 mety_name: metricTypeCreated.mety_name,
                 mety_description: metricTypeCreated.mety_description,
                 mety_active: metricTypeCreated.mety_active,
-                mety_createdat: TimezoneConverter.toIsoStringInTimezone(metricTypeCreated.mety_createdat, 'America/Argentina/Buenos_Aires'),
-                mety_updatedat: TimezoneConverter.toIsoStringInTimezone(metricTypeCreated.mety_updatedat, 'America/Argentina/Buenos_Aires')
+                mety_createdat: this.dateConverter.toIsoStringInTimezone(metricTypeCreated.mety_createdat, 'America/Argentina/Buenos_Aires'),
+                mety_updatedat: this.dateConverter.toIsoStringInTimezone(metricTypeCreated.mety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createMetricType (use case):', error.message);
             throw error;
         }
     }
@@ -90,11 +89,10 @@ export class MetricTypeUseCase {
                 mety_name: metricTypeUpdated.mety_name,
                 mety_description: metricTypeUpdated.mety_description,
                 mety_active: metricTypeUpdated.mety_active,
-                mety_createdat: TimezoneConverter.toIsoStringInTimezone(metricTypeUpdated.mety_createdat, 'America/Argentina/Buenos_Aires'),
-                mety_updatedat: TimezoneConverter.toIsoStringInTimezone(metricTypeUpdated.mety_updatedat, 'America/Argentina/Buenos_Aires')
+                mety_createdat: this.dateConverter.toIsoStringInTimezone(metricTypeUpdated.mety_createdat, 'America/Argentina/Buenos_Aires'),
+                mety_updatedat: this.dateConverter.toIsoStringInTimezone(metricTypeUpdated.mety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateMetricType (use case):', error.message);
             throw error;
         }
     }
@@ -111,11 +109,10 @@ export class MetricTypeUseCase {
                 mety_name: metricTypeDeleted.mety_name,
                 mety_description: metricTypeDeleted.mety_description,
                 mety_active: metricTypeDeleted.mety_active,
-                mety_createdat: TimezoneConverter.toIsoStringInTimezone(metricTypeDeleted.mety_createdat, 'America/Argentina/Buenos_Aires'),
-                mety_updatedat: TimezoneConverter.toIsoStringInTimezone(metricTypeDeleted.mety_updatedat, 'America/Argentina/Buenos_Aires')
+                mety_createdat: this.dateConverter.toIsoStringInTimezone(metricTypeDeleted.mety_createdat, 'America/Argentina/Buenos_Aires'),
+                mety_updatedat: this.dateConverter.toIsoStringInTimezone(metricTypeDeleted.mety_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteMetricType (use case):', error.message);
             throw error;
         }
     }
@@ -128,7 +125,6 @@ export class MetricTypeUseCase {
             }
             return metricType
         } catch (error: any) {
-            console.error('Error en findMetricTypeByName (use case):', error.message);
             throw error;
         }
     }

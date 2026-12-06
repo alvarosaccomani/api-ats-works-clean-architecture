@@ -1,10 +1,12 @@
 import { UserRolCompanyRepository } from "../../domain/user-rol-company/user-rol-company.repository";
 import { UserRolCompanyValue } from "../../domain/user-rol-company/user-rol-company.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class UserRolCompanyUseCase {
     constructor(
         private readonly userRolCompanyRepository: UserRolCompanyRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getUserRolesCompany = this.getUserRolesCompany.bind(this);
         this.getDetailUserRolCompany = this.getDetailUserRolCompany.bind(this);
@@ -25,11 +27,10 @@ export class UserRolCompanyUseCase {
                 usr_uuid: userRolCompany.usr_uuid,
                 usr: userRolCompany.usr,
                 rol_uuid: userRolCompany.rol_uuid,
-                usrrolcmp_createdat: TimezoneConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
-                usrrolcmp_updatedat: TimezoneConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
+                usrrolcmp_createdat: this.dateConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
+                usrrolcmp_updatedat: this.dateConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getUserRoleCompanies (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -45,11 +46,10 @@ export class UserRolCompanyUseCase {
                 usr_uuid: userRolCompany.usr_uuid,
                 usr: userRolCompany.usr,
                 rol_uuid: userRolCompany.rol_uuid,
-                usrrolcmp_createdat: TimezoneConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
-                usrrolcmp_updatedat: TimezoneConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
+                usrrolcmp_createdat: this.dateConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
+                usrrolcmp_updatedat: this.dateConverter.toIsoStringInTimezone(userRolCompany.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailUserRolCompany (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -66,11 +66,10 @@ export class UserRolCompanyUseCase {
                 usr_uuid: userRolCompanyCreated.usr_uuid,
                 usr: userRolCompanyCreated.usr,
                 rol_uuid: userRolCompanyCreated.rol_uuid,
-                usrrolcmp_createdat: TimezoneConverter.toIsoStringInTimezone(userRolCompanyCreated.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
-                usrrolcmp_updatedat: TimezoneConverter.toIsoStringInTimezone(userRolCompanyCreated.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
+                usrrolcmp_createdat: this.dateConverter.toIsoStringInTimezone(userRolCompanyCreated.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
+                usrrolcmp_updatedat: this.dateConverter.toIsoStringInTimezone(userRolCompanyCreated.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createUserRolCompany (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -86,11 +85,10 @@ export class UserRolCompanyUseCase {
                 usr_uuid: userRolCompanyUpdated.usr_uuid,
                 usr: userRolCompanyUpdated.usr,
                 rol_uuid: userRolCompanyUpdated.rol_uuid,
-                usrrolcmp_createdat: TimezoneConverter.toIsoStringInTimezone(userRolCompanyUpdated.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
-                usrrolcmp_updatedat: TimezoneConverter.toIsoStringInTimezone(userRolCompanyUpdated.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
+                usrrolcmp_createdat: this.dateConverter.toIsoStringInTimezone(userRolCompanyUpdated.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
+                usrrolcmp_updatedat: this.dateConverter.toIsoStringInTimezone(userRolCompanyUpdated.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateUserRolCompany (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -106,11 +104,10 @@ export class UserRolCompanyUseCase {
                 usr_uuid: userRolCompanyDeleted.usr_uuid,
                 usr: userRolCompanyDeleted.usr,
                 rol_uuid: userRolCompanyDeleted.rol_uuid,
-                usrrolcmp_createdat: TimezoneConverter.toIsoStringInTimezone(userRolCompanyDeleted.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
-                usrrolcmp_updatedat: TimezoneConverter.toIsoStringInTimezone(userRolCompanyDeleted.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
+                usrrolcmp_createdat: this.dateConverter.toIsoStringInTimezone(userRolCompanyDeleted.usrrolcmp_createdat, 'America/Argentina/Buenos_Aires'),
+                usrrolcmp_updatedat: this.dateConverter.toIsoStringInTimezone(userRolCompanyDeleted.usrrolcmp_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteUserRolCompany (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -120,7 +117,6 @@ export class UserRolCompanyUseCase {
             const userRolCompany = this.userRolCompanyRepository.existUserRolCompany(cmp_uuid, usr_uuid, rol_uuid);
             return userRolCompany;
         } catch (error: any) {
-            console.error('Error en existUserRolCompany (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -130,7 +126,6 @@ export class UserRolCompanyUseCase {
             const userRolesCompany = this.userRolCompanyRepository.getUserRolesCompanyByUser(usr_uuid);
             return userRolesCompany;
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByUser (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -140,7 +135,6 @@ export class UserRolCompanyUseCase {
             const userRolesCompany = this.userRolCompanyRepository.getUserRolesCompanyByCompanyUser(cmp_uuid, usr_uuid);
             return userRolesCompany;
         } catch (error: any) {
-            console.error('Error en getUserRolesCompanyByCompanyUser (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

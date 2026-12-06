@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/payment-method/sequelize-payment-method.repository";
 import { PaymentMethodUseCase } from "../../../application/payment-method/payment-method-use-case";
@@ -15,7 +16,7 @@ function configurePaymentMethodRoutes(app: Express, socketAdapter: SocketAdapter
     *   Iniciar casos de uso
     */
 
-    const paymentMethodUseCase = new PaymentMethodUseCase(sequelizePaymentMethodRepository);
+    const paymentMethodUseCase = new PaymentMethodUseCase(sequelizePaymentMethodRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

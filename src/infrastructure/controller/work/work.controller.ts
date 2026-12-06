@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { WorkUseCase } from "../../../application/work/work-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -65,7 +66,7 @@ export class WorkController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los works.',
@@ -92,7 +93,7 @@ export class WorkController {
                 data: work
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el work.',
@@ -121,7 +122,7 @@ export class WorkController {
                 data: work
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el work.',
@@ -143,7 +144,7 @@ export class WorkController {
                 data: work
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el work.',
@@ -171,7 +172,7 @@ export class WorkController {
                 data: work
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el work.',
@@ -221,7 +222,7 @@ export class WorkController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getPendingWorksCtrl (controller):', error.message);
+            logger.error('Error en getPendingWorksCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los pending works.',
@@ -277,7 +278,7 @@ export class WorkController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getWorkScheduler (controller):', error.message);
+            logger.error('Error en getWorkScheduler (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los works scheduler.',
@@ -327,7 +328,7 @@ export class WorkController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getWorksByAddressCtrl (controller):', error.message);
+            logger.error('Error en getWorksByAddressCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los trabajos por dirección.',
@@ -387,7 +388,7 @@ export class WorkController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getPendingWorksByUserCtrl (controller):', error.message);
+            logger.error('Error en getPendingWorksByUserCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los pending works del usuario.',
@@ -426,7 +427,7 @@ export class WorkController {
                 message: 'Orden de trabajos actualizado correctamente.'
             });
         } catch (error: any) {
-            console.error('Error en updateWorksOrderCtrl (controller):', error.message);
+            logger.error('Error en updateWorksOrderCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el orden de los trabajos.',

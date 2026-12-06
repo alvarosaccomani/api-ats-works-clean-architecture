@@ -2,11 +2,13 @@ import { AddressRepository } from "../../domain/address/address.repository";
 import { AddressValue } from "../../domain/address/address.value";
 import { AddressEntity } from "../../domain/address/address.entity";
 import { PaginationOptions } from "../../domain/shared/pagination.types";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class AddressUseCase {
     constructor(
         private readonly addressRepository: AddressRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getAddresses = this.getAddresses.bind(this);
         this.getAddressesPaginated = this.getAddressesPaginated.bind(this);
@@ -34,8 +36,8 @@ export class AddressUseCase {
             subp_uuid: address.subp_uuid,
             subp: address.subp,
             adr_active: address.adr_active,
-            adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
-            adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
+            adr_createdat: this.dateConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
+            adr_updatedat: this.dateConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
         };
     }
 
@@ -55,8 +57,8 @@ export class AddressUseCase {
             subp_uuid: address.subp_uuid,
             subp: address.subp,
             adr_active: address.adr_active,
-            adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
-            adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
+            adr_createdat: this.dateConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
+            adr_updatedat: this.dateConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
         };
     }
 
@@ -68,7 +70,6 @@ export class AddressUseCase {
             }
             return address.map(item => this.formatAddress(item));
         } catch (error: any) {
-            console.error('Error en getAddresses (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -81,7 +82,6 @@ export class AddressUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getAddressesPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -107,11 +107,10 @@ export class AddressUseCase {
                 subp_uuid: address.subp_uuid,
                 subp: address.subp,
                 adr_active: address.adr_active,
-                adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
-                adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
+                adr_createdat: this.dateConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
+                adr_updatedat: this.dateConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -136,11 +135,10 @@ export class AddressUseCase {
                 adr_dimensions: addressCreated.adr_dimensions,
                 subp_uuid: addressCreated.subp_uuid,
                 adr_active: addressCreated.adr_active,
-                adr_createdat: TimezoneConverter.toIsoStringInTimezone(addressCreated.adr_createdat, 'America/Buenos_Aires'),
-                adr_updatedat: TimezoneConverter.toIsoStringInTimezone(addressCreated.adr_updatedat, 'America/Buenos_Aires')
+                adr_createdat: this.dateConverter.toIsoStringInTimezone(addressCreated.adr_createdat, 'America/Buenos_Aires'),
+                adr_updatedat: this.dateConverter.toIsoStringInTimezone(addressCreated.adr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -164,11 +162,10 @@ export class AddressUseCase {
                 adr_dimensions: addressUpdated.adr_dimensions,
                 subp_uuid: addressUpdated.subp_uuid,
                 adr_active: addressUpdated.adr_active,
-                adr_createdat: TimezoneConverter.toIsoStringInTimezone(addressUpdated.adr_createdat, 'America/Buenos_Aires'),
-                adr_updatedat: TimezoneConverter.toIsoStringInTimezone(addressUpdated.adr_updatedat, 'America/Buenos_Aires')
+                adr_createdat: this.dateConverter.toIsoStringInTimezone(addressUpdated.adr_createdat, 'America/Buenos_Aires'),
+                adr_updatedat: this.dateConverter.toIsoStringInTimezone(addressUpdated.adr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -192,11 +189,10 @@ export class AddressUseCase {
                 adr_dimensions: addressDeleted.adr_dimensions,
                 subp_uuid: addressDeleted.subp_uuid,
                 adr_active: addressDeleted.adr_active,
-                adr_createdat: TimezoneConverter.toIsoStringInTimezone(addressDeleted.adr_createdat, 'America/Buenos_Aires'),
-                adr_updatedat: TimezoneConverter.toIsoStringInTimezone(addressDeleted.adr_updatedat, 'America/Buenos_Aires')
+                adr_createdat: this.dateConverter.toIsoStringInTimezone(addressDeleted.adr_createdat, 'America/Buenos_Aires'),
+                adr_updatedat: this.dateConverter.toIsoStringInTimezone(addressDeleted.adr_updatedat, 'America/Buenos_Aires')
             };;
         } catch (error: any) {
-            console.error('Error en deleteAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -209,7 +205,6 @@ export class AddressUseCase {
             }
             return address
         } catch (error: any) {
-            console.error('Error en findAddressByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -222,7 +217,6 @@ export class AddressUseCase {
             }
             return address.map(item => this.formatAddressWithClient(item));
         } catch (error: any) {
-            console.error('Error en getAddressesWithClient (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -235,7 +229,6 @@ export class AddressUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getAddressesWithClientPaginated (use case):', error.message);
             throw error;
         }
     }

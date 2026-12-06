@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { MenuUseCase } from "../../../application/menu/menu-use-case";
 import { paginator } from "../../services/paginator.service";
@@ -42,7 +43,7 @@ export class MenuController {
                 });
             }
         } catch (e: any) {
-            console.error('Error en getAllCtrl (controller):', e.message);
+            logger.error('Error en getAllCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo recuperar los menús.',
@@ -60,7 +61,7 @@ export class MenuController {
                 data
             });
         } catch (e: any) {
-            console.error('Error en getDetailCtrl (controller):', e.message);
+            logger.error('Error en getDetailCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo recuperar el menú.',
@@ -78,7 +79,7 @@ export class MenuController {
                 data
             });
         } catch (e: any) {
-            console.error('Error en insertCtrl (controller):', e.message);
+            logger.error('Error en insertCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo insertar el menú.',
@@ -96,7 +97,7 @@ export class MenuController {
                 data
             });
         } catch (e: any) {
-            console.error('Error en updateCtrl (controller):', e.message);
+            logger.error('Error en updateCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo actualizar el menú.',
@@ -114,7 +115,7 @@ export class MenuController {
                 data
             });
         } catch (e: any) {
-            console.error('Error en deleteCtrl (controller):', e.message);
+            logger.error('Error en deleteCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo eliminar el menú.',
@@ -132,7 +133,7 @@ export class MenuController {
                 data
             });
         } catch (e: any) {
-            console.error('Error en getMenuItemsCtrl (controller):', e.message);
+            logger.error('Error en getMenuItemsCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo recuperar el árbol de menús.',
@@ -150,7 +151,7 @@ export class MenuController {
                 data
             });
         } catch (e: any) {
-            console.error('Error en getDashboardItemsCtrl (controller):', e.message);
+            logger.error('Error en getDashboardItemsCtrl (controller):', e.message);
             res.status(400).send({
                 success: false,
                 message: 'No se pudo recuperar los ítems del dashboard.',

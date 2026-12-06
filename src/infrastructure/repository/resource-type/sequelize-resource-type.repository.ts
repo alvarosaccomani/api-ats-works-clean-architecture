@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { ResourceTypeEntity, ResourceTypeUpdateData } from "../../../domain/resource-type/resource-type.entity";
 import { ResourceTypeRepository } from "../../../domain/resource-type/resource-type.repository";
 import { SequelizeResourceType } from "../../model/resource-type/resource-type.model";
@@ -13,7 +14,7 @@ export class SequelizeRepository implements ResourceTypeRepository {
             };
             return resourceTypes;
         } catch (error: any) {
-            console.error('Error en getResourceTypes:', error.message);
+            logger.error('Error en getResourceTypes:', error.message);
             throw error;
         }
     }
@@ -29,7 +30,7 @@ export class SequelizeRepository implements ResourceTypeRepository {
             };
             return resourceType.dataValues;
         } catch (error: any) {
-            console.error('Error en findResourceTypeById:', error.message);
+            logger.error('Error en findResourceTypeById:', error.message);
             throw error;
         }
     }
@@ -43,7 +44,7 @@ export class SequelizeRepository implements ResourceTypeRepository {
             let newResourceType = result.dataValues as SequelizeResourceType
             return newResourceType;
         } catch (error: any) {
-            console.error('Error en createResourceType:', error.message);
+            logger.error('Error en createResourceType:', error.message);
             throw error;
         }
     }
@@ -64,7 +65,7 @@ export class SequelizeRepository implements ResourceTypeRepository {
             };
             return updatedResourceType.get({ plain: true }) as ResourceTypeEntity;
         } catch (error: any) {
-            console.error('Error en updateResourceType:', error.message);
+            logger.error('Error en updateResourceType:', error.message);
             throw error;
         }
     }
@@ -81,7 +82,7 @@ export class SequelizeRepository implements ResourceTypeRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteResourceType:', error.message);
+            logger.error('Error en deleteResourceType:', error.message);
             throw error;
         }
     }
@@ -96,7 +97,7 @@ export class SequelizeRepository implements ResourceTypeRepository {
             });
             return resourceType;
         } catch (error: any) {
-            console.error('Error en findResourceTypeByName:', error.message);
+            logger.error('Error en findResourceTypeByName:', error.message);
             throw error;
         }
     }

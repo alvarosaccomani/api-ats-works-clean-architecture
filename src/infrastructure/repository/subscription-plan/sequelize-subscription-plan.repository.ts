@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Sequelize } from 'sequelize';
 import { SubscriptionPlanEntity, SubscriptionPlanUpdateData } from "../../../domain/subscription-plan/subscription-plan.entity";
 import { SubscriptionPlanRepository } from "../../../domain/subscription-plan/subscription-plan.repository";
@@ -18,7 +19,7 @@ export class SequelizeRepository implements SubscriptionPlanRepository {
             };
             return subscriptionPlans;
         } catch (error: any) {
-            console.error('Error en getSubscriptionPlans:', error.message);
+            logger.error('Error en getSubscriptionPlans:', error.message);
             throw error;
         }
     }
@@ -35,7 +36,7 @@ export class SequelizeRepository implements SubscriptionPlanRepository {
             };
             return subscriptionPlan.dataValues;
         } catch (error: any) {
-            console.error('Error en findSubscriptionPlanById:', error.message);
+            logger.error('Error en findSubscriptionPlanById:', error.message);
             throw error;
         }
     }
@@ -49,7 +50,7 @@ export class SequelizeRepository implements SubscriptionPlanRepository {
             let newSubscriptionPlan = result.dataValues as SequelizeSubscriptionPlan
             return newSubscriptionPlan;
         } catch (error: any) {
-            console.error('Error en createSubscriptionPlan:', error.message);
+            logger.error('Error en createSubscriptionPlan:', error.message);
             throw error;
         }
     }
@@ -71,7 +72,7 @@ export class SequelizeRepository implements SubscriptionPlanRepository {
             }
             return updatedSubscriptionPlan.get({ plain: true }) as SubscriptionPlanEntity;
         } catch (error: any) {
-            console.error('Error en updateSubscriptionPlan:', error.message);
+            logger.error('Error en updateSubscriptionPlan:', error.message);
             throw error;
         }
     }
@@ -88,7 +89,7 @@ export class SequelizeRepository implements SubscriptionPlanRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteSubscriptionPlan:', error.message);
+            logger.error('Error en deleteSubscriptionPlan:', error.message);
             throw error;
         }
     }
@@ -103,7 +104,7 @@ export class SequelizeRepository implements SubscriptionPlanRepository {
             });
             return subscriptionPlan;
         } catch (error: any) {
-            console.error('Error en findSubscriptionPlanByName:', error.message);
+            logger.error('Error en findSubscriptionPlanByName:', error.message);
             throw error;
         }
     }

@@ -1,10 +1,12 @@
 import { GroupDetailModelItemRepository } from "../../domain/group-detail-model-item/group-detail-model-item.repository";
 import { GroupDetailModelItemValue } from "../../domain/group-detail-model-item/group-detail-model-item.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class GroupDetailModelItemUseCase {
     constructor(
         private readonly groupDetailModelItemRepository: GroupDetailModelItemRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getGroupDetailModelItems = this.getGroupDetailModelItems.bind(this);
         this.getDetailGroupDetailModelItem = this.getDetailGroupDetailModelItem.bind(this);
@@ -30,11 +32,10 @@ export class GroupDetailModelItemUseCase {
                 gdmitm_description: groupDetailModelItem.gdmitm_description,
                 gdmitm_order: groupDetailModelItem.gdmitm_order,
                 gdmitm_active: groupDetailModelItem.gdmitm_active,
-                gdmitm_createdat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItem.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
-                gdmitm_updatedat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItem.gdmitm_updatedat, 'America/Argentina/Buenos_Aires')
+                gdmitm_createdat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItem.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_updatedat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItem.gdmitm_updatedat, 'America/Argentina/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getGroupDetailModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -56,11 +57,10 @@ export class GroupDetailModelItemUseCase {
                 gdmitm_description: groupDetailModelItems.gdmitm_description,
                 gdmitm_order: groupDetailModelItems.gdmitm_order,
                 gdmitm_active: groupDetailModelItems.gdmitm_active,
-                gdmitm_createdat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItems.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
-                gdmitm_updatedat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItems.gdmitm_updatedat, 'America/Argentina/Buenos_Aires')
+                gdmitm_createdat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItems.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_updatedat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItems.gdmitm_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailGroupDetailModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -83,11 +83,10 @@ export class GroupDetailModelItemUseCase {
                 gdmitm_description: groupDetailModelItemsCreated.gdmitm_description,
                 gdmitm_order: groupDetailModelItemsCreated.gdmitm_order,
                 gdmitm_active: groupDetailModelItemsCreated.gdmitm_active,
-                gdmitm_createdat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItemsCreated.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
-                gdmitm_updatedat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItemsCreated.gdmitm_updatedat, 'America/Argentina/Buenos_Aires')
+                gdmitm_createdat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItemsCreated.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_updatedat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItemsCreated.gdmitm_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createGroupDetailModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -109,11 +108,10 @@ export class GroupDetailModelItemUseCase {
                 gdmitm_description: groupDetailModelItemsUpdated.gdmitm_description,
                 gdmitm_order: groupDetailModelItemsUpdated.gdmitm_order,
                 gdmitm_active: groupDetailModelItemsUpdated.gdmitm_active,
-                gdmitm_createdat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItemsUpdated.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
-                gdmitm_updatedat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItemsUpdated.gdmitm_updatedat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_createdat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItemsUpdated.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_updatedat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItemsUpdated.gdmitm_updatedat, 'America/Argentina/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en updateGroupDetailModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -135,11 +133,10 @@ export class GroupDetailModelItemUseCase {
                 gdmitm_description: groupDetailModelItemsDeleted.gdmitm_description,
                 gdmitm_order: groupDetailModelItemsDeleted.gdmitm_order,
                 gdmitm_active: groupDetailModelItemsDeleted.gdmitm_active,
-                gdmitm_createdat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItemsDeleted.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
-                gdmitm_updatedat: TimezoneConverter.toIsoStringInTimezone(groupDetailModelItemsDeleted.gdmitm_updatedat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_createdat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItemsDeleted.gdmitm_createdat, 'America/Argentina/Buenos_Aires'),
+                gdmitm_updatedat: this.dateConverter.toIsoStringInTimezone(groupDetailModelItemsDeleted.gdmitm_updatedat, 'America/Argentina/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en deleteGroupDetailModelItems (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -149,7 +146,6 @@ export class GroupDetailModelItemUseCase {
             const groupDetailModelItem = this.groupDetailModelItemRepository.existGroupDetailModelItem(cmp_uuid, itm_uuid, cmpitm_uuid, mitm_uuid, gdmitm_uuid);
             return groupDetailModelItem;
         } catch (error: any) {
-            console.error('Error en existGroupDetailModelItem (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

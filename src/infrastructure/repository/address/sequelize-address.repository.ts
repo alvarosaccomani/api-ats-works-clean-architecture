@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { AddressEntity, AddressUpdateData } from "../../../domain/address/address.entity";
 import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
 import { Op } from "sequelize";
@@ -23,7 +24,7 @@ export class SequelizeRepository implements AddressRepository {
             };
             return addresses;
         } catch (error: any) {
-            console.error('Error en getAddresses:', error.message);
+            logger.error('Error en getAddresses:', error.message);
             throw error;
         }
     }
@@ -49,7 +50,7 @@ export class SequelizeRepository implements AddressRepository {
             });
             return { rows, total: count };
         } catch (error: any) {
-            console.error('Error en getAddressesPaginated:', error.message);
+            logger.error('Error en getAddressesPaginated:', error.message);
             throw error;
         }
     }
@@ -73,7 +74,7 @@ export class SequelizeRepository implements AddressRepository {
             };
             return address.dataValues;
         } catch (error: any) {
-            console.error('Error en findAddressById:', error.message);
+            logger.error('Error en findAddressById:', error.message);
             throw error;
         }
     }
@@ -87,7 +88,7 @@ export class SequelizeRepository implements AddressRepository {
             let newAddress = result.dataValues as SequelizeAddress
             return newAddress;
         } catch (error: any) {
-            console.error('Error en createAddress:', error.message);
+            logger.error('Error en createAddress:', error.message);
             throw error;
         }
     }
@@ -115,7 +116,7 @@ export class SequelizeRepository implements AddressRepository {
             };
             return updatedAddress.get({ plain: true }) as AddressEntity;
         } catch (error: any) {
-            console.error('Error en updateAddress:', error.message);
+            logger.error('Error en updateAddress:', error.message);
             throw error;
         }
     }
@@ -132,7 +133,7 @@ export class SequelizeRepository implements AddressRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteAddress:', error.message);
+            logger.error('Error en deleteAddress:', error.message);
             throw error;
         }
     }
@@ -150,7 +151,7 @@ export class SequelizeRepository implements AddressRepository {
             });
             return address;
         } catch (error: any) {
-            console.error('Error en findAddressByName:', error.message);
+            logger.error('Error en findAddressByName:', error.message);
             throw error;
         }
     }
@@ -195,7 +196,7 @@ export class SequelizeRepository implements AddressRepository {
             }
             return addresses.map(address => address.get({ plain: true }) as AddressEntity);
         } catch (error: any) {
-            console.error('Error en getAddressesWithClient:', error.message);
+            logger.error('Error en getAddressesWithClient:', error.message);
             throw error;
         }
     }
@@ -309,7 +310,7 @@ export class SequelizeRepository implements AddressRepository {
 
             return { rows, total };
         } catch (error: any) {
-            console.error('Error en getAddressesWithClientPaginated:', error.message);
+            logger.error('Error en getAddressesWithClientPaginated:', error.message);
             throw error;
         }
     }

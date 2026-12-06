@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/rol-permission/sequelize-rol-permission.repository";
 import { RolPermissionUseCase } from "../../../application/rol-permission/rol-permission-use-case";
@@ -15,7 +16,7 @@ function configureRolPermissionRoutes(app: Express, socketAdapter: SocketAdapter
     *   Iniciar casos de uso
     */
     
-    const rolPermissionUseCase = new RolPermissionUseCase(sequelizeRolPermissionRepository);
+    const rolPermissionUseCase = new RolPermissionUseCase(sequelizeRolPermissionRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

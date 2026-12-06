@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/data-type/sequelize-data-type.repository";
 import { DataTypeUseCase } from "../../../application/data-type/data-type-use-case";
@@ -15,7 +16,7 @@ function configureDataTypeRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
 
-    const dataTypeUseCase = new DataTypeUseCase(sequelizeDataTypeRepository);
+    const dataTypeUseCase = new DataTypeUseCase(sequelizeDataTypeRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

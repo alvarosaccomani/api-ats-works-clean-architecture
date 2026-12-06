@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { WorkDetailEntity, WorkDetailUpdateData } from "../../../domain/work-detail/work-detail.entity";
 import { WorkDetailRepository } from "../../../domain/work-detail/work-detail.repository";
 import { SequelizeWorkDetail } from "../../model/work-detail/work-detail.model";
@@ -16,7 +17,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             };
             return workDetails;
         } catch (error: any) {
-            console.error('Error en getWorkDetails:', error.message);
+            logger.error('Error en getWorkDetails:', error.message);
             throw error;
         }
     }
@@ -31,7 +32,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             });
             return workDetails;
         } catch (error: any) {
-            console.error('Error en getWorkDetailsByWorkId:', error.message);
+            logger.error('Error en getWorkDetailsByWorkId:', error.message);
             throw error;
         }
     }
@@ -49,7 +50,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             };
             return workDetail.dataValues;
         } catch (error: any) {
-            console.error('Error en findWorkDetailById:', error.message);
+            logger.error('Error en findWorkDetailById:', error.message);
             throw error;
         }
     }
@@ -66,7 +67,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             let newWorkDetail = result.dataValues as SequelizeWorkDetail
             return newWorkDetail;
         } catch (error: any) {
-            console.error('Error en createWorkDetail:', error.message);
+            logger.error('Error en createWorkDetail:', error.message);
             throw error;
         }
     }
@@ -96,7 +97,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             };
             return updatedWorkDetail.get({ plain: true }) as WorkDetailEntity;
         } catch (error: any) {
-            console.error('Error en updateWorkDetail:', error.message);
+            logger.error('Error en updateWorkDetail:', error.message);
             throw error;
         }
     }
@@ -116,7 +117,7 @@ export class SequelizeRepository implements WorkDetailRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteWorkDetail:', error.message);
+            logger.error('Error en deleteWorkDetail:', error.message);
             throw error;
         }
     }
@@ -131,7 +132,7 @@ export class SequelizeRepository implements WorkDetailRepository {
             });
             return workdetail;
         } catch (error: any) {
-            console.error('Error en existWorkDetail:', error.message);
+            logger.error('Error en existWorkDetail:', error.message);
             throw error;
         }
     }

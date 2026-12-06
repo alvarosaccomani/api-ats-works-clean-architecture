@@ -2,11 +2,13 @@ import { UserRepository } from "../../domain/user/user.repository";
 import { UserValue } from "../../domain/user/user.value";
 import { UserEntity } from "../../domain/user/user.entity";
 import { PaginationOptions } from "../../domain/shared/pagination.types";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class UserUseCase {
     constructor(
         private readonly userRepository: UserRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getUsers = this.getUsers.bind(this);
         this.getUsersPaginated = this.getUsersPaginated.bind(this);
@@ -14,6 +16,7 @@ export class UserUseCase {
         this.getUserByEmail = this.getUserByEmail.bind(this);
         this.registerUser = this.registerUser.bind(this);
         this.updateUser = this.updateUser.bind(this);
+        this.syncUserProfile = this.syncUserProfile.bind(this);
         this.deleteUser = this.deleteUser.bind(this);
         this.userExist = this.userExist.bind(this);
         this.saveUser = this.saveUser.bind(this);
@@ -35,8 +38,8 @@ export class UserUseCase {
             usr_bio: user.usr_bio,
             usr_socket: user.usr_socket,
             usr_online: user.usr_online,
-            usr_createdat: TimezoneConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
-            usr_updatedat: TimezoneConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
+            usr_createdat: this.dateConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
+            usr_updatedat: this.dateConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
         };
     }
 
@@ -48,7 +51,6 @@ export class UserUseCase {
             }
             return users.map(user => this.formatUser(user));
         } catch (error: any) {
-            console.error('Error en getUsers (use case):', error.message);
             throw error;
         }
     }
@@ -61,7 +63,6 @@ export class UserUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getUsersPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -82,11 +83,10 @@ export class UserUseCase {
                 usr_bio: user.usr_bio,
                 usr_socket: user.usr_socket,
                 usr_online: user.usr_online,
-                usr_createdat: TimezoneConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
-                usr_updatedat: TimezoneConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
+                usr_createdat: this.dateConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
+                usr_updatedat: this.dateConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailUser (use case):', error.message);
             throw error;
         }
     }
@@ -106,8 +106,8 @@ export class UserUseCase {
             usr_bio: user.usr_bio,
             usr_socket: user.usr_socket,
             usr_online: user.usr_online,
-            usr_createdat: TimezoneConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
-            usr_updatedat: TimezoneConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
+            usr_createdat: this.dateConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
+            usr_updatedat: this.dateConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
         };
     }
 
@@ -128,11 +128,10 @@ export class UserUseCase {
                 usr_bio: userCreated.usr_bio,
                 usr_socket: userCreated.usr_socket,
                 usr_online: userCreated.usr_online,
-                usr_createdat: TimezoneConverter.toIsoStringInTimezone(userCreated.usr_createdat, 'America/Buenos_Aires'),
-                usr_updatedat: TimezoneConverter.toIsoStringInTimezone(userCreated.usr_updatedat, 'America/Buenos_Aires')
+                usr_createdat: this.dateConverter.toIsoStringInTimezone(userCreated.usr_createdat, 'America/Buenos_Aires'),
+                usr_updatedat: this.dateConverter.toIsoStringInTimezone(userCreated.usr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en registerUser (use case):', error.message);
             throw error;
         }
     }
@@ -153,13 +152,23 @@ export class UserUseCase {
                 usr_bio: userUpdated.usr_bio,
                 usr_socket: userUpdated.usr_socket,
                 usr_online: userUpdated.usr_online,
-                usr_createdat: TimezoneConverter.toIsoStringInTimezone(userUpdated.usr_createdat, 'America/Buenos_Aires'),
-                usr_updatedat: TimezoneConverter.toIsoStringInTimezone(userUpdated.usr_updatedat, 'America/Buenos_Aires')
+                usr_createdat: this.dateConverter.toIsoStringInTimezone(userUpdated.usr_createdat, 'America/Buenos_Aires'),
+                usr_updatedat: this.dateConverter.toIsoStringInTimezone(userUpdated.usr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateUser (use case):', error.message);
             throw error;
         }
+    }
+
+    public async syncUserProfile(
+        usr_uuid: string,
+        data: Partial<Pick<UserEntity, 'usr_nick' | 'usr_name' | 'usr_surname' | 'usr_email' | 'usr_image' | 'usr_bio'>>
+    ) {
+        const userUpdated = await this.userRepository.syncUserProfile(usr_uuid, data);
+        if (!userUpdated) {
+            return null;
+        }
+        return this.formatUser(userUpdated);
     }
 
     public async deleteUser(usr_uuid: string) {
@@ -178,11 +187,10 @@ export class UserUseCase {
                 usr_bio: userDeleted.usr_bio,
                 usr_socket: userDeleted.usr_socket,
                 usr_online: userDeleted.usr_online,
-                usr_createdat: TimezoneConverter.toIsoStringInTimezone(userDeleted.usr_createdat, 'America/Buenos_Aires'),
-                usr_updatedat: TimezoneConverter.toIsoStringInTimezone(userDeleted.usr_updatedat, 'America/Buenos_Aires')
+                usr_createdat: this.dateConverter.toIsoStringInTimezone(userDeleted.usr_createdat, 'America/Buenos_Aires'),
+                usr_updatedat: this.dateConverter.toIsoStringInTimezone(userDeleted.usr_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteUser (use case):', error.message);
             throw error;
         }
     }
@@ -195,7 +203,6 @@ export class UserUseCase {
             }
             return user
         } catch (error: any) {
-            console.error('Error en userExist (use case):', error.message);
             throw error;
         }
     }
@@ -217,11 +224,10 @@ export class UserUseCase {
                 usr_bio: userSaved.usr_bio,
                 usr_socket: userSaved.usr_socket,
                 usr_online: userSaved.usr_online,
-                usr_createdat: TimezoneConverter.toIsoStringInTimezone(userSaved.usr_createdat, 'America/Buenos_Aires'),
-                usr_updatedat: TimezoneConverter.toIsoStringInTimezone(userSaved.usr_updatedat, 'America/Buenos_Aires')
+                usr_createdat: this.dateConverter.toIsoStringInTimezone(userSaved.usr_createdat, 'America/Buenos_Aires'),
+                usr_updatedat: this.dateConverter.toIsoStringInTimezone(userSaved.usr_updatedat, 'America/Buenos_Aires')
             }
         } catch (error: any) {
-            console.error('Error en saveUser (use case):', error.message);
             throw error;
         }
     }
@@ -231,7 +237,6 @@ export class UserUseCase {
             const userSocket = await this.userRepository.setSocketUser(usr_uuid, usr_socket, usr_online);
             return userSocket
         } catch (error: any) {
-            console.error('Error en setSocketUser (use case):', error.message);
             throw error;
         }
     }
@@ -246,7 +251,6 @@ export class UserUseCase {
 
             return user
         } catch (error: any) {
-            console.error('Error en findUserByNick (use case):', error.message);
             throw error;
         }
     }
@@ -261,7 +265,6 @@ export class UserUseCase {
 
             return userSocket
         } catch (error: any) {
-            console.error('Error en findSocketUser (use case):', error.message);
             throw error;
         }
     }
@@ -271,7 +274,6 @@ export class UserUseCase {
             const user = await this.userRepository.findUserByNick(usr_nick);
             return !!user;
         } catch (error: any) {
-            console.error('Error en userNickExist (use case):', error.message);
             throw error;
         }
     }
@@ -281,7 +283,6 @@ export class UserUseCase {
             const user = await this.userRepository.findUserByEmail(usr_email);
             return !!user;
         } catch (error: any) {
-            console.error('Error en userEmailExist (use case):', error.message);
             throw error;
         }
     }

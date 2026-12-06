@@ -1,10 +1,12 @@
 import { RouteRepository } from "../../domain/route/route.repository";
 import { RouteValue } from "../../domain/route/route.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class RouteUseCase {
     constructor(
         private readonly routeRepository: RouteRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getRoutes = this.getRoutes.bind(this);
         this.getDetailRoute = this.getDetailRoute.bind(this);
@@ -28,11 +30,10 @@ export class RouteUseCase {
                 rou_bkcolor: route.rou_bkcolor,
                 rou_frcolor: route.rou_frcolor,
                 rou_active: route.rou_active,
-                rou_createdat: TimezoneConverter.toIsoStringInTimezone(route.rou_createdat, 'America/Buenos_Aires'),
-                rou_updatedat: TimezoneConverter.toIsoStringInTimezone(route.rou_updatedat, 'America/Buenos_Aires'),
+                rou_createdat: this.dateConverter.toIsoStringInTimezone(route.rou_createdat, 'America/Buenos_Aires'),
+                rou_updatedat: this.dateConverter.toIsoStringInTimezone(route.rou_updatedat, 'America/Buenos_Aires'),
             }));
         } catch (error: any) {
-            console.error('Error en getRoutes (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -51,11 +52,10 @@ export class RouteUseCase {
                 rou_bkcolor: route.rou_bkcolor,
                 rou_frcolor: route.rou_frcolor,
                 rou_active: route.rou_active,
-                rou_createdat: TimezoneConverter.toIsoStringInTimezone(route.rou_createdat, 'America/Buenos_Aires'),
-                rou_updatedat: TimezoneConverter.toIsoStringInTimezone(route.rou_updatedat, 'America/Buenos_Aires'),
+                rou_createdat: this.dateConverter.toIsoStringInTimezone(route.rou_createdat, 'America/Buenos_Aires'),
+                rou_updatedat: this.dateConverter.toIsoStringInTimezone(route.rou_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en getDetailRoute (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -75,11 +75,10 @@ export class RouteUseCase {
                 rou_bkcolor: routeCreated.rou_bkcolor,
                 rou_frcolor: routeCreated.rou_frcolor,
                 rou_active: routeCreated.rou_active,
-                rou_createdat: TimezoneConverter.toIsoStringInTimezone(routeCreated.rou_createdat, 'America/Buenos_Aires'),
-                rou_updatedat: TimezoneConverter.toIsoStringInTimezone(routeCreated.rou_updatedat, 'America/Buenos_Aires'),
+                rou_createdat: this.dateConverter.toIsoStringInTimezone(routeCreated.rou_createdat, 'America/Buenos_Aires'),
+                rou_updatedat: this.dateConverter.toIsoStringInTimezone(routeCreated.rou_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en createRoute (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -98,11 +97,10 @@ export class RouteUseCase {
                 rou_bkcolor: routeUpdated.rou_bkcolor,
                 rou_frcolor: routeUpdated.rou_frcolor,
                 rou_active: routeUpdated.rou_active,
-                rou_createdat: TimezoneConverter.toIsoStringInTimezone(routeUpdated.rou_createdat, 'America/Buenos_Aires'),
-                rou_updatedat: TimezoneConverter.toIsoStringInTimezone(routeUpdated.rou_updatedat, 'America/Buenos_Aires'),
+                rou_createdat: this.dateConverter.toIsoStringInTimezone(routeUpdated.rou_createdat, 'America/Buenos_Aires'),
+                rou_updatedat: this.dateConverter.toIsoStringInTimezone(routeUpdated.rou_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en updateRol (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -121,11 +119,10 @@ export class RouteUseCase {
                 rou_bkcolor: routeDeleted.rou_bkcolor,
                 rou_frcolor: routeDeleted.rou_frcolor,
                 rou_active: routeDeleted.rou_active,
-                rou_createdat: TimezoneConverter.toIsoStringInTimezone(routeDeleted.rou_createdat, 'America/Buenos_Aires'),
-                rou_updatedat: TimezoneConverter.toIsoStringInTimezone(routeDeleted.rou_updatedat, 'America/Buenos_Aires'),
+                rou_createdat: this.dateConverter.toIsoStringInTimezone(routeDeleted.rou_createdat, 'America/Buenos_Aires'),
+                rou_updatedat: this.dateConverter.toIsoStringInTimezone(routeDeleted.rou_updatedat, 'America/Buenos_Aires'),
             };
         } catch (error: any) {
-            console.error('Error en deleteRoute (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -138,7 +135,6 @@ export class RouteUseCase {
             }
             return route
         } catch (error: any) {
-            console.error('Error en findRolByName (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

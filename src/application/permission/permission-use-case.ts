@@ -1,10 +1,12 @@
 import { PermissionRepository } from "../../domain/permission/permission.repository";
 import { PermissionValue } from "../../domain/permission/permission.value";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class PermissionUseCase {
     constructor(
         private readonly permissionRepository: PermissionRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getPermissions = this.getPermissions.bind(this);
         this.getDetailPermission = this.getDetailPermission.bind(this);
@@ -28,11 +30,10 @@ export class PermissionUseCase {
                 rety: permission.rety,
                 remo_uuid: permission.remo_uuid,
                 remo: permission.remo,
-                per_createdat: TimezoneConverter.toIsoStringInTimezone(permission.per_createdat, 'America/Buenos_Aires'),
-                per_updatedat: TimezoneConverter.toIsoStringInTimezone(permission.per_updatedat, 'America/Buenos_Aires')
+                per_createdat: this.dateConverter.toIsoStringInTimezone(permission.per_createdat, 'America/Buenos_Aires'),
+                per_updatedat: this.dateConverter.toIsoStringInTimezone(permission.per_updatedat, 'America/Buenos_Aires')
             }));
         } catch (error: any) {
-            console.error('Error en getPermissions (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -51,11 +52,10 @@ export class PermissionUseCase {
                 rety: permission.rety,
                 remo_uuid: permission.remo_uuid,
                 remo: permission.remo,
-                per_createdat: TimezoneConverter.toIsoStringInTimezone(permission.per_createdat, 'America/Buenos_Aires'),
-                per_updatedat: TimezoneConverter.toIsoStringInTimezone(permission.per_updatedat, 'America/Buenos_Aires')
+                per_createdat: this.dateConverter.toIsoStringInTimezone(permission.per_createdat, 'America/Buenos_Aires'),
+                per_updatedat: this.dateConverter.toIsoStringInTimezone(permission.per_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -73,11 +73,10 @@ export class PermissionUseCase {
                 per_description: permissionCreated.per_description,
                 rety_uuid: permissionCreated.rety_uuid,
                 remo_uuid: permissionCreated.remo_uuid,
-                per_createdat: TimezoneConverter.toIsoStringInTimezone(permissionCreated.per_createdat, 'America/Buenos_Aires'),
-                per_updatedat: TimezoneConverter.toIsoStringInTimezone(permissionCreated.per_updatedat, 'America/Buenos_Aires')
+                per_createdat: this.dateConverter.toIsoStringInTimezone(permissionCreated.per_createdat, 'America/Buenos_Aires'),
+                per_updatedat: this.dateConverter.toIsoStringInTimezone(permissionCreated.per_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createPermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -94,11 +93,10 @@ export class PermissionUseCase {
                 per_description: permissionUpdated.per_description,
                 rety_uuid: permissionUpdated.rety_uuid,
                 remo_uuid: permissionUpdated.remo_uuid,
-                per_createdat: TimezoneConverter.toIsoStringInTimezone(permissionUpdated.per_createdat, 'America/Buenos_Aires'),
-                per_updatedat: TimezoneConverter.toIsoStringInTimezone(permissionUpdated.per_updatedat, 'America/Buenos_Aires')
+                per_createdat: this.dateConverter.toIsoStringInTimezone(permissionUpdated.per_createdat, 'America/Buenos_Aires'),
+                per_updatedat: this.dateConverter.toIsoStringInTimezone(permissionUpdated.per_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updatePermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -115,11 +113,10 @@ export class PermissionUseCase {
                 per_description: permissionDeleted.per_description,
                 rety_uuid: permissionDeleted.rety_uuid,
                 remo_uuid: permissionDeleted.remo_uuid,
-                per_createdat: TimezoneConverter.toIsoStringInTimezone(permissionDeleted.per_createdat, 'America/Buenos_Aires'),
-                per_updatedat: TimezoneConverter.toIsoStringInTimezone(permissionDeleted.per_updatedat, 'America/Buenos_Aires')
+                per_createdat: this.dateConverter.toIsoStringInTimezone(permissionDeleted.per_createdat, 'America/Buenos_Aires'),
+                per_updatedat: this.dateConverter.toIsoStringInTimezone(permissionDeleted.per_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deletePermission (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -132,7 +129,6 @@ export class PermissionUseCase {
             }
             return permission
         } catch (error: any) {
-            console.error('Error en findPermissionBySlug (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }

@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository as SequelizeCompanySettingRepository } from "../../repository/company-setting/sequelize-company-setting.repository";
 import { CompanySettingUseCase } from "../../../application/company-setting/company-setting-use-case";
@@ -16,7 +17,7 @@ function configureCompanySettingRoutes(app: Express, socketAdapter: SocketAdapte
     *   Iniciar casos de uso
     */
     
-    const companySettingUseCase = new CompanySettingUseCase(sequelizeCompanySettingRepository);
+    const companySettingUseCase = new CompanySettingUseCase(sequelizeCompanySettingRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

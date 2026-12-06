@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { DataTypeEntity, DataTypeUpdateData } from "../../../domain/data-type/data-type.entity";
 import { DataTypeRepository } from "../../../domain/data-type/data-type.repository";
 import { SequelizeDataType } from "../../model/data-type/data-type.model";
@@ -13,7 +14,7 @@ export class SequelizeRepository implements DataTypeRepository {
             };
             return dataTypes;
         } catch (error: any) {
-            console.error('Error en getDataTypes:', error.message);
+            logger.error('Error en getDataTypes:', error.message);
             throw error;
         }
     }
@@ -29,7 +30,7 @@ export class SequelizeRepository implements DataTypeRepository {
             };
             return dataType.dataValues;
         } catch (error: any) {
-            console.error('Error en findDataTypeById:', error.message);
+            logger.error('Error en findDataTypeById:', error.message);
             throw error;
         }
     }
@@ -43,7 +44,7 @@ export class SequelizeRepository implements DataTypeRepository {
             let newDataType = result.dataValues as SequelizeDataType;
             return newDataType;
         } catch (error: any) {
-            console.error('Error en createDataType:', error.message);
+            logger.error('Error en createDataType:', error.message);
             throw error;
         }
     }
@@ -66,7 +67,7 @@ export class SequelizeRepository implements DataTypeRepository {
             };
             return UpdatedDataType.get({ plain: true }) as DataTypeEntity;
         } catch (error: any) {
-            console.error('Error en updateDataType:', error.message);
+            logger.error('Error en updateDataType:', error.message);
             throw error;
         }
     }
@@ -83,7 +84,7 @@ export class SequelizeRepository implements DataTypeRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteDataType:', error.message);
+            logger.error('Error en deleteDataType:', error.message);
             throw error;
         }
     }
@@ -98,7 +99,7 @@ export class SequelizeRepository implements DataTypeRepository {
             });
             return dataType;
         } catch (error: any) {
-            console.error('Error en findDataTypeByName:', error.message);
+            logger.error('Error en findDataTypeByName:', error.message);
             throw error;
         }
     }

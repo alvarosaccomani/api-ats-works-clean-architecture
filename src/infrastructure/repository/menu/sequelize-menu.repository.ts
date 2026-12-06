@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Op } from "sequelize";
 import { MenuEntity, MenuUpdateData } from "../../../domain/menu/menu.entity";
 import { MenuRepository } from "../../../domain/menu/menu.repository";
@@ -53,7 +54,7 @@ export class SequelizeRepository implements MenuRepository {
                 order: [buildSafeOrder(field_order, mnu_orderby, ALLOWED_MENU_ORDER_COLUMNS, 'mnu_order', 'ASC')]
             });
         } catch (error: any) {
-            console.error('Error en getMenus:', error.message);
+            logger.error('Error en getMenus:', error.message);
             throw error;
         }
     }
@@ -64,7 +65,7 @@ export class SequelizeRepository implements MenuRepository {
                 include: includePermissions
             });
         } catch (error: any) {
-            console.error('Error en findMenuById:', error.message);
+            logger.error('Error en findMenuById:', error.message);
             throw error;
         }
     }
@@ -75,7 +76,7 @@ export class SequelizeRepository implements MenuRepository {
             if (!result) throw new Error(`No se pudo insertar el menú.`);
             return this.findMenuById(result.dataValues.mnu_uuid);
         } catch (error: any) {
-            console.error('Error en createMenu:', error.message);
+            logger.error('Error en createMenu:', error.message);
             throw error;
         }
     }
@@ -85,7 +86,7 @@ export class SequelizeRepository implements MenuRepository {
             await SequelizeMenu.update(menu, { where: { mnu_uuid } });
             return this.findMenuById(mnu_uuid);
         } catch (error: any) {
-            console.error('Error en updateMenu:', error.message);
+            logger.error('Error en updateMenu:', error.message);
             throw error;
         }
     }
@@ -96,7 +97,7 @@ export class SequelizeRepository implements MenuRepository {
             await SequelizeMenu.destroy({ where: { mnu_uuid } });
             return menu;
         } catch (error: any) {
-            console.error('Error en deleteMenu:', error.message);
+            logger.error('Error en deleteMenu:', error.message);
             throw error;
         }
     }
@@ -107,7 +108,7 @@ export class SequelizeRepository implements MenuRepository {
                 where: { mnu_title }
             });
         } catch (error: any) {
-            console.error('Error en findMenuByTitle:', error.message);
+            logger.error('Error en findMenuByTitle:', error.message);
             throw error;
         }
     }
@@ -120,7 +121,7 @@ export class SequelizeRepository implements MenuRepository {
                 include: includePermissions
             });
         } catch (error: any) {
-            console.error('Error en getMenuItems:', error.message);
+            logger.error('Error en getMenuItems:', error.message);
             throw error;
         }
     }
@@ -133,7 +134,7 @@ export class SequelizeRepository implements MenuRepository {
                 include: includePermissions
             });
         } catch (error: any) {
-            console.error('Error en getDashboardMenuItems:', error.message);
+            logger.error('Error en getDashboardMenuItems:', error.message);
             throw error;
         }
     }

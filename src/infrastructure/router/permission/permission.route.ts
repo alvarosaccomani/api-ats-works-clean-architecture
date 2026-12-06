@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/permission/sequelize-permission.repository";
 import { PermissionUseCase } from "../../../application/permission/permission-use-case";
@@ -15,7 +16,7 @@ function configurePermissionRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
     
-    const permissionUseCase = new PermissionUseCase(sequelizePermissionRepository);
+    const permissionUseCase = new PermissionUseCase(sequelizePermissionRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

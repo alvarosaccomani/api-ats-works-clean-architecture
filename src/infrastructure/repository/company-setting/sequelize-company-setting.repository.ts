@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { CompanySettingEntity, CompanySettingUpdateData } from "../../../domain/company-setting/company-setting.entity";
 import { CompanySettingRepository } from "../../../domain/company-setting/company-setting.repository";
 import { SequelizeCompanySetting } from "../../model/company-setting/company-setting.model";
@@ -16,7 +17,7 @@ export class SequelizeRepository implements CompanySettingRepository {
             };
             return companiesSettings;
         } catch (error: any) {
-            console.error('Error en getCompanies:', error.message);
+            logger.error('Error en getCompanies:', error.message);
             throw error;
         }
     }
@@ -33,7 +34,7 @@ export class SequelizeRepository implements CompanySettingRepository {
             };
             return companySetting.dataValues;
         } catch (error: any) {
-            console.error('Error en findCompanySettingById:', error.message);
+            logger.error('Error en findCompanySettingById:', error.message);
             throw error;
         }
     }
@@ -47,7 +48,7 @@ export class SequelizeRepository implements CompanySettingRepository {
             let newCompany = result.dataValues as SequelizeCompanySetting
             return newCompany;
         } catch (error: any) {
-            console.error('Error en createCompanySetting:', error.message);
+            logger.error('Error en createCompanySetting:', error.message);
             throw error;
         }
     }
@@ -73,7 +74,7 @@ export class SequelizeRepository implements CompanySettingRepository {
             };
             return updatedCompanySetting.get({ plain: true }) as CompanySettingEntity;
         } catch (error: any) {
-            console.error('Error en updateCompanySetting:', error.message);
+            logger.error('Error en updateCompanySetting:', error.message);
             throw error;
         }
     }
@@ -86,7 +87,7 @@ export class SequelizeRepository implements CompanySettingRepository {
             };
             return companySetting;
         } catch (error: any) {
-            console.error('Error en deleteCompany:', error.message);
+            logger.error('Error en deleteCompany:', error.message);
             throw error;
         }
     }
@@ -104,7 +105,7 @@ export class SequelizeRepository implements CompanySettingRepository {
             });
             return companySetting;
         } catch (error: any) {
-            console.error('Error en findCompanySettingByName:', error.message);
+            logger.error('Error en findCompanySettingByName:', error.message);
             throw error;
         }
     }

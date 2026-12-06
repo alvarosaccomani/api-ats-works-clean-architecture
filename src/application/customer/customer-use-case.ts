@@ -2,11 +2,13 @@ import { CustomerRepository } from "../../domain/customer/customer.repository";
 import { CustomerValue } from "../../domain/customer/customer.value";
 import { CustomerEntity } from "../../domain/customer/customer.entity";
 import { PaginationOptions } from "../../domain/shared/pagination.types";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 
 export class CustomerUseCase {
     constructor(
         private readonly customerRepository: CustomerRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getCustomers = this.getCustomers.bind(this);
         this.getCustomersPaginated = this.getCustomersPaginated.bind(this);
@@ -27,7 +29,7 @@ export class CustomerUseCase {
             cus_fullname: customer.cus_fullname,
             cus_email: customer.cus_email,
             cus_phone: customer.cus_phone,
-            cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
+            cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
             cus_addresses: customer.cus_addresses,
             rou_uuid: customer.rou_uuid,
             rou_uuids: customer.rou_uuids,
@@ -40,8 +42,8 @@ export class CustomerUseCase {
             subp: customer.subp,
             cus_order: customer.cus_order,
             cus_active: customer.cus_active,
-            cus_createdat: TimezoneConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
-            cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
+            cus_createdat: this.dateConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
+            cus_updatedat: this.dateConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
         };
     }
 
@@ -53,7 +55,6 @@ export class CustomerUseCase {
             }
             return customers.map((customer) => this.formatCustomer(customer));
         } catch (error: any) {
-            console.error('Error en getCustomers (use case):', error.message);
             throw error;
         }
     }
@@ -82,7 +83,6 @@ export class CustomerUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getCustomersPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -99,7 +99,7 @@ export class CustomerUseCase {
                 cus_fullname: customer.cus_fullname,
                 cus_email: customer.cus_email,
                 cus_phone: customer.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
+                cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
                 rou_uuid: customer.rou_uuid,
                 rou_uuids: customer.rou_uuids,
                 routes: customer.routes,
@@ -111,11 +111,10 @@ export class CustomerUseCase {
                 subp: customer.subp,
                 cus_order: customer.cus_order,
                 cus_active: customer.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
+                cus_createdat: this.dateConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
+                cus_updatedat: this.dateConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailCustomer (use case):', error.message);
             throw error;
         }
     }
@@ -133,7 +132,7 @@ export class CustomerUseCase {
                 cus_fullname: customerCreated.cus_fullname,
                 cus_email: customerCreated.cus_email,
                 cus_phone: customerCreated.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customerCreated.cus_dateofbirth, 'America/Buenos_Aires'),
+                cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customerCreated.cus_dateofbirth, 'America/Buenos_Aires'),
                 rou_uuid: customerCreated.rou_uuid,
                 rou_uuids: customerCreated.rou_uuids,
                 routes: customerCreated.routes,
@@ -145,11 +144,10 @@ export class CustomerUseCase {
                 subp: customerCreated.subp,
                 cus_order: customerCreated.cus_order,
                 cus_active: customerCreated.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customerCreated.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customerCreated.cus_updatedat, 'America/Buenos_Aires')
+                cus_createdat: this.dateConverter.toIsoStringInTimezone(customerCreated.cus_createdat, 'America/Buenos_Aires'),
+                cus_updatedat: this.dateConverter.toIsoStringInTimezone(customerCreated.cus_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en createCustomer (use case):', error.message);
             throw error;
         }
     }
@@ -166,7 +164,7 @@ export class CustomerUseCase {
                 cus_fullname: customerUpdated.cus_fullname,
                 cus_email: customerUpdated.cus_email,
                 cus_phone: customerUpdated.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customerUpdated.cus_dateofbirth, 'America/Buenos_Aires'),
+                cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customerUpdated.cus_dateofbirth, 'America/Buenos_Aires'),
                 rou_uuid: customerUpdated.rou_uuid,
                 rou_uuids: customerUpdated.rou_uuids,
                 routes: customerUpdated.routes,
@@ -178,11 +176,10 @@ export class CustomerUseCase {
                 subp: customerUpdated.subp,
                 cus_order: customerUpdated.cus_order,
                 cus_active: customerUpdated.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customerUpdated.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customerUpdated.cus_updatedat, 'America/Buenos_Aires')
+                cus_createdat: this.dateConverter.toIsoStringInTimezone(customerUpdated.cus_createdat, 'America/Buenos_Aires'),
+                cus_updatedat: this.dateConverter.toIsoStringInTimezone(customerUpdated.cus_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en updateCustomer (use case):', error.message);
             throw error;
         }
     }
@@ -199,7 +196,7 @@ export class CustomerUseCase {
                 cus_fullname: customerDeleted.cus_fullname,
                 cus_email: customerDeleted.cus_email,
                 cus_phone: customerDeleted.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customerDeleted.cus_dateofbirth, 'America/Buenos_Aires'),
+                cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customerDeleted.cus_dateofbirth, 'America/Buenos_Aires'),
                 rou_uuid: customerDeleted.rou_uuid,
                 rou_uuids: customerDeleted.rou_uuids,
                 pmt_uuid: customerDeleted.pmt_uuid,
@@ -209,11 +206,10 @@ export class CustomerUseCase {
                 subp: customerDeleted.subp,
                 cus_order: customerDeleted.cus_order,
                 cus_active: customerDeleted.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customerDeleted.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customerDeleted.cus_updatedat, 'America/Buenos_Aires')
+                cus_createdat: this.dateConverter.toIsoStringInTimezone(customerDeleted.cus_createdat, 'America/Buenos_Aires'),
+                cus_updatedat: this.dateConverter.toIsoStringInTimezone(customerDeleted.cus_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteCustomer (use case):', error.message);
             throw error;
         }
     }
@@ -230,7 +226,7 @@ export class CustomerUseCase {
                 cus_fullname: customerDeleted.cus_fullname,
                 cus_email: customerDeleted.cus_email,
                 cus_phone: customerDeleted.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customerDeleted.cus_dateofbirth, 'America/Buenos_Aires'),
+                cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customerDeleted.cus_dateofbirth, 'America/Buenos_Aires'),
                 rou_uuid: customerDeleted.rou_uuid,
                 rou_uuids: customerDeleted.rou_uuids,
                 pmt_uuid: customerDeleted.pmt_uuid,
@@ -240,11 +236,10 @@ export class CustomerUseCase {
                 subp: customerDeleted.subp,
                 cus_order: customerDeleted.cus_order,
                 cus_active: customerDeleted.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customerDeleted.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customerDeleted.cus_updatedat, 'America/Buenos_Aires')
+                cus_createdat: this.dateConverter.toIsoStringInTimezone(customerDeleted.cus_createdat, 'America/Buenos_Aires'),
+                cus_updatedat: this.dateConverter.toIsoStringInTimezone(customerDeleted.cus_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en softDeleteCustomer (use case):', error.message);
             throw error;
         }
     }
@@ -257,7 +252,6 @@ export class CustomerUseCase {
             }
             return customer
         } catch (error: any) {
-            console.error('Error en findCustomerByName (use case):', error.message);
             throw error;
         }
     }
@@ -274,7 +268,7 @@ export class CustomerUseCase {
                 cus_fullname: customer.cus_fullname,
                 cus_email: customer.cus_email,
                 cus_phone: customer.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
+                cus_dateofbirth: this.dateConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
                 rou_uuid: customer.rou_uuid,
                 rou_uuids: customer.rou_uuids,
                 routes: customer.routes,
@@ -286,11 +280,10 @@ export class CustomerUseCase {
                 subp: customer.subp,
                 cus_order: customer.cus_order,
                 cus_active: customer.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
+                cus_createdat: this.dateConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
+                cus_updatedat: this.dateConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en findCustomerByUserId (use case):', error.message);
             throw error;
         }
     }
@@ -299,7 +292,6 @@ export class CustomerUseCase {
         try {
             return await this.customerRepository.updateCustomersOrder(cmp_uuid, rou_uuid, orders);
         } catch (error: any) {
-            console.error('Error en updateCustomersOrder (usecase):', error.message);
             throw error;
         }
     }

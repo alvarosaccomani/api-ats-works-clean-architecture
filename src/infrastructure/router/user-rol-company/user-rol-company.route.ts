@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/user-rol-company/sequelize-user-rol-company.repository";
 import { UserRolCompanyUseCase } from "../../../application/user-rol-company/user-rol-company-use-case";
@@ -15,7 +16,7 @@ function configureUserRolCompanyRoutes(app: Express, socketAdapter: SocketAdapte
     *   Iniciar casos de uso
     */
     
-    const userRolCompanyUseCase = new UserRolCompanyUseCase(sequelizeUserRolCompanyRepository);
+    const userRolCompanyUseCase = new UserRolCompanyUseCase(sequelizeUserRolCompanyRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

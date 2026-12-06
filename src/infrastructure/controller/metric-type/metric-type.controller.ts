@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Request, Response } from "express";
 import { MetricTypeUseCase } from "../../../application/metric-type/metric-type-use-case";
 import SocketAdapter from "../../services/socketAdapter";
@@ -33,7 +34,7 @@ export class MetricTypeController {
                 });
             }
         } catch (error: any) {
-            console.error('Error en getAllCtrl (controller):', error.message);
+            logger.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar los metric types.',
@@ -59,7 +60,7 @@ export class MetricTypeController {
                 data: metricType
             });
         } catch (error: any) {
-            console.error('Error en getCtrl (controller):', error.message);
+            logger.error('Error en getCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo recuperar el metric type.',
@@ -93,7 +94,7 @@ export class MetricTypeController {
                 data: metricType
             });
         } catch (error: any) {
-            console.error('Error en insertCtrl (controller):', error.message);
+            logger.error('Error en insertCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo insertar el metric type.',
@@ -128,7 +129,7 @@ export class MetricTypeController {
                 data: metricType
             });
         } catch (error: any) {
-            console.error('Error en updateCtrl (controller):', error.message);
+            logger.error('Error en updateCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo actualizar el metric type.',
@@ -154,7 +155,7 @@ export class MetricTypeController {
                 data: metricType
             });
         } catch (error: any) {
-            console.error('Error en deleteCtrl (controller):', error.message);
+            logger.error('Error en deleteCtrl (controller):', error.message);
             return res.status(400).json({
                 success: false,
                 message: 'No se pudo eliminar el metric type.',

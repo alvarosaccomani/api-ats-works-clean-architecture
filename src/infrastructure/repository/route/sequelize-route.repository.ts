@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Sequelize } from 'sequelize';
 import { RouteEntity, RouteUpdateData } from "../../../domain/route/route.entity";
 import { RouteRepository } from "../../../domain/route/route.repository";
@@ -21,7 +22,7 @@ export class SequelizeRepository implements RouteRepository {
             };
             return routes;
         } catch (error: any) {
-            console.error('Error en getRoutes:', error.message);
+            logger.error('Error en getRoutes:', error.message);
             throw error;
         }
     }
@@ -38,7 +39,7 @@ export class SequelizeRepository implements RouteRepository {
             };
             return route.dataValues;
         } catch (error: any) {
-            console.error('Error en findRouteById:', error.message);
+            logger.error('Error en findRouteById:', error.message);
             throw error;
         }
     }
@@ -52,7 +53,7 @@ export class SequelizeRepository implements RouteRepository {
             let newRoute = result.dataValues as SequelizeRoute
             return newRoute;
         } catch (error: any) {
-            console.error('Error en createRoute:', error.message);
+            logger.error('Error en createRoute:', error.message);
             throw error;
         }
     }
@@ -77,7 +78,7 @@ export class SequelizeRepository implements RouteRepository {
             }
             return updatedRoute.get({ plain: true }) as RouteEntity;
         } catch (error: any) {
-            console.error('Error en updateRoute:', error.message);
+            logger.error('Error en updateRoute:', error.message);
             throw error;
         }
     }
@@ -94,7 +95,7 @@ export class SequelizeRepository implements RouteRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteRoute:', error.message);
+            logger.error('Error en deleteRoute:', error.message);
             throw error;
         }
     }
@@ -109,7 +110,7 @@ export class SequelizeRepository implements RouteRepository {
             });
             return route;
         } catch (error: any) {
-            console.error('Error en findRouteByName:', error.message);
+            logger.error('Error en findRouteByName:', error.message);
             throw error;
         }
     }

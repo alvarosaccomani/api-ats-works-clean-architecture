@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeAuthRepository } from "../../repository/auth/sequelize-auth.repository";
 import { SequelizeRepository } from "../../repository/user/sequelize-user.repository";
@@ -11,7 +12,7 @@ function configureAuthRoutes(app: Express, socketAdapter: SocketAdapter) {
     const sequelizeUserRepository = new SequelizeRepository();
     
     const authUseCase = new AuthUseCase(sequelizeAuthRepository);
-    const userUseCase = new UserUseCase(sequelizeUserRepository);
+    const userUseCase = new UserUseCase(sequelizeUserRepository, timezoneConverter);
     
     const authCtrl = new AuthController(authUseCase, userUseCase);
     

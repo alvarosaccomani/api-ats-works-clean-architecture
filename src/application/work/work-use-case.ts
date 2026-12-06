@@ -3,7 +3,7 @@ import { WorkRepository } from "../../domain/work/work.repository";
 import { WorkEntity } from "../../domain/work/work.entity";
 import { WorkValue } from "../../domain/work/work.value";
 import { PaginationOptions } from "../../domain/shared/pagination.types";
-import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
+import { DateConverterPort } from "../../domain/shared/date-converter.port";
 import { WorkDetailRepository } from "../../domain/work-detail/work-detail.repository";
 import { WorkDetailEntity } from "../../domain/work-detail/work-detail.entity";
 
@@ -11,6 +11,8 @@ export class WorkUseCase {
     constructor(
         private readonly workRepository: WorkRepository,
         private readonly workDetailRepository: WorkDetailRepository
+    ,
+        private readonly dateConverter: DateConverterPort = { toIsoStringInTimezone: (date: Date) => (date ? date.toISOString() : null) }
     ) {
         this.getWorks = this.getWorks.bind(this);
         this.getWorksPaginated = this.getWorksPaginated.bind(this);
@@ -37,9 +39,9 @@ export class WorkUseCase {
             adr_uuid: work.adr_uuid,
             adr: this.mapWorkRoutes(work.adr),
             wrk_description: work.wrk_description,
-            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-            wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-            wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+            wrk_workdate: this.dateConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+            wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
             wrks_uuid: work.wrks_uuid,
             wrks: work.wrks,
             wrk_user_uuid: work.wrk_user_uuid,
@@ -65,8 +67,8 @@ export class WorkUseCase {
             mitm: work.mitm,
             wrk_order: work.wrk_order,
             wrk_defaultroute: work.wrk_defaultroute,
-            wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-            wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+            wrk_createdat: this.dateConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+            wrk_updatedat: this.dateConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
         };
     }
 
@@ -77,9 +79,9 @@ export class WorkUseCase {
             adr_uuid: work.adr_uuid,
             adr: this.mapWorkRoutes(work.adr),
             wrk_description: work.wrk_description,
-            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-            wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-            wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+            wrk_workdate: this.dateConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+            wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
             wrks_uuid: work.wrks_uuid,
             wrks: work.wrks,
             wrk_user_uuid: work.wrk_user_uuid,
@@ -104,8 +106,8 @@ export class WorkUseCase {
             mitm: work.mitm,
             wrk_order: work.wrk_order,
             wrk_defaultroute: work.wrk_defaultroute,
-            wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-            wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+            wrk_createdat: this.dateConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+            wrk_updatedat: this.dateConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
         };
     }
 
@@ -115,7 +117,7 @@ export class WorkUseCase {
             wrk_uuid: work.wrk_uuid,
             adr_uuid: work.adr_uuid,
             wrk_description: work.wrk_description,
-            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdate: this.dateConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
             wrks_uuid: work.wrks_uuid,
             wrks: work.wrks,
             wrk_user_uuid: work.wrk_user_uuid,
@@ -140,7 +142,7 @@ export class WorkUseCase {
             wrk_uuid: work.wrk_uuid,
             adr_uuid: work.adr_uuid,
             wrk_description: work.wrk_description,
-            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdate: this.dateConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
             wrks_uuid: work.wrks_uuid,
             wrks: work.wrks,
             wrk_user_uuid: work.wrk_user_uuid,
@@ -168,9 +170,9 @@ export class WorkUseCase {
             adr_uuid: work.adr_uuid,
             adr: this.mapWorkRoutes(work.adr),
             wrk_description: work.wrk_description,
-            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-            wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-            wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+            wrk_workdate: this.dateConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+            wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
             wrks_uuid: work.wrks_uuid,
             wrks: work.wrks,
             wrk_user_uuid: work.wrk_user_uuid,
@@ -198,8 +200,8 @@ export class WorkUseCase {
             workAttachments: work.workAttachments,
             wrk_order: work.wrk_order,
             wrk_defaultroute: work.wrk_defaultroute,
-            wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-            wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+            wrk_createdat: this.dateConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+            wrk_updatedat: this.dateConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
         };
     }
 
@@ -211,7 +213,6 @@ export class WorkUseCase {
             }
             return works.map((work) => this.formatWork(work));
         } catch (error: any) {
-            console.error('Error en getWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -242,7 +243,6 @@ export class WorkUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getWorksPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -259,9 +259,9 @@ export class WorkUseCase {
                 adr_uuid: works.adr_uuid,
                 adr: this.mapWorkRoutes(works.adr),
                 wrk_description: works.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(works.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(works.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(works.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+                wrk_workdate: this.dateConverter.toIsoStringInTimezone(works.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+                wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(works.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+                wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(works.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
                 wrks_uuid: works.wrks_uuid,
                 wrks: works.wrks,
                 wrk_user_uuid: works.wrk_user_uuid,
@@ -289,11 +289,10 @@ export class WorkUseCase {
                 workAttachments: works.workAttachments,
                 wrk_order: works.wrk_order,
                 wrk_defaultroute: works.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(works.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(works.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+                wrk_createdat: this.dateConverter.toIsoStringInTimezone(works.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+                wrk_updatedat: this.dateConverter.toIsoStringInTimezone(works.wrk_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en getDetailWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -327,9 +326,9 @@ export class WorkUseCase {
                 wrk_uuid: worksCreated.wrk_uuid,
                 adr_uuid: worksCreated.adr_uuid,
                 wrk_description: worksCreated.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(worksCreated.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(worksCreated.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(worksCreated.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+                wrk_workdate: this.dateConverter.toIsoStringInTimezone(worksCreated.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+                wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(worksCreated.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+                wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(worksCreated.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
                 wrks_uuid: worksCreated.wrks_uuid,
                 wrk_user_uuid: worksCreated.wrk_user_uuid,
                 wrk_operator_uuid1: worksCreated.wrk_operator_uuid1,
@@ -344,12 +343,11 @@ export class WorkUseCase {
                 mitm_uuid: worksCreated.mitm_uuid,
                 wrk_order: worksCreated.wrk_order,
                 wrk_defaultroute: worksCreated.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(worksCreated.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(worksCreated.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+                wrk_createdat: this.dateConverter.toIsoStringInTimezone(worksCreated.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+                wrk_updatedat: this.dateConverter.toIsoStringInTimezone(worksCreated.wrk_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
             await transaction.rollback();
-            console.error('Error en createWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -403,9 +401,9 @@ export class WorkUseCase {
                 wrk_uuid: worksUpdated.wrk_uuid,
                 adr_uuid: worksUpdated.adr_uuid,
                 wrk_description: worksUpdated.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(worksUpdated.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(worksUpdated.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(worksUpdated.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+                wrk_workdate: this.dateConverter.toIsoStringInTimezone(worksUpdated.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+                wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(worksUpdated.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+                wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(worksUpdated.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
                 wrks_uuid: worksUpdated.wrks_uuid,
                 wrk_user_uuid: worksUpdated.wrk_user_uuid,
                 wrk_operator_uuid1: worksUpdated.wrk_operator_uuid1,
@@ -420,12 +418,11 @@ export class WorkUseCase {
                 mitm_uuid: worksUpdated.mitm_uuid,
                 wrk_order: worksUpdated.wrk_order,
                 wrk_defaultroute: worksUpdated.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(worksUpdated.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(worksUpdated.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+                wrk_createdat: this.dateConverter.toIsoStringInTimezone(worksUpdated.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+                wrk_updatedat: this.dateConverter.toIsoStringInTimezone(worksUpdated.wrk_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
             await transaction.rollback();
-            console.error('Error en updateWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -441,9 +438,9 @@ export class WorkUseCase {
                 wrk_uuid: worksDeleted.wrk_uuid,
                 adr_uuid: worksDeleted.adr_uuid,
                 wrk_description: worksDeleted.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(worksDeleted.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(worksDeleted.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(worksDeleted.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+                wrk_workdate: this.dateConverter.toIsoStringInTimezone(worksDeleted.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+                wrk_workdateinit: this.dateConverter.toIsoStringInTimezone(worksDeleted.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+                wrk_workdatefinish: this.dateConverter.toIsoStringInTimezone(worksDeleted.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
                 wrks_uuid: worksDeleted.wrks_uuid,
                 wrk_user_uuid: worksDeleted.wrk_user_uuid,
                 wrk_operator_uuid1: worksDeleted.wrk_operator_uuid1,
@@ -458,11 +455,10 @@ export class WorkUseCase {
                 mitm_uuid: worksDeleted.mitm_uuid,
                 wrk_order: worksDeleted.wrk_order,
                 wrk_defaultroute: worksDeleted.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(worksDeleted.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(worksDeleted.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+                wrk_createdat: this.dateConverter.toIsoStringInTimezone(worksDeleted.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+                wrk_updatedat: this.dateConverter.toIsoStringInTimezone(worksDeleted.wrk_updatedat, 'America/Argentina/Buenos_Aires')
             };
         } catch (error: any) {
-            console.error('Error en deleteWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -472,7 +468,6 @@ export class WorkUseCase {
             const work = this.workRepository.existWork(cmp_uuid, wrk_uuid);
             return work;
         } catch (error: any) {
-            console.error('Error en existWork (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -485,7 +480,6 @@ export class WorkUseCase {
             }
             return works.map((work) => this.formatPendingWork(work));
         } catch (error: any) {
-            console.error('Error en getPendingWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -512,7 +506,6 @@ export class WorkUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getPendingWorksPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -525,7 +518,6 @@ export class WorkUseCase {
             }
             return works.map((work) => this.formatSchedulerWork(work));
         } catch (error: any) {
-            console.error('Error en getWorkScheduler (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -556,7 +548,6 @@ export class WorkUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getWorksSchedulerPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -569,7 +560,6 @@ export class WorkUseCase {
             }
             return works.map((work) => this.formatAddressWork(work));
         } catch (error: any) {
-            console.error('Error en getWorksByAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
@@ -596,7 +586,6 @@ export class WorkUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getWorksByAddressPaginated (use case):', error.message);
             throw error;
         }
     }
@@ -623,7 +612,6 @@ export class WorkUseCase {
             }
             return works.map((work) => this.formatPendingWorkByUser(work));
         } catch (error: any) {
-            console.error('Error en getPendingWorksByUser (use case):', error.message);
             throw error;
         }
     }
@@ -652,18 +640,20 @@ export class WorkUseCase {
                 total
             };
         } catch (error: any) {
-            console.error('Error en getPendingWorksByUserPaginated (use case):', error.message);
             throw error;
         }
     }
 
     private mapWorkRoutes(adr: any): any {
         if (adr) {
-            const adrPlain = typeof adr.get === 'function' ? adr.get({ plain: true }) : adr;
+            const adrPlain = { ...adr };
             if (adrPlain.cus) {
                 const customerRoutes = adrPlain.cus.customerRoutes;
                 const activeRoute = customerRoutes?.find((cr: any) => cr.cusrou_active);
-                adrPlain.cus.rou = activeRoute?.rou || null;
+                adrPlain.cus = {
+                    ...adrPlain.cus,
+                    rou: activeRoute?.rou || null,
+                };
             }
             return adrPlain;
         }
@@ -674,7 +664,6 @@ export class WorkUseCase {
         try {
             return await this.workRepository.updateWorksOrder(cmp_uuid, orders);
         } catch (error: any) {
-            console.error('Error en updateWorksOrder (usecase):', error.message);
             throw error;
         }
     }

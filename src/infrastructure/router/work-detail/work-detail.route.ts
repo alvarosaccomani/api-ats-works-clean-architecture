@@ -1,3 +1,4 @@
+import { timezoneConverter } from "../../utils/TimezoneConverter";
 import { Express } from "express";
 import { SequelizeRepository } from "../../repository/work-detail/sequelize-work-detail.repository";
 import { WorkDetailUseCase } from "../../../application/work-detail/work-detail-use-case";
@@ -15,7 +16,7 @@ function configureWorkDetailRoutes(app: Express, socketAdapter: SocketAdapter) {
     *   Iniciar casos de uso
     */
     
-    const workdetailUseCase = new WorkDetailUseCase(sequelizeWorkDetailRepository);
+    const workdetailUseCase = new WorkDetailUseCase(sequelizeWorkDetailRepository, timezoneConverter);
     
     /*
     *   Iniciar controller

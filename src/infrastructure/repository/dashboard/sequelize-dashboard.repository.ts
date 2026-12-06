@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import moment from "moment-timezone";
 import { Op, QueryTypes } from "sequelize";
 import { DashboardEntity } from "../../../domain/dashboard/dashboard.entity";
@@ -159,7 +160,7 @@ export class SequelizeRepository implements DashboardRepository {
                 customersCount: customersCount.toString(),
             };
         } catch (error: any) {
-            console.error("Error en getDashboards:", error.message);
+            logger.error("Error en getDashboards:", error.message);
             throw error;
         }
     }
@@ -361,7 +362,7 @@ export class SequelizeRepository implements DashboardRepository {
                 dynamicMetrics,
             };
         } catch (error: any) {
-            console.error("Error en getDashboardAnalytics:", error.message);
+            logger.error("Error en getDashboardAnalytics:", error.message);
             throw error;
         }
     }

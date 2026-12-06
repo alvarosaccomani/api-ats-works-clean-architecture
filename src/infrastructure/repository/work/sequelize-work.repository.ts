@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { Sequelize, Op } from 'sequelize';
 import type { OrderItem } from 'sequelize';
 import { WorkEntity, WorkUpdateData } from "../../../domain/work/work.entity";
@@ -164,7 +165,15 @@ export class SequelizeRepository implements WorkRepository {
             (a, b) => (orderMap.get(a.wrk_uuid) ?? 0) - (orderMap.get(b.wrk_uuid) ?? 0)
         );
 
-        return { rows, total };
+        return { rows: this.toPlainWorks(rows), total };
+    }
+
+    private toPlainWork(work: any): WorkEntity {
+        return work && typeof work.get === 'function' ? (work.get({ plain: true }) as WorkEntity) : work;
+    }
+
+    private toPlainWorks(works: any[]): WorkEntity[] {
+        return works.map((work) => this.toPlainWork(work));
     }
 
     private buildWorksWhere(
@@ -325,9 +334,9 @@ export class SequelizeRepository implements WorkRepository {
             if(!works) {
                 throw new Error(`No hay works`)
             };
-            return works;
+            return this.toPlainWorks(works);
         } catch (error: any) {
-            console.error('Error en getWorks:', error.message);
+            logger.error('Error en getWorks:', error.message);
             throw error;
         }
     }
@@ -353,7 +362,7 @@ export class SequelizeRepository implements WorkRepository {
                 pagination
             });
         } catch (error: any) {
-            console.error('Error en getWorksPaginated:', error.message);
+            logger.error('Error en getWorksPaginated:', error.message);
             throw error;
         }
     }
@@ -445,9 +454,9 @@ export class SequelizeRepository implements WorkRepository {
             if(!work) {
                 throw new Error(`No hay work con el Id: ${cmp_uuid}`);
             };
-            return work.dataValues;
+            return this.toPlainWork(work);
         } catch (error: any) {
-            console.error('Error en findWorkById:', error.message);
+            logger.error('Error en findWorkById:', error.message);
             throw error;
         }
     }
@@ -499,7 +508,7 @@ export class SequelizeRepository implements WorkRepository {
             let newWork = result.dataValues as SequelizeWork
             return newWork;
         } catch (error: any) {
-            console.error('Error en createWork:', error.message);
+            logger.error('Error en createWork:', error.message);
             throw error;
         }
     }
@@ -596,7 +605,7 @@ export class SequelizeRepository implements WorkRepository {
 
             return updatedWork.get({ plain: true }) as WorkEntity;
         } catch (error: any) {
-            console.error('Error en updateWork:', error.message);
+            logger.error('Error en updateWork:', error.message);
             throw error;
         }
     }
@@ -616,7 +625,7 @@ export class SequelizeRepository implements WorkRepository {
                 throw new Error(DbErrorHandler.handle(error));
             }
 
-            console.error('Error en deleteWork:', error.message);
+            logger.error('Error en deleteWork:', error.message);
             throw error;
         }
     }
@@ -630,7 +639,7 @@ export class SequelizeRepository implements WorkRepository {
             });
             return work;
         } catch (error: any) {
-            console.error('Error en existWork:', error.message);
+            logger.error('Error en existWork:', error.message);
             throw error;
         }
     }
@@ -671,9 +680,9 @@ export class SequelizeRepository implements WorkRepository {
                     this.buildRelationPrimaryOrder(field_order, wrk_orderby)
                 ]
             });
-            return works;
+            return this.toPlainWorks(works);
         } catch (error: any) {
-            console.error('Error en getPendingWorks:', error.message);
+            logger.error('Error en getPendingWorks:', error.message);
             throw error;
         }
     }
@@ -698,7 +707,7 @@ export class SequelizeRepository implements WorkRepository {
                 pagination
             });
         } catch (error: any) {
-            console.error('Error en getPendingWorksPaginated:', error.message);
+            logger.error('Error en getPendingWorksPaginated:', error.message);
             throw error;
         }
     }
@@ -795,9 +804,9 @@ export class SequelizeRepository implements WorkRepository {
                     )
                 ]
             });
-            return works;
+            return this.toPlainWorks(works);
         } catch (error: any) {
-            console.error('Error en getWorkScheduler:', error.message);
+            logger.error('Error en getWorkScheduler:', error.message);
             throw error;
         }
     }
@@ -836,9 +845,9 @@ export class SequelizeRepository implements WorkRepository {
                 subQuery: false
             });
 
-            return { rows, total: count };
+            return { rows: this.toPlainWorks(rows), total: count };
         } catch (error: any) {
-            console.error('Error en getWorksSchedulerPaginated:', error.message);
+            logger.error('Error en getWorksSchedulerPaginated:', error.message);
             throw error;
         }
     }
@@ -875,9 +884,9 @@ export class SequelizeRepository implements WorkRepository {
                     this.buildRelationPrimaryOrder(field_order, wrk_orderby)
                 ]
             });
-            return works;
+            return this.toPlainWorks(works);
         } catch (error: any) {
-            console.error('Error en getWorksByAddress:', error.message);
+            logger.error('Error en getWorksByAddress:', error.message);
             throw error;
         }
     }
@@ -902,7 +911,7 @@ export class SequelizeRepository implements WorkRepository {
                 pagination
             });
         } catch (error: any) {
-            console.error('Error en getWorksByAddressPaginated:', error.message);
+            logger.error('Error en getWorksByAddressPaginated:', error.message);
             throw error;
         }
     }
@@ -1037,9 +1046,9 @@ export class SequelizeRepository implements WorkRepository {
                 ]
             });
 
-            return works;
+            return this.toPlainWorks(works);
         } catch (error: any) {
-            console.error('Error en getPendingWorksByUser:', error.message);
+            logger.error('Error en getPendingWorksByUser:', error.message);
             throw error;
         }
     }
@@ -1066,7 +1075,7 @@ export class SequelizeRepository implements WorkRepository {
                 hydrateOrder: [[Sequelize.col('workDetails.wrkd_order'), 'ASC']]
             });
         } catch (error: any) {
-            console.error('Error en getPendingWorksByUserPaginated:', error.message);
+            logger.error('Error en getPendingWorksByUserPaginated:', error.message);
             throw error;
         }
     }
@@ -1090,7 +1099,7 @@ export class SequelizeRepository implements WorkRepository {
             return true;
         } catch (error: any) {
             await transaction.rollback();
-            console.error('Error en updateWorksOrder:', error.message);
+            logger.error('Error en updateWorksOrder:', error.message);
             throw error;
         }
     }
