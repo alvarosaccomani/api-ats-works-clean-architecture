@@ -87,7 +87,13 @@ SequelizeWorkDetail.init({
   timestamps: true,
   createdAt: 'wrkd_createdat',
   updatedAt: 'wrkd_updatedat',
-  tableName: 'wrkd_worksdetails'
+  tableName: 'wrkd_worksdetails',
+  indexes: [
+    {
+      name: 'idx_wrkd_cmp_dashboard_createdat',
+      fields: ['cmp_uuid', 'wrkd_isdashboard', 'wrkd_createdat']
+    }
+  ]
 });
 SequelizeWorkDetail.belongsTo(SequelizeDataType, {
     foreignKey: 'dtp_uuid',

@@ -152,7 +152,21 @@ SequelizeWork.init({
   timestamps: true,
   createdAt: 'wrk_createdat',
   updatedAt: 'wrk_updatedat',
-  tableName: 'wrk_works'
+  tableName: 'wrk_works',
+  indexes: [
+    {
+      name: 'idx_wrk_cmp_workdate',
+      fields: ['cmp_uuid', 'wrk_workdate']
+    },
+    {
+      name: 'idx_wrk_cmp_wrks',
+      fields: ['cmp_uuid', 'wrks_uuid']
+    },
+    {
+      name: 'idx_wrk_cmp_createdat',
+      fields: ['cmp_uuid', 'wrk_createdat']
+    }
+  ]
 });
 
 //Sequelize Address Foreign Key

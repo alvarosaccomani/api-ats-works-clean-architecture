@@ -69,7 +69,17 @@ SequelizeWorkHistory.init({
   timestamps: true,
   createdAt: 'wrkh_createdat',
   updatedAt: false,
-  tableName: 'wrkh_workshistory'
+  tableName: 'wrkh_workshistory',
+  indexes: [
+    {
+      name: 'idx_wrkh_cmp_wrk_createdat',
+      fields: ['cmp_uuid', 'wrk_uuid', 'wrkh_createdat']
+    },
+    {
+      name: 'idx_wrkh_cmp_createdat',
+      fields: ['cmp_uuid', 'wrkh_createdat']
+    }
+  ]
 });
 
 // Sequelize Work Foreign Key
