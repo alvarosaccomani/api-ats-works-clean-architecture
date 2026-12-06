@@ -1,6 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { UserEntity, UserUpdateData } from "../../../domain/user/user.entity";
 import { UserRepository } from "../../../domain/user/user.repository";
+import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
 import { SequelizeUser } from "../../model/user/user.model";
 import { Op } from 'sequelize';
 
@@ -14,6 +15,22 @@ export class SequelizeRepository implements UserRepository {
             return users;
         } catch (error: any) {
             console.error('Error en getUsers:', error.message);
+            throw error;
+        }
+    }
+    async getUsersPaginated(pagination: PaginationOptions): Promise<PaginatedResult<UserEntity>> {
+        try {
+            const { rows, count } = await SequelizeUser.findAndCountAll({
+                order: [
+                    ['usr_createdat', 'DESC'],
+                    ['usr_uuid', 'ASC']
+                ],
+                limit: pagination.limit,
+                offset: pagination.offset
+            });
+            return { rows, total: count };
+        } catch (error: any) {
+            console.error('Error en getUsersPaginated:', error.message);
             throw error;
         }
     }

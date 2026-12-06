@@ -1,7 +1,9 @@
 import { UserEntity, UserUpdateData } from "./user.entity";
+import { PaginatedResult, PaginationOptions } from "../shared/pagination.types";
 
 export interface UserRepository {
     getUsers(): Promise<UserEntity[] | null>;
+    getUsersPaginated(pagination: PaginationOptions): Promise<PaginatedResult<UserEntity>>;
     findUserById(usr_uuid: string): Promise<UserEntity | null>;
     findUserByEmail(usr_email: string): Promise<UserEntity | null>;
     registerUser(user: UserEntity): Promise<UserEntity | null>;

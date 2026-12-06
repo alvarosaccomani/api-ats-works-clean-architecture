@@ -1,7 +1,9 @@
 import { CustomerEntity, CustomerUpdateData } from "../../../domain/customer/customer.entity";
 import { CustomerRepository } from "../../../domain/customer/customer.repository";
+import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
 import { SequelizeCustomer } from "../../model/customer/customer.model";
 import { Sequelize, Op } from "sequelize";
+import type { OrderItem } from "sequelize";
 import { DbErrorHandler } from '../../utils/db-error-handler';
 import { SequelizeRoute } from "../../model/route/route.model";
 import { SequelizeAddress } from "../../model/address/address.model";
@@ -20,31 +22,129 @@ const ALLOWED_CUSTOMER_ORDER_COLUMNS = [
     'cus_updatedat',
 ] as const;
 
+const CUSTOMER_ORDER_COLUMN_MAP: Readonly<Record<string, string>> = {
+    cus_uuid: 'SequelizeCustomer.cus_uuid',
+    cus_fullname: 'SequelizeCustomer.cus_fullname',
+    cus_email: 'SequelizeCustomer.cus_email',
+    cus_phone: 'SequelizeCustomer.cus_phone',
+    cus_dateofbirth: 'SequelizeCustomer.cus_dateofbirth',
+    cus_order: 'SequelizeCustomer.cus_order',
+    cus_active: 'SequelizeCustomer.cus_active',
+    cus_createdat: 'SequelizeCustomer.cus_createdat',
+    cus_updatedat: 'SequelizeCustomer.cus_updatedat',
+};
+
+const CUSTOMER_ADDRESS_AGG_ATTRIBUTE: any = [
+    Sequelize.fn(
+        'STRING_AGG',
+        Sequelize.fn(
+            'NULLIF',
+            Sequelize.fn(
+                'ARRAY_TO_STRING',
+                Sequelize.fn(
+                    'ARRAY_REMOVE',
+                    Sequelize.literal(`ARRAY[
+                        NULLIF("adrs"."adr_address", ''),
+                        NULLIF("adrs"."adr_city", ''),
+                        NULLIF("adrs"."adr_province", ''),
+                        NULLIF("adrs"."adr_postalcode", '')
+                    ]::text[]`),
+                    null
+                ),
+                ', '
+            ),
+            ''
+        ),
+        ' | '
+    ),
+    'cus_addresses'
+];
+
+const CUSTOMER_GROUP_COLUMNS = [
+    'SequelizeCustomer.cmp_uuid',
+    'SequelizeCustomer.cus_uuid',
+    'SequelizeCustomer.cus_fullname',
+    'SequelizeCustomer.cus_email',
+    'SequelizeCustomer.cus_phone',
+    'SequelizeCustomer.cus_dateofbirth',
+    'SequelizeCustomer.rou_uuid',
+    'SequelizeCustomer.pmt_uuid',
+    'SequelizeCustomer.usr_uuid',
+    'SequelizeCustomer.cus_subscriptionplanbycustomer',
+    'SequelizeCustomer.subp_uuid',
+    'SequelizeCustomer.cus_order',
+    'SequelizeCustomer.cus_active',
+    'SequelizeCustomer.cus_createdat',
+    'SequelizeCustomer.cus_updatedat'
+];
+
 export class SequelizeRepository implements CustomerRepository {
+    private buildBaseCustomerWhere(
+        cmp_uuid: string,
+        cus_fullname: string | undefined,
+        cus_email: string | undefined
+    ): any {
+        const where: any = {
+            cmp_uuid: cmp_uuid,
+            cus_active: true
+        };
+
+        const orConditions: any[] = [];
+        if (cus_fullname) {
+            orConditions.push({ cus_fullname: { [Op.iLike]: `%${cus_fullname}%` } });
+        }
+
+        if (cus_email) {
+            orConditions.push({ cus_email: { [Op.iLike]: `%${cus_email}%` } });
+        }
+
+        if (orConditions.length > 0) {
+            where[Op.and] = {
+                [Op.or]: orConditions
+            };
+        }
+
+        return where;
+    }
+
+    private mapCustomerWithRoutes(
+        customer: SequelizeCustomer,
+        allRelations: SequelizeCustomerRoute[],
+        allRoutes: SequelizeRoute[],
+        rou_uuid: string | undefined
+    ): CustomerEntity {
+        const customerPlain = customer.get({ plain: true }) as any;
+        const myRelations = allRelations.filter(rel => rel.cus_uuid === customerPlain.cus_uuid);
+        const myRoutes = allRoutes.filter(r => myRelations.some(rel => rel.rou_uuid === r.rou_uuid));
+        const activeRelation = rou_uuid ? myRelations.find(rel => rel.rou_uuid === rou_uuid) : null;
+
+        return {
+            cmp_uuid: customerPlain.cmp_uuid,
+            cus_uuid: customerPlain.cus_uuid,
+            cus_fullname: customerPlain.cus_fullname,
+            cus_email: customerPlain.cus_email,
+            cus_phone: customerPlain.cus_phone,
+            cus_dateofbirth: customerPlain.cus_dateofbirth,
+            cus_addresses: customerPlain.cus_addresses ?? undefined,
+            rou_uuid: customerPlain.rou_uuid,
+            rou_uuids: myRelations.map(rel => rel.rou_uuid),
+            routes: myRoutes.map(r => r.get({ plain: true })),
+            rou: customerPlain.rou || (myRoutes[0] ? myRoutes[0].get({ plain: true }) : undefined),
+            pmt_uuid: customerPlain.pmt_uuid,
+            usr_uuid: customerPlain.usr_uuid,
+            cus_subscriptionplanbycustomer: customerPlain.cus_subscriptionplanbycustomer,
+            subp_uuid: customerPlain.subp_uuid,
+            subp: customerPlain.subp,
+            cus_order: (activeRelation ? activeRelation.cusrou_order : customerPlain.cus_order) || 0,
+            cus_active: customerPlain.cus_active,
+            cus_createdat: customerPlain.cus_createdat,
+            cus_updatedat: customerPlain.cus_updatedat
+        };
+    }
+
     async getCustomers(cmp_uuid: string, cus_fullname: string | undefined, cus_email: string | undefined, rou_uuid: string | undefined, field_order: string | undefined, cus_orderby: string | undefined): Promise<CustomerEntity[] | null> {
         try {
-            // Base del where (filtrando por clientes activos)
-            const where: any = {
-                cmp_uuid: cmp_uuid,
-                cus_active: true
-            };
-
-            // Condiciones opcionales para OR
-            const orConditions: any[] = [];
-            if (cus_fullname) {
-                orConditions.push({ cus_fullname: { [Op.iLike]: `%${cus_fullname}%` } });
-            }
-
-            if (cus_email) {
-                orConditions.push({ cus_email: { [Op.iLike]: `%${cus_email}%` } });
-            }
-
-            // Si hay condiciones OR, las agregamos
-            if (orConditions.length > 0) {
-                where[Op.and] = {
-                    [Op.or]: orConditions
-                };
-            }
+            const where = this.buildBaseCustomerWhere(cmp_uuid, cus_fullname, cus_email);
 
             // Filtrado por recorrido (Many-to-Many)
             if (rou_uuid) {
@@ -59,33 +159,7 @@ export class SequelizeRepository implements CustomerRepository {
             const customersDb = await SequelizeCustomer.findAll({
                 where,
                 attributes: {
-                    include: [
-                    [
-                        Sequelize.fn(
-                        'STRING_AGG',
-                        Sequelize.fn(
-                            'NULLIF',
-                            Sequelize.fn(
-                            'ARRAY_TO_STRING',
-                            Sequelize.fn(
-                                'ARRAY_REMOVE',
-                                Sequelize.literal(`ARRAY[
-                                NULLIF("adrs"."adr_address", ''),
-                                NULLIF("adrs"."adr_city", ''),
-                                NULLIF("adrs"."adr_province", ''),
-                                NULLIF("adrs"."adr_postalcode", '')
-                                ]::text[]`),
-                                null
-                            ),
-                            ', '
-                            ),
-                            ''
-                        ),
-                        ' | '
-                        ),
-                        'cus_addresses'
-                    ]
-                    ]
+                    include: [CUSTOMER_ADDRESS_AGG_ATTRIBUTE]
                 },
                 include: [
                     {
@@ -94,29 +168,15 @@ export class SequelizeRepository implements CustomerRepository {
                         attributes: []
                     }
                 ],
-                group: [
-                    'SequelizeCustomer.cmp_uuid',
-                    'SequelizeCustomer.cus_uuid',
-                    'SequelizeCustomer.cus_fullname',
-                    'SequelizeCustomer.cus_email',
-                    'SequelizeCustomer.cus_phone',
-                    'SequelizeCustomer.cus_dateofbirth',
-                    'SequelizeCustomer.rou_uuid',
-                    'SequelizeCustomer.pmt_uuid',
-                    'SequelizeCustomer.usr_uuid',
-                    'SequelizeCustomer.cus_subscriptionplanbycustomer',
-                    'SequelizeCustomer.subp_uuid',
-                    'SequelizeCustomer.cus_active',
-                    'SequelizeCustomer.cus_createdat',
-                    'SequelizeCustomer.cus_updatedat'
-                ],
+                group: CUSTOMER_GROUP_COLUMNS,
                 order: [
                     buildSafeOrder(
                         field_order && field_order !== 'rou_order' ? field_order : undefined,
                         cus_orderby,
                         ALLOWED_CUSTOMER_ORDER_COLUMNS,
                         'cus_fullname',
-                        'ASC'
+                        'ASC',
+                        CUSTOMER_ORDER_COLUMN_MAP
                     )
                 ]
             });
@@ -132,35 +192,9 @@ export class SequelizeRepository implements CustomerRepository {
                 where: { cmp_uuid }
             });
 
-            const customers: CustomerEntity[] = customersDb.map(customer => {
-                const customerPlain = customer.get({ plain: true });
-                const myRelations = allRelations.filter(rel => rel.cus_uuid === customerPlain.cus_uuid);
-                const myRoutes = allRoutes.filter(r => myRelations.some(rel => rel.rou_uuid === r.rou_uuid));
-                const activeRelation = rou_uuid ? myRelations.find(rel => rel.rou_uuid === rou_uuid) : null;
-
-                return {
-                    cmp_uuid: customerPlain.cmp_uuid,
-                    cus_uuid: customerPlain.cus_uuid,
-                    cus_fullname: customerPlain.cus_fullname,
-                    cus_email: customerPlain.cus_email,
-                    cus_phone: customerPlain.cus_phone,
-                    cus_dateofbirth: customerPlain.cus_dateofbirth,
-                    cus_addresses: customerPlain.cus_addresses ?? undefined,
-                    rou_uuid: customerPlain.rou_uuid,
-                    rou_uuids: myRelations.map(rel => rel.rou_uuid),
-                    routes: myRoutes.map(r => r.get({ plain: true })),
-                    rou: customerPlain.rou || (myRoutes[0] ? myRoutes[0].get({ plain: true }) : undefined),
-                    pmt_uuid: customerPlain.pmt_uuid,
-                    usr_uuid: customerPlain.usr_uuid,
-                    cus_subscriptionplanbycustomer: customerPlain.cus_subscriptionplanbycustomer,
-                    subp_uuid: customerPlain.subp_uuid,
-                    subp: customerPlain.subp,
-                    cus_order: (activeRelation ? activeRelation.cusrou_order : customerPlain.cus_order) || 0,
-                    cus_active: customerPlain.cus_active,
-                    cus_createdat: customerPlain.cus_createdat,
-                    cus_updatedat: customerPlain.cus_updatedat
-                };
-            });
+            const customers: CustomerEntity[] = customersDb.map(customer =>
+                this.mapCustomerWithRoutes(customer, allRelations, allRoutes, rou_uuid)
+            );
 
             const safeDirection = sanitizeSortDirection(cus_orderby, 'ASC');
             if (field_order === 'rou_order') {
@@ -186,6 +220,140 @@ export class SequelizeRepository implements CustomerRepository {
             return customers;
         } catch (error: any) {
             console.error('Error en getCustomers:', error.message);
+            throw error;
+        }
+    }
+
+    async getCustomersPaginated(
+        cmp_uuid: string,
+        cus_fullname: string | undefined,
+        cus_email: string | undefined,
+        rou_uuid: string | undefined,
+        field_order: string | undefined,
+        cus_orderby: string | undefined,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<CustomerEntity>> {
+        try {
+            const where = this.buildBaseCustomerWhere(cmp_uuid, cus_fullname, cus_email);
+            const safeDirection = sanitizeSortDirection(cus_orderby, 'ASC');
+            const trimmedField = field_order?.trim();
+
+            const filterInclude: any[] = rou_uuid
+                ? [
+                    {
+                        as: 'customerRoutes',
+                        model: SequelizeCustomerRoute,
+                        attributes: [],
+                        where: { cmp_uuid, rou_uuid },
+                        required: true
+                    }
+                ]
+                : [];
+
+            let primaryOrder: OrderItem;
+            if (trimmedField === 'rou_order') {
+                primaryOrder = [
+                    Sequelize.literal(
+                        `COALESCE(
+                            (SELECT "r"."rou_order" FROM "rou_routes" AS "r" WHERE "r"."cmp_uuid" = "SequelizeCustomer"."cmp_uuid" AND "r"."rou_uuid" = "SequelizeCustomer"."rou_uuid" LIMIT 1),
+                            (SELECT MIN("r"."rou_order") FROM "cusrou_customerroutes" AS "cr" INNER JOIN "rou_routes" AS "r" ON "r"."cmp_uuid" = "cr"."cmp_uuid" AND "r"."rou_uuid" = "cr"."rou_uuid" WHERE "cr"."cmp_uuid" = "SequelizeCustomer"."cmp_uuid" AND "cr"."cus_uuid" = "SequelizeCustomer"."cus_uuid"),
+                            999999
+                        )`
+                    ),
+                    safeDirection
+                ];
+            } else if (trimmedField === 'cus_order' && rou_uuid) {
+                primaryOrder = [
+                    Sequelize.literal('COALESCE("customerRoutes"."cusrou_order", "SequelizeCustomer"."cus_order", 0)'),
+                    safeDirection
+                ];
+            } else {
+                primaryOrder = buildSafeOrder(
+                    trimmedField,
+                    cus_orderby,
+                    ALLOWED_CUSTOMER_ORDER_COLUMNS,
+                    'cus_fullname',
+                    'ASC',
+                    CUSTOMER_ORDER_COLUMN_MAP
+                );
+            }
+
+            const [total, idRows] = await Promise.all([
+                SequelizeCustomer.count({
+                    where,
+                    include: filterInclude,
+                    distinct: true,
+                    col: 'cus_uuid'
+                }),
+                SequelizeCustomer.findAll({
+                    attributes: ['cus_uuid'],
+                    where,
+                    include: filterInclude,
+                    order: [
+                        primaryOrder,
+                        [Sequelize.col('SequelizeCustomer.cus_uuid'), 'ASC']
+                    ],
+                    limit: pagination.limit,
+                    offset: pagination.offset,
+                    subQuery: false,
+                    raw: true
+                })
+            ]);
+
+            const pageCusUuids = idRows.map((row: any) => row.cus_uuid);
+            if (pageCusUuids.length === 0) {
+                return { rows: [], total };
+            }
+
+            const [customersDb, pageRelations] = await Promise.all([
+                SequelizeCustomer.findAll({
+                    where: {
+                        cmp_uuid,
+                        cus_uuid: { [Op.in]: pageCusUuids }
+                    },
+                    attributes: {
+                        include: [CUSTOMER_ADDRESS_AGG_ATTRIBUTE]
+                    },
+                    include: [
+                        {
+                            as: 'adrs',
+                            model: SequelizeAddress,
+                            attributes: []
+                        }
+                    ],
+                    group: CUSTOMER_GROUP_COLUMNS
+                }),
+                SequelizeCustomerRoute.findAll({
+                    where: {
+                        cmp_uuid,
+                        cus_uuid: { [Op.in]: pageCusUuids }
+                    }
+                })
+            ]);
+
+            const distinctRouteUuids = Array.from(
+                new Set(pageRelations.map(rel => rel.rou_uuid).filter((id): id is string => Boolean(id)))
+            );
+
+            const pageRoutes = distinctRouteUuids.length > 0
+                ? await SequelizeRoute.findAll({
+                    where: {
+                        cmp_uuid,
+                        rou_uuid: { [Op.in]: distinctRouteUuids }
+                    }
+                })
+                : [];
+
+            const orderMap = new Map<string, number>();
+            pageCusUuids.forEach((id, idx) => orderMap.set(id, idx));
+
+            const rows: CustomerEntity[] = customersDb
+                .map(customer => this.mapCustomerWithRoutes(customer, pageRelations, pageRoutes, rou_uuid))
+                .sort((a, b) => (orderMap.get(a.cus_uuid) ?? 0) - (orderMap.get(b.cus_uuid) ?? 0));
+
+            return { rows, total };
+        } catch (error: any) {
+            console.error('Error en getCustomersPaginated:', error.message);
             throw error;
         }
     }

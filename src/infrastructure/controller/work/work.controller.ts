@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { WorkUseCase } from "../../../application/work/work-use-case";
 import SocketAdapter from "../../services/socketAdapter";
 import { getStringFromQuery } from "../../utils/util";
-import { paginator } from "../../services/paginator.service";
+import { buildPaginatedResponse, parsePagination } from "../../utils/pagination";
 
 export class WorkController {
     constructor(private workUseCase: WorkUseCase, private socketAdapter: SocketAdapter) {
@@ -29,15 +29,35 @@ export class WorkController {
                     error: 'Debe proporcionar un Id de company.'
                 });
             }
-            if (page && perPage) {
-                const works = await this.workUseCase.getWorks(cmp_uuid, wrk_dateFrom ? new Date(wrk_dateFrom.toString()) : undefined, wrk_dateTo ? new Date(wrk_dateTo.toString()) : undefined, getStringFromQuery(wrk_fullname), getStringFromQuery(wrks_uuid), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+            const dateFrom = wrk_dateFrom ? new Date(wrk_dateFrom.toString()) : undefined;
+            const dateTo = wrk_dateTo ? new Date(wrk_dateTo.toString()) : undefined;
+            const pagination = parsePagination(page, perPage);
+            if (pagination) {
+                const { rows, total } = await this.workUseCase.getWorksPaginated(
+                    cmp_uuid,
+                    dateFrom,
+                    dateTo,
+                    getStringFromQuery(wrk_fullname),
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby),
+                    pagination
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Works retornados.',
-                    ...paginator(works, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const works = await this.workUseCase.getWorks(cmp_uuid, wrk_dateFrom ? new Date(wrk_dateFrom.toString()) : undefined, wrk_dateTo ? new Date(wrk_dateTo.toString()) : undefined, getStringFromQuery(wrk_fullname), getStringFromQuery(wrks_uuid), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+                const works = await this.workUseCase.getWorks(
+                    cmp_uuid,
+                    dateFrom,
+                    dateTo,
+                    getStringFromQuery(wrk_fullname),
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby)
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Works retornados.',
@@ -171,15 +191,29 @@ export class WorkController {
                     error: 'Debe proporcionar un Id de company.'
                 });
             }
-            if (page && perPage) {
-                const works = await this.workUseCase.getPendingWorks(cmp_uuid, getStringFromQuery(wrks_uuid), getStringFromQuery(wrk_route), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+            const pagination = parsePagination(page, perPage);
+            if (pagination) {
+                const { rows, total } = await this.workUseCase.getPendingWorksPaginated(
+                    cmp_uuid,
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(wrk_route),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby),
+                    pagination
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Pending works retornados.',
-                    ...paginator(works, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const works = await this.workUseCase.getPendingWorks(cmp_uuid, getStringFromQuery(wrks_uuid), getStringFromQuery(wrk_route), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+                const works = await this.workUseCase.getPendingWorks(
+                    cmp_uuid,
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(wrk_route),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby)
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Pending works retornados.',
@@ -207,15 +241,35 @@ export class WorkController {
                     error: 'Debe proporcionar un Id de company.'
                 });
             }
-            if (page && perPage) {
-                const works = await this.workUseCase.getWorksScheduler(cmp_uuid, wrk_dateFrom ? new Date(wrk_dateFrom.toString()) : undefined, wrk_dateTo ? new Date(wrk_dateTo.toString()) : undefined, getStringFromQuery(wrks_uuid), getStringFromQuery(wrk_route), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+            const dateFrom = wrk_dateFrom ? new Date(wrk_dateFrom.toString()) : undefined;
+            const dateTo = wrk_dateTo ? new Date(wrk_dateTo.toString()) : undefined;
+            const pagination = parsePagination(page, perPage);
+            if (pagination) {
+                const { rows, total } = await this.workUseCase.getWorksSchedulerPaginated(
+                    cmp_uuid,
+                    dateFrom,
+                    dateTo,
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(wrk_route),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby),
+                    pagination
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Pending works retornados.',
-                    ...paginator(works, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const works = await this.workUseCase.getWorksScheduler(cmp_uuid, wrk_dateFrom ? new Date(wrk_dateFrom.toString()) : undefined, wrk_dateTo ? new Date(wrk_dateTo.toString()) : undefined, getStringFromQuery(wrks_uuid), getStringFromQuery(wrk_route), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+                const works = await this.workUseCase.getWorksScheduler(
+                    cmp_uuid,
+                    dateFrom,
+                    dateTo,
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(wrk_route),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby)
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Works retornados.',
@@ -236,7 +290,6 @@ export class WorkController {
         try {
             const cmp_uuid = req.params.cmp_uuid;
             const { cus_uuid, adr_uuid, page, perPage, field_order, wrk_orderby } = req.query;
-            console.info({ cus_uuid, adr_uuid, page, perPage, field_order, wrk_orderby });
             if(!cmp_uuid || cmp_uuid.toLowerCase() === 'null' || cmp_uuid.toLowerCase() === 'undefined') {
                 return res.status(400).json({
                     success: false,
@@ -244,15 +297,29 @@ export class WorkController {
                     error: 'Debe proporcionar un Id de company.'
                 });
             }
-            if (page && perPage) {
-                const works = await this.workUseCase.getWorksByAddress(cmp_uuid, getStringFromQuery(cus_uuid), getStringFromQuery(adr_uuid), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+            const pagination = parsePagination(page, perPage);
+            if (pagination) {
+                const { rows, total } = await this.workUseCase.getWorksByAddressPaginated(
+                    cmp_uuid,
+                    getStringFromQuery(cus_uuid),
+                    getStringFromQuery(adr_uuid),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby),
+                    pagination
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Works retornados.',
-                    ...paginator(works, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const works = await this.workUseCase.getWorksByAddress(cmp_uuid, getStringFromQuery(cus_uuid), getStringFromQuery(adr_uuid), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+                const works = await this.workUseCase.getWorksByAddress(
+                    cmp_uuid,
+                    getStringFromQuery(cus_uuid),
+                    getStringFromQuery(adr_uuid),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby)
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Works retornados.',
@@ -288,15 +355,31 @@ export class WorkController {
                     error: 'Debe proporcionar un Id de usuario.'
                 });
             }
-            if (page && perPage) {
-                const works = await this.workUseCase.getPendingWorksByUser(cmp_uuid, usr_uuid, getStringFromQuery(wrks_uuid), getStringFromQuery(wrk_route), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+            const pagination = parsePagination(page, perPage);
+            if (pagination) {
+                const { rows, total } = await this.workUseCase.getPendingWorksByUserPaginated(
+                    cmp_uuid,
+                    usr_uuid,
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(wrk_route),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby),
+                    pagination
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Pending works del usuario retornados.',
-                    ...paginator(works, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const works = await this.workUseCase.getPendingWorksByUser(cmp_uuid, usr_uuid, getStringFromQuery(wrks_uuid), getStringFromQuery(wrk_route), getStringFromQuery(field_order), getStringFromQuery(wrk_orderby));
+                const works = await this.workUseCase.getPendingWorksByUser(
+                    cmp_uuid,
+                    usr_uuid,
+                    getStringFromQuery(wrks_uuid),
+                    getStringFromQuery(wrk_route),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(wrk_orderby)
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Pending works del usuario retornados.',

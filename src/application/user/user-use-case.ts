@@ -1,5 +1,7 @@
 import { UserRepository } from "../../domain/user/user.repository";
 import { UserValue } from "../../domain/user/user.value";
+import { UserEntity } from "../../domain/user/user.entity";
+import { PaginationOptions } from "../../domain/shared/pagination.types";
 import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
 
 export class UserUseCase {
@@ -7,6 +9,7 @@ export class UserUseCase {
         private readonly userRepository: UserRepository
     ) {
         this.getUsers = this.getUsers.bind(this);
+        this.getUsersPaginated = this.getUsersPaginated.bind(this);
         this.getDetailUser = this.getDetailUser.bind(this);
         this.getUserByEmail = this.getUserByEmail.bind(this);
         this.registerUser = this.registerUser.bind(this);
@@ -21,27 +24,44 @@ export class UserUseCase {
         this.userEmailExist = this.userEmailExist.bind(this);
     }
 
+    private formatUser(user: UserEntity) {
+        return {
+            usr_uuid: user.usr_uuid,
+            usr_name: user.usr_name,
+            usr_surname: user.usr_surname,
+            usr_image: user.usr_image,
+            usr_email: user.usr_email,
+            usr_nick: user.usr_nick,
+            usr_bio: user.usr_bio,
+            usr_socket: user.usr_socket,
+            usr_online: user.usr_online,
+            usr_createdat: TimezoneConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
+            usr_updatedat: TimezoneConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
+        };
+    }
+
     public async getUsers() {
         try {
             const users = await this.userRepository.getUsers();
             if(!users) {
                 throw new Error('No hay usuarios.');
             }
-            return users.map(user => ({
-                usr_uuid: user.usr_uuid,
-                usr_name: user.usr_name,
-                usr_surname: user.usr_surname,
-                usr_image: user.usr_image,
-                usr_email: user.usr_email,
-                usr_nick: user.usr_nick,
-                usr_bio: user.usr_bio,
-                usr_socket: user.usr_socket,
-                usr_online: user.usr_online,
-                usr_createdat: TimezoneConverter.toIsoStringInTimezone(user.usr_createdat, 'America/Buenos_Aires'),
-                usr_updatedat: TimezoneConverter.toIsoStringInTimezone(user.usr_updatedat, 'America/Buenos_Aires')
-            }));
+            return users.map(user => this.formatUser(user));
         } catch (error: any) {
             console.error('Error en getUsers (use case):', error.message);
+            throw error;
+        }
+    }
+
+    public async getUsersPaginated(pagination: PaginationOptions) {
+        try {
+            const { rows, total } = await this.userRepository.getUsersPaginated(pagination);
+            return {
+                rows: rows.map(user => this.formatUser(user)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getUsersPaginated (use case):', error.message);
             throw error;
         }
     }

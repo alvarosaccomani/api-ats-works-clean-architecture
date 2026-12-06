@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { CustomerUseCase } from "../../../application/customer/customer-use-case";
 import SocketAdapter from "../../services/socketAdapter";
 import { getStringFromQuery } from "../../utils/util";
-import { paginator } from "../../services/paginator.service";
+import { buildPaginatedResponse, parsePagination } from "../../utils/pagination";
 
 export class CustomerController {
     constructor(private customerUseCase: CustomerUseCase, private socketAdapter: SocketAdapter) {
@@ -27,21 +27,37 @@ export class CustomerController {
                     error: 'Debe proporcionar un Id de company.'
                 });
             }
-            if (page && perPage) {
-                const customers = await this.customerUseCase.getCustomers(cmp_uuid, getStringFromQuery(cus_fullname), getStringFromQuery(cus_email), getStringFromQuery(rou_uuid), getStringFromQuery(field_order), getStringFromQuery(cus_orderby))
+            const pagination = parsePagination(page, perPage);
+            if (pagination) {
+                const { rows, total } = await this.customerUseCase.getCustomersPaginated(
+                    cmp_uuid,
+                    getStringFromQuery(cus_fullname),
+                    getStringFromQuery(cus_email),
+                    getStringFromQuery(rou_uuid),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(cus_orderby),
+                    pagination
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Customers retornados.',
-                    ...paginator(customers, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const customers = await this.customerUseCase.getCustomers(cmp_uuid, getStringFromQuery(cus_fullname), getStringFromQuery(cus_email), getStringFromQuery(rou_uuid), getStringFromQuery(field_order), getStringFromQuery(cus_orderby))
+                const customers = await this.customerUseCase.getCustomers(
+                    cmp_uuid,
+                    getStringFromQuery(cus_fullname),
+                    getStringFromQuery(cus_email),
+                    getStringFromQuery(rou_uuid),
+                    getStringFromQuery(field_order),
+                    getStringFromQuery(cus_orderby)
+                );
                 return res.status(200).send({
                     success: true,
                     message: 'Customers retornados.',
                     data: customers
                 });
-            }            
+            }
         } catch (error: any) {
             console.error('Error en getAllCtrl (controller):', error.message);
             return res.status(400).json({

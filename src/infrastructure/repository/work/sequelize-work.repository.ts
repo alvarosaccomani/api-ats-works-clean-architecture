@@ -1,8 +1,9 @@
-import { Sequelize } from 'sequelize';
+import { Sequelize, Op } from 'sequelize';
+import type { OrderItem } from 'sequelize';
 import { WorkEntity, WorkUpdateData } from "../../../domain/work/work.entity";
 import { WorkRepository } from "../../../domain/work/work.repository";
+import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
 import { SequelizeWork } from "../../model/work/work.model";
-import { Op } from 'sequelize';
 import { DbErrorHandler } from '../../utils/db-error-handler';
 import { SequelizeAddress } from "../../model/address/address.model";
 import { SequelizeCustomer } from '../../model/customer/customer.model';
@@ -17,7 +18,7 @@ import { SequelizeDataType } from "../../model/data-type/data-type.model";
 import { SequelizeWorkAttachment } from '../../model/work-attachment/work-attachment.model';
 import { SequelizeWorkHistory } from '../../model/work-history/work-history.model';
 import { v4 as uuid } from 'uuid';
-import { buildSafeOrder } from '../../utils/safe-order';
+import { buildSafeOrder, sanitizeSortDirection } from '../../utils/safe-order';
 
 const ALLOWED_WORK_BASE_ORDER_COLUMNS = [
     'wrk_uuid',
@@ -43,47 +44,165 @@ const ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS = [
     'cus_fullname',
 ] as const;
 
+const WORK_BASE_ORDER_COLUMN_MAP: Readonly<Record<string, string>> = {
+    wrk_uuid: 'SequelizeWork.wrk_uuid',
+    wrk_description: 'SequelizeWork.wrk_description',
+    wrk_workdate: 'SequelizeWork.wrk_workdate',
+    wrk_workdateinit: 'SequelizeWork.wrk_workdateinit',
+    wrk_workdatefinish: 'SequelizeWork.wrk_workdatefinish',
+    wrks_uuid: 'SequelizeWork.wrks_uuid',
+    wrk_customer: 'SequelizeWork.wrk_customer',
+    wrk_address: 'SequelizeWork.wrk_address',
+    wrk_phone: 'SequelizeWork.wrk_phone',
+    wrk_route: 'SequelizeWork.wrk_route',
+    wrk_order: 'SequelizeWork.wrk_order',
+    wrk_defaultroute: 'SequelizeWork.wrk_defaultroute',
+    wrk_createdat: 'SequelizeWork.wrk_createdat',
+    wrk_updatedat: 'SequelizeWork.wrk_updatedat',
+    wrks_name: 'wrks.wrks_name',
+};
+
+const WORK_WITH_RELATIONS_ORDER_COLUMN_MAP: Readonly<Record<string, string>> = {
+    ...WORK_BASE_ORDER_COLUMN_MAP,
+    cus_fullname: 'adr.cus.cus_fullname',
+};
+
+const WORK_ROUTE_ORDER_SQL = `(SELECT MIN("rou"."rou_order") FROM "cusrou_customerroutes" AS "cr" INNER JOIN "rou_routes" AS "rou" ON "rou"."cmp_uuid" = "cr"."cmp_uuid" AND "rou"."rou_uuid" = "cr"."rou_uuid" WHERE "cr"."cmp_uuid" = "SequelizeWork"."cmp_uuid" AND "cr"."cus_uuid" = "adr"."cus_uuid" AND "cr"."cusrou_active" = true)`;
+
+const ACTIVE_CUSTOMER_OR_EVENTUAL_CONDITION = {
+    [Op.or]: [
+        { adr_uuid: { [Op.is]: null } },
+        Sequelize.where(Sequelize.col('adr.cus.cus_active'), true)
+    ]
+};
+
 export class SequelizeRepository implements WorkRepository {
-    async startTransaction(): Promise<any> {
-        return await SequelizeWork.sequelize!.transaction();
+    private buildRelationPrimaryOrder(
+        field_order: string | undefined,
+        wrk_orderby: string | undefined
+    ): OrderItem {
+        const trimmedField = field_order?.trim();
+        if (trimmedField === 'rou_order') {
+            return [
+                Sequelize.literal(WORK_ROUTE_ORDER_SQL),
+                sanitizeSortDirection(wrk_orderby, 'ASC')
+            ];
+        }
+        return buildSafeOrder(
+            trimmedField,
+            wrk_orderby,
+            ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
+            'wrk_workdate',
+            'ASC',
+            WORK_WITH_RELATIONS_ORDER_COLUMN_MAP
+        );
     }
-    async getWorks(cmp_uuid: string, wrk_dateFrom: Date | undefined, wrk_dateTo: Date | undefined, wrk_fullname: string | undefined, wrks_uuid: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
-        try {
-            // Base del where
-            const where: any = {
-                cmp_uuid: cmp_uuid ?? null
-            };
 
-            // Condiciones opcionales para AND
+    private async paginateWorkIdsAndHydrate(params: {
+        cmp_uuid: string;
+        where: any;
+        filterInclude: any[];
+        hydrateInclude: any[];
+        field_order: string | undefined;
+        wrk_orderby: string | undefined;
+        pagination: PaginationOptions;
+        hydrateOrder?: OrderItem[];
+    }): Promise<PaginatedResult<WorkEntity>> {
+        const {
+            cmp_uuid,
+            where,
+            filterInclude,
+            hydrateInclude,
+            field_order,
+            wrk_orderby,
+            pagination,
+            hydrateOrder
+        } = params;
 
-            const andConditions: any[] = [];
+        const primaryOrder = this.buildRelationPrimaryOrder(field_order, wrk_orderby);
 
-            // Filtro por estado
-            if (wrks_uuid) {
-                andConditions.push({ wrks_uuid: wrks_uuid });
+        const [total, idRows] = await Promise.all([
+            SequelizeWork.count({
+                where,
+                include: filterInclude,
+                distinct: true,
+                col: 'wrk_uuid'
+            }),
+            SequelizeWork.findAll({
+                attributes: ['wrk_uuid'],
+                where,
+                include: filterInclude,
+                order: [
+                    primaryOrder,
+                    [Sequelize.col('SequelizeWork.wrk_uuid'), 'ASC']
+                ],
+                limit: pagination.limit,
+                offset: pagination.offset,
+                subQuery: false,
+                raw: true
+            })
+        ]);
+
+        const pageWorkUuids = idRows.map((row: any) => row.wrk_uuid);
+        if (pageWorkUuids.length === 0) {
+            return { rows: [], total };
+        }
+
+        const works = await SequelizeWork.findAll({
+            where: {
+                cmp_uuid: cmp_uuid ?? null,
+                wrk_uuid: { [Op.in]: pageWorkUuids }
+            },
+            include: hydrateInclude,
+            ...(hydrateOrder ? { order: hydrateOrder } : {})
+        });
+
+        const orderMap = new Map<string, number>();
+        pageWorkUuids.forEach((id, idx) => orderMap.set(id, idx));
+
+        const rows = [...works].sort(
+            (a, b) => (orderMap.get(a.wrk_uuid) ?? 0) - (orderMap.get(b.wrk_uuid) ?? 0)
+        );
+
+        return { rows, total };
+    }
+
+    private buildWorksWhere(
+        cmp_uuid: string,
+        wrk_dateFrom: Date | undefined,
+        wrk_dateTo: Date | undefined,
+        wrk_fullname: string | undefined,
+        wrks_uuid: string | undefined
+    ): any {
+        const where: any = {
+            cmp_uuid: cmp_uuid ?? null
+        };
+
+        const andConditions: any[] = [ACTIVE_CUSTOMER_OR_EVENTUAL_CONDITION];
+
+        if (wrks_uuid) {
+            andConditions.push({ wrks_uuid: wrks_uuid });
+        }
+
+        if (wrk_dateFrom || wrk_dateTo) {
+            const dateCondition: any = {};
+            if (wrk_dateFrom) {
+                const from = new Date(wrk_dateFrom);
+                from.setUTCHours(0, 0, 0, 0);
+                dateCondition[Op.gte] = from;
             }
-
-            // Filtro por rango de fechas
-            if (wrk_dateFrom || wrk_dateTo) {
-                const dateCondition: any = {};
-                if (wrk_dateFrom) {
-                    const from = new Date(wrk_dateFrom);
-                    from.setUTCHours(0, 0, 0, 0);
-                    dateCondition[Op.gte] = from;
-                }
-                if (wrk_dateTo) {
-                    const to = new Date(wrk_dateTo);
-                    to.setUTCHours(23, 59, 59, 999);
-                    dateCondition[Op.lte] = to;
-                }
-                andConditions.push({ wrk_workdate: dateCondition });
+            if (wrk_dateTo) {
+                const to = new Date(wrk_dateTo);
+                to.setUTCHours(23, 59, 59, 999);
+                dateCondition[Op.lte] = to;
             }
+            andConditions.push({ wrk_workdate: dateCondition });
+        }
 
-            // Filtro por nombre (OR entre work y customer)
-            if (wrk_fullname) {
-                const search = `%${wrk_fullname.toLowerCase()}%`;
-                andConditions.push({
-                    [Op.or]: [
+        if (wrk_fullname) {
+            const search = `%${wrk_fullname.toLowerCase()}%`;
+            andConditions.push({
+                [Op.or]: [
                     Sequelize.where(
                         Sequelize.fn('LOWER', Sequelize.col('SequelizeWork.wrk_customer')),
                         'LIKE',
@@ -94,81 +213,113 @@ export class SequelizeRepository implements WorkRepository {
                         'LIKE',
                         search
                     )
-                    ]
-                });
-            }
+                ]
+            });
+        }
 
-            if (andConditions.length > 0) {
-                where[Op.and] = andConditions;
-            }
+        if (andConditions.length > 0) {
+            where[Op.and] = andConditions;
+        }
 
-            const works = await SequelizeWork.findAll({ 
-                where,
+        return where;
+    }
+
+    private buildStandardWorkIncludes(): any[] {
+        return [
+            {
+                as: 'adr',
+                model: SequelizeAddress,
+                required: false,
                 include: [
                     {
-                        as: 'adr',
-                        model: SequelizeAddress,
-                        required: true,
+                        as: 'cus',
+                        model: SequelizeCustomer,
+                        required: false,
                         include: [
-                            { 
-                                as: 'cus', 
-                                model: SequelizeCustomer,
-                                where: { cus_active: true },
-                                required: true,
+                            {
+                                as: 'customerRoutes',
+                                model: SequelizeCustomerRoute,
+                                where: { cusrou_active: true },
+                                required: false,
                                 include: [
                                     {
-                                        as: 'customerRoutes',
-                                        model: SequelizeCustomerRoute,
-                                        where: { cusrou_active: true },
-                                        required: false,
-                                        include: [
-                                            {
-                                                as: 'rou',
-                                                model: SequelizeRoute
-                                            }
-                                        ]
+                                        as: 'rou',
+                                        model: SequelizeRoute
                                     }
                                 ]
                             }
                         ]
-                    },
-                    {
-                        as: 'wrks',
-                        model: SequelizeWorkState
-                    },
-                    {
-                        as: 'wrk_user',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator1',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator2',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator3',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator4',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'mitm',
-                        model: SequelizeModelItem
                     }
-                ],
+                ]
+            },
+            {
+                as: 'wrks',
+                model: SequelizeWorkState
+            },
+            {
+                as: 'wrk_user',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator1',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator2',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator3',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator4',
+                model: SequelizeUser
+            },
+            {
+                as: 'mitm',
+                model: SequelizeModelItem
+            }
+        ];
+    }
+
+    private buildFilterIncludes(): any[] {
+        return [
+            {
+                as: 'adr',
+                model: SequelizeAddress,
+                attributes: [],
+                required: false,
+                include: [
+                    {
+                        as: 'cus',
+                        model: SequelizeCustomer,
+                        attributes: [],
+                        required: false
+                    }
+                ]
+            },
+            {
+                as: 'wrks',
+                model: SequelizeWorkState,
+                attributes: [],
+                required: false
+            }
+        ];
+    }
+
+    async startTransaction(): Promise<any> {
+        return await SequelizeWork.sequelize!.transaction();
+    }
+    async getWorks(cmp_uuid: string, wrk_dateFrom: Date | undefined, wrk_dateTo: Date | undefined, wrk_fullname: string | undefined, wrks_uuid: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
+        try {
+            const where = this.buildWorksWhere(cmp_uuid, wrk_dateFrom, wrk_dateTo, wrk_fullname, wrks_uuid);
+
+            const works = await SequelizeWork.findAll({ 
+                where,
+                include: this.buildStandardWorkIncludes(),
                 order: [
-                    buildSafeOrder(
-                        field_order,
-                        wrk_orderby,
-                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
-                        'wrk_workdate',
-                        'ASC'
-                    )
+                    this.buildRelationPrimaryOrder(field_order, wrk_orderby)
                 ]
             });
             if(!works) {
@@ -177,6 +328,32 @@ export class SequelizeRepository implements WorkRepository {
             return works;
         } catch (error: any) {
             console.error('Error en getWorks:', error.message);
+            throw error;
+        }
+    }
+    async getWorksPaginated(
+        cmp_uuid: string,
+        wrk_dateFrom: Date | undefined,
+        wrk_dateTo: Date | undefined,
+        wrk_fullname: string | undefined,
+        wrks_uuid: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<WorkEntity>> {
+        try {
+            const where = this.buildWorksWhere(cmp_uuid, wrk_dateFrom, wrk_dateTo, wrk_fullname, wrks_uuid);
+            return await this.paginateWorkIdsAndHydrate({
+                cmp_uuid,
+                where,
+                filterInclude: this.buildFilterIncludes(),
+                hydrateInclude: this.buildStandardWorkIncludes(),
+                field_order,
+                wrk_orderby,
+                pagination
+            });
+        } catch (error: any) {
+            console.error('Error en getWorksPaginated:', error.message);
             throw error;
         }
     }
@@ -334,31 +511,37 @@ export class SequelizeRepository implements WorkRepository {
                 transaction: options?.transaction
             });
 
+            const updatePayload: Record<string, any> = {
+                wrk_description: work.wrk_description,
+                wrk_workdate: work.wrk_workdate,
+                wrk_workdateinit: work.wrk_workdateinit,
+                wrk_workdatefinish: work.wrk_workdatefinish,
+                wrks_uuid: work.wrks_uuid,
+                wrk_user_uuid: work.wrk_user_uuid,
+                wrk_operator_uuid1: work.wrk_operator_uuid1,
+                wrk_operator_uuid2: work.wrk_operator_uuid2,
+                wrk_operator_uuid3: work.wrk_operator_uuid3,
+                wrk_operator_uuid4: work.wrk_operator_uuid4,
+                wrk_customer: work.wrk_customer,
+                wrk_address: work.wrk_address,
+                wrk_lat: work.wrk_lat,
+                wrk_lng: work.wrk_lng,
+                wrk_phone: work.wrk_phone,
+                wrk_route: work.wrk_route,
+                twrk_uuid: work.twrk_uuid,
+                itm_uuid: work.itm_uuid,
+                cmpitm_uuid: work.cmpitm_uuid,
+                mitm_uuid: work.mitm_uuid,
+                wrk_order: work.wrk_order,
+                wrk_defaultroute: work.wrk_defaultroute,
+            };
+
+            if (work.adr_uuid !== undefined) {
+                updatePayload.adr_uuid = work.adr_uuid;
+            }
+
             const [updatedCount, [updatedWork]] = await SequelizeWork.update(
-                { 
-                    wrk_description: work.wrk_description,
-                    wrk_workdate: work.wrk_workdate,
-                    wrk_workdateinit: work.wrk_workdateinit,
-                    wrk_workdatefinish: work.wrk_workdatefinish,
-                    wrks_uuid: work.wrks_uuid,
-                    wrk_user_uuid: work.wrk_user_uuid,
-                    wrk_operator_uuid1: work.wrk_operator_uuid1,
-                    wrk_operator_uuid2: work.wrk_operator_uuid2,
-                    wrk_operator_uuid3: work.wrk_operator_uuid3,
-                    wrk_operator_uuid4: work.wrk_operator_uuid4,
-                    wrk_customer: work.wrk_customer,
-                    wrk_address: work.wrk_address,
-                    wrk_lat: work.wrk_lat,
-                    wrk_lng: work.wrk_lng,
-                    wrk_phone: work.wrk_phone,
-                    wrk_route: work.wrk_route,
-                    twrk_uuid: work.twrk_uuid,
-                    itm_uuid: work.itm_uuid,
-                    cmpitm_uuid: work.cmpitm_uuid,
-                    mitm_uuid: work.mitm_uuid,
-                    wrk_order: work.wrk_order,
-                    wrk_defaultroute: work.wrk_defaultroute,
-                }, 
+                updatePayload,
                 { 
                     where: { cmp_uuid, wrk_uuid },
                     returning: true, // necesario en PostgreSQL
@@ -451,99 +634,41 @@ export class SequelizeRepository implements WorkRepository {
             throw error;
         }
     }
+    private buildPendingWorksWhere(
+        cmp_uuid: string,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined
+    ): any {
+        const where: any = {
+            cmp_uuid: cmp_uuid ?? null
+        };
+
+        const andConditions: any[] = [ACTIVE_CUSTOMER_OR_EVENTUAL_CONDITION];
+
+        if (wrks_uuid) {
+            andConditions.push({ wrks_uuid: wrks_uuid });
+        }
+
+        if (wrk_route) {
+            andConditions.push({ wrk_route: wrk_route });
+        }
+
+        if (andConditions.length > 0) {
+            where[Op.and] = andConditions;
+        }
+
+        return where;
+    }
+
     async getPendingWorks(cmp_uuid: string, wrks_uuid: string | undefined, wrk_route: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
         try {
-            // Base del where
-            const where: any = {
-                cmp_uuid: cmp_uuid ?? null
-            };
-
-            // Condiciones opcionales para AND
-            const andConditions: any[] = [];
-
-            // Filtro por estado
-            if (wrks_uuid) {
-                andConditions.push({ wrks_uuid: wrks_uuid });
-            }
-
-            // Filtro por recorrido
-            if (wrk_route) {
-                andConditions.push({ wrk_route: wrk_route });
-            }
-
-            //TODO Add users
-
-            if (andConditions.length > 0) {
-                where[Op.and] = andConditions;
-            }
+            const where = this.buildPendingWorksWhere(cmp_uuid, wrks_uuid, wrk_route);
 
             const works = await SequelizeWork.findAll({ 
                 where,
-                include: [
-                    {
-                        as: 'adr',
-                        model: SequelizeAddress,
-                        required: true,
-                        include: [
-                            { 
-                                as: 'cus', 
-                                model: SequelizeCustomer,
-                                where: { cus_active: true },
-                                required: true,
-                                include: [
-                                    {
-                                        as: 'customerRoutes',
-                                        model: SequelizeCustomerRoute,
-                                        where: { cusrou_active: true },
-                                        required: false,
-                                        include: [
-                                            {
-                                                as: 'rou',
-                                                model: SequelizeRoute
-                                            }
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        as: 'wrks',
-                        model: SequelizeWorkState
-                    },
-                    {
-                        as: 'wrk_user',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator1',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator2',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator3',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator4',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'mitm',
-                        model: SequelizeModelItem
-                    }
-                ],
+                include: this.buildStandardWorkIncludes(),
                 order: [
-                    buildSafeOrder(
-                        field_order,
-                        wrk_orderby,
-                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
-                        'wrk_workdate',
-                        'ASC'
-                    )
+                    this.buildRelationPrimaryOrder(field_order, wrk_orderby)
                 ]
             });
             return works;
@@ -552,103 +677,121 @@ export class SequelizeRepository implements WorkRepository {
             throw error;
         }
     }
+
+    async getPendingWorksPaginated(
+        cmp_uuid: string,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<WorkEntity>> {
+        try {
+            const where = this.buildPendingWorksWhere(cmp_uuid, wrks_uuid, wrk_route);
+            return await this.paginateWorkIdsAndHydrate({
+                cmp_uuid,
+                where,
+                filterInclude: this.buildFilterIncludes(),
+                hydrateInclude: this.buildStandardWorkIncludes(),
+                field_order,
+                wrk_orderby,
+                pagination
+            });
+        } catch (error: any) {
+            console.error('Error en getPendingWorksPaginated:', error.message);
+            throw error;
+        }
+    }
+
+    private buildWorksSchedulerQuery(
+        cmp_uuid: string,
+        wrk_dateFrom: Date | undefined,
+        wrk_dateTo: Date | undefined,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined
+    ) {
+        const where: any = {
+            cmp_uuid: cmp_uuid ?? null
+        };
+
+        const andConditions: any[] = [];
+
+        if (wrk_dateFrom || wrk_dateTo) {
+            const dateCondition: any = {};
+            if (wrk_dateFrom) {
+                const from = new Date(wrk_dateFrom);
+                from.setHours(0, 0, 0, 0);
+                dateCondition[Op.gte] = from;
+            }
+            if (wrk_dateTo) {
+                const to = new Date(wrk_dateTo);
+                to.setHours(23, 59, 59, 999);
+                dateCondition[Op.lte] = to;
+            }
+            andConditions.push({ wrk_workdate: dateCondition });
+        }
+
+        if (wrks_uuid) {
+            andConditions.push({ wrks_uuid: wrks_uuid });
+        }
+
+        if (wrk_route) {
+            andConditions.push({ wrk_route: wrk_route });
+        }
+
+        if (andConditions.length > 0) {
+            where[Op.and] = andConditions;
+        }
+
+        const include = [
+            {
+                as: 'wrks',
+                model: SequelizeWorkState
+            },
+            {
+                as: 'wrk_user',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator1',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator2',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator3',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator4',
+                model: SequelizeUser
+            },
+            {
+                as: 'mitm',
+                model: SequelizeModelItem
+            }
+        ];
+
+        return { where, include };
+    }
+
     async getWorksScheduler(cmp_uuid: string, wrk_dateFrom: Date | undefined, wrk_dateTo: Date | undefined, wrks_uuid: string | undefined, wrk_route: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
         try {
-            // Base del where
-            const where: any = {
-                cmp_uuid: cmp_uuid ?? null
-            };
-
-            // Condiciones opcionales para AND
-            const andConditions: any[] = [];
-
-            // Filtro por rango de fechas
-            if (wrk_dateFrom || wrk_dateTo) {
-                const dateCondition: any = {};
-                if (wrk_dateFrom) {
-                    const from = new Date(wrk_dateFrom);
-                    from.setHours(0, 0, 0, 0);
-                    dateCondition[Op.gte] = from;
-                }
-                if (wrk_dateTo) {
-                    const to = new Date(wrk_dateTo);
-                    to.setHours(23, 59, 59, 999);
-                    dateCondition[Op.lte] = to;
-                }
-                andConditions.push({ wrk_workdate: dateCondition });
-            }
-
-            // Filtro por estado
-            if (wrks_uuid) {
-                andConditions.push({ wrks_uuid: wrks_uuid });
-            }
-
-            // Filtro por recorrido
-            if (wrk_route) {
-                andConditions.push({ wrk_route: wrk_route });
-            }
-
-            //TODO Add users
-
-            if (andConditions.length > 0) {
-                where[Op.and] = andConditions;
-            }
+            const { where, include } = this.buildWorksSchedulerQuery(cmp_uuid, wrk_dateFrom, wrk_dateTo, wrks_uuid, wrk_route);
 
             const works = await SequelizeWork.findAll({ 
                 where,
-                include: [
-                    // {
-                    //     as: 'adr',
-                    //     model: SequelizeAddress,
-                    //     include: [
-                    //         { 
-                    //             as: 'cus', 
-                    //             model: SequelizeCustomer,
-                    //             include: [
-                    //                 { 
-                    //                     as: 'rou', 
-                    //                     model: SequelizeRoute
-                    //                 }
-                    //             ]
-                    //         }
-                    //     ]
-                    // },
-                    {
-                        as: 'wrks',
-                        model: SequelizeWorkState
-                    },
-                    {
-                        as: 'wrk_user',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator1',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator2',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator3',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator4',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'mitm',
-                        model: SequelizeModelItem
-                    }
-                ],
+                include,
                 order: [
                     buildSafeOrder(
                         field_order,
                         wrk_orderby,
                         ALLOWED_WORK_BASE_ORDER_COLUMNS,
                         'wrk_workdate',
-                        'ASC'
+                        'ASC',
+                        WORK_BASE_ORDER_COLUMN_MAP
                     )
                 ]
             });
@@ -658,95 +801,78 @@ export class SequelizeRepository implements WorkRepository {
             throw error;
         }
     }
-    async getWorksByAddress(cmp_uuid: string, cus_uuid: string | undefined, adr_uuid: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
+
+    async getWorksSchedulerPaginated(
+        cmp_uuid: string,
+        wrk_dateFrom: Date | undefined,
+        wrk_dateTo: Date | undefined,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<WorkEntity>> {
         try {
-            // Base del where
-            const where: any = {
-                cmp_uuid: cmp_uuid ?? null
-            };
+            const { where, include } = this.buildWorksSchedulerQuery(cmp_uuid, wrk_dateFrom, wrk_dateTo, wrks_uuid, wrk_route);
 
-            // Condiciones opcionales para AND
-            const andConditions: any[] = [];
-
-            // --- Lógica para adr_uuid con soporte para múltiples IDs ---
-            if (adr_uuid) {
-                // Spliteamos por ';' y limpiamos espacios o valores vacíos
-                const adrArray = adr_uuid.split(';').filter(id => id.trim() !== '');
-                
-                if (adrArray.length > 0) {
-                    // Si solo hay uno, Sequelize es inteligente, pero Op.in maneja ambos casos (uno o varios)
-                    andConditions.push({ adr_uuid: { [Op.in]: adrArray } });
-                }
-            }
-
-            if (andConditions.length > 0) {
-                where[Op.and] = andConditions;
-            }
-
-            const works = await SequelizeWork.findAll({ 
+            const { rows, count } = await SequelizeWork.findAndCountAll({
                 where,
-                include: [
-                    {
-                        as: 'adr',
-                        model: SequelizeAddress,
-                        include: [
-                            { 
-                                as: 'cus', 
-                                model: SequelizeCustomer,
-                                include: [
-                                    {
-                                        as: 'customerRoutes',
-                                        model: SequelizeCustomerRoute,
-                                        where: { cusrou_active: true },
-                                        required: false,
-                                        include: [
-                                            {
-                                                as: 'rou',
-                                                model: SequelizeRoute
-                                            }
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        as: 'wrks',
-                        model: SequelizeWorkState
-                    },
-                    {
-                        as: 'wrk_user',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator1',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator2',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator3',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator4',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'mitm',
-                        model: SequelizeModelItem
-                    }
-                ],
+                include,
                 order: [
                     buildSafeOrder(
                         field_order,
                         wrk_orderby,
-                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
+                        ALLOWED_WORK_BASE_ORDER_COLUMNS,
                         'wrk_workdate',
-                        'ASC'
-                    )
+                        'ASC',
+                        WORK_BASE_ORDER_COLUMN_MAP
+                    ),
+                    [Sequelize.col('SequelizeWork.wrk_uuid'), 'ASC']
+                ],
+                limit: pagination.limit,
+                offset: pagination.offset,
+                distinct: true,
+                col: 'wrk_uuid',
+                subQuery: false
+            });
+
+            return { rows, total: count };
+        } catch (error: any) {
+            console.error('Error en getWorksSchedulerPaginated:', error.message);
+            throw error;
+        }
+    }
+
+    private buildWorksByAddressWhere(cmp_uuid: string, adr_uuid: string | undefined): any {
+        const where: any = {
+            cmp_uuid: cmp_uuid ?? null
+        };
+
+        const andConditions: any[] = [];
+
+        if (adr_uuid) {
+            const adrArray = adr_uuid.split(';').filter(id => id.trim() !== '');
+            if (adrArray.length > 0) {
+                andConditions.push({ adr_uuid: { [Op.in]: adrArray } });
+            }
+        }
+
+        if (andConditions.length > 0) {
+            where[Op.and] = andConditions;
+        }
+
+        return where;
+    }
+
+    async getWorksByAddress(cmp_uuid: string, cus_uuid: string | undefined, adr_uuid: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined): Promise<WorkEntity[] | null> {
+        try {
+            const where = this.buildWorksByAddressWhere(cmp_uuid, adr_uuid);
+
+            const works = await SequelizeWork.findAll({ 
+                where,
+                include: this.buildStandardWorkIncludes(),
+                order: [
+                    this.buildRelationPrimaryOrder(field_order, wrk_orderby)
                 ]
             });
             return works;
@@ -754,6 +880,141 @@ export class SequelizeRepository implements WorkRepository {
             console.error('Error en getWorksByAddress:', error.message);
             throw error;
         }
+    }
+
+    async getWorksByAddressPaginated(
+        cmp_uuid: string,
+        cus_uuid: string | undefined,
+        adr_uuid: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<WorkEntity>> {
+        try {
+            const where = this.buildWorksByAddressWhere(cmp_uuid, adr_uuid);
+            return await this.paginateWorkIdsAndHydrate({
+                cmp_uuid,
+                where,
+                filterInclude: this.buildFilterIncludes(),
+                hydrateInclude: this.buildStandardWorkIncludes(),
+                field_order,
+                wrk_orderby,
+                pagination
+            });
+        } catch (error: any) {
+            console.error('Error en getWorksByAddressPaginated:', error.message);
+            throw error;
+        }
+    }
+
+    private buildPendingWorksByUserWhere(
+        cmp_uuid: string,
+        usr_uuid: string,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined
+    ): any {
+        const where: any = {
+            cmp_uuid: cmp_uuid ?? null,
+            [Op.or]: [
+                { wrk_operator_uuid1: usr_uuid },
+                { wrk_operator_uuid2: usr_uuid },
+                { wrk_operator_uuid3: usr_uuid },
+                { wrk_operator_uuid4: usr_uuid }
+            ]
+        };
+
+        const andConditions: any[] = [ACTIVE_CUSTOMER_OR_EVENTUAL_CONDITION];
+        if (wrks_uuid) {
+            andConditions.push({ wrks_uuid: wrks_uuid });
+        }
+        if (wrk_route) {
+            andConditions.push({ wrk_route: wrk_route });
+        }
+
+        if (andConditions.length > 0) {
+            where[Op.and] = andConditions;
+        }
+
+        return where;
+    }
+
+    private buildPendingWorksByUserIncludes(): any[] {
+        return [
+            {
+                as: 'adr',
+                model: SequelizeAddress,
+                required: false,
+                include: [
+                    {
+                        as: 'cus',
+                        model: SequelizeCustomer,
+                        required: false,
+                        include: [
+                            {
+                                as: 'customerRoutes',
+                                model: SequelizeCustomerRoute,
+                                where: { cusrou_active: true },
+                                required: false,
+                                include: [
+                                    {
+                                        as: 'rou',
+                                        model: SequelizeRoute
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                as: 'wrks',
+                model: SequelizeWorkState
+            },
+            {
+                as: 'wrk_user',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator1',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator2',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator3',
+                model: SequelizeUser
+            },
+            {
+                as: 'wrk_operator4',
+                model: SequelizeUser
+            },
+            {
+                as: 'mitm',
+                model: SequelizeModelItem,
+                include: [
+                    {
+                        as: 'detailModelItems',
+                        model: SequelizeDetailModelItem
+                    }
+                ]
+            },
+            {
+                as: "workDetails",
+                model: SequelizeWorkDetail,
+                include: [
+                    {
+                        as: 'dtp',
+                        model: SequelizeDataType
+                    }
+                ]
+            },
+            {
+                as: "workAttachments",
+                model: SequelizeWorkAttachment
+            }
+        ];
     }
 
     async getPendingWorksByUser(
@@ -765,115 +1026,13 @@ export class SequelizeRepository implements WorkRepository {
         wrk_orderby: string | undefined
     ): Promise<WorkEntity[] | null> {
         try {
-            const where: any = {
-                cmp_uuid: cmp_uuid ?? null,
-                [Op.or]: [
-                    { wrk_operator_uuid1: usr_uuid },
-                    { wrk_operator_uuid2: usr_uuid },
-                    { wrk_operator_uuid3: usr_uuid },
-                    { wrk_operator_uuid4: usr_uuid }
-                ]
-            };
-
-            const andConditions: any[] = [];
-            if (wrks_uuid) {
-                andConditions.push({ wrks_uuid: wrks_uuid });
-            }
-            if (wrk_route) {
-                andConditions.push({ wrk_route: wrk_route });
-            }
-
-            if (andConditions.length > 0) {
-                where[Op.and] = andConditions;
-            }
+            const where = this.buildPendingWorksByUserWhere(cmp_uuid, usr_uuid, wrks_uuid, wrk_route);
 
             const works = await SequelizeWork.findAll({
                 where,
-                include: [
-                    {
-                        as: 'adr',
-                        model: SequelizeAddress,
-                        required: true,
-                        include: [
-                            {
-                                as: 'cus',
-                                model: SequelizeCustomer,
-                                where: { cus_active: true },
-                                required: true,
-                                include: [
-                                    {
-                                        as: 'customerRoutes',
-                                        model: SequelizeCustomerRoute,
-                                        where: { cusrou_active: true },
-                                        required: false,
-                                        include: [
-                                            {
-                                                as: 'rou',
-                                                model: SequelizeRoute
-                                            }
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        as: 'wrks',
-                        model: SequelizeWorkState
-                    },
-                    {
-                        as: 'wrk_user',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator1',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator2',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator3',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'wrk_operator4',
-                        model: SequelizeUser
-                    },
-                    {
-                        as: 'mitm',
-                        model: SequelizeModelItem,
-                        include: [
-                            {
-                                as: 'detailModelItems',
-                                model: SequelizeDetailModelItem
-                            }
-                        ]
-                    },
-                    {
-                        as: "workDetails",
-                        model: SequelizeWorkDetail,
-                        include: [
-                            {
-                                as: 'dtp',
-                                model: SequelizeDataType
-                            }
-                        ]
-                    },
-                    {
-                        as: "workAttachments",
-                        model: SequelizeWorkAttachment
-                    }
-                ],
+                include: this.buildPendingWorksByUserIncludes(),
                 order: [
-                    buildSafeOrder(
-                        field_order,
-                        wrk_orderby,
-                        ALLOWED_WORK_WITH_RELATIONS_ORDER_COLUMNS,
-                        'wrk_workdate',
-                        'ASC'
-                    ),
+                    this.buildRelationPrimaryOrder(field_order, wrk_orderby),
                     [Sequelize.col('workDetails.wrkd_order'), 'ASC']
                 ]
             });
@@ -881,6 +1040,33 @@ export class SequelizeRepository implements WorkRepository {
             return works;
         } catch (error: any) {
             console.error('Error en getPendingWorksByUser:', error.message);
+            throw error;
+        }
+    }
+
+    async getPendingWorksByUserPaginated(
+        cmp_uuid: string,
+        usr_uuid: string,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<WorkEntity>> {
+        try {
+            const where = this.buildPendingWorksByUserWhere(cmp_uuid, usr_uuid, wrks_uuid, wrk_route);
+            return await this.paginateWorkIdsAndHydrate({
+                cmp_uuid,
+                where,
+                filterInclude: this.buildFilterIncludes(),
+                hydrateInclude: this.buildPendingWorksByUserIncludes(),
+                field_order,
+                wrk_orderby,
+                pagination,
+                hydrateOrder: [[Sequelize.col('workDetails.wrkd_order'), 'ASC']]
+            });
+        } catch (error: any) {
+            console.error('Error en getPendingWorksByUserPaginated:', error.message);
             throw error;
         }
     }

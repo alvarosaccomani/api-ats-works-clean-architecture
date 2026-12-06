@@ -1,5 +1,6 @@
 import { WorkHistoryRepository } from "../../domain/work-history/work-history.repository";
 import { WorkHistoryValue } from "../../domain/work-history/work-history.value";
+import { PaginationOptions } from "../../domain/shared/pagination.types";
 import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
 
 export class WorkHistoryUseCase {
@@ -7,6 +8,7 @@ export class WorkHistoryUseCase {
         private readonly workHistoryRepository: WorkHistoryRepository
     ) {
         this.getWorksHistory = this.getWorksHistory.bind(this);
+        this.getWorksHistoryPaginated = this.getWorksHistoryPaginated.bind(this);
         this.getDetailWorkHistory = this.getDetailWorkHistory.bind(this);
         this.createWorkHistory = this.createWorkHistory.bind(this);
         this.updateWorkHistory = this.updateWorkHistory.bind(this);
@@ -49,6 +51,19 @@ export class WorkHistoryUseCase {
             return histories.map((history) => this.formatHistory(history));
         } catch (error: any) {
             console.error('Error en getWorksHistory (use case):', error.message);
+            throw error;
+        }
+    }
+
+    public async getWorksHistoryPaginated(cmp_uuid: string, wrk_uuid: string, pagination: PaginationOptions) {
+        try {
+            const { rows, total } = await this.workHistoryRepository.getWorksHistoryPaginated(cmp_uuid, wrk_uuid, pagination);
+            return {
+                rows: rows.map((history) => this.formatHistory(history)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getWorksHistoryPaginated (use case):', error.message);
             throw error;
         }
     }

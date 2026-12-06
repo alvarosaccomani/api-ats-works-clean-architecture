@@ -1,5 +1,7 @@
 import { AddressRepository } from "../../domain/address/address.repository";
 import { AddressValue } from "../../domain/address/address.value";
+import { AddressEntity } from "../../domain/address/address.entity";
+import { PaginationOptions } from "../../domain/shared/pagination.types";
 import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
 
 export class AddressUseCase {
@@ -7,12 +9,55 @@ export class AddressUseCase {
         private readonly addressRepository: AddressRepository
     ) {
         this.getAddresses = this.getAddresses.bind(this);
+        this.getAddressesPaginated = this.getAddressesPaginated.bind(this);
         this.getDetailAddress = this.getDetailAddress.bind(this);
         this.createAddress = this.createAddress.bind(this);
         this.updateAddress = this.updateAddress.bind(this);
         this.deleteAddress = this.deleteAddress.bind(this);
         this.findAddressByName = this.findAddressByName.bind(this);
         this.getAddressesWithClient = this.getAddressesWithClient.bind(this);
+        this.getAddressesWithClientPaginated = this.getAddressesWithClientPaginated.bind(this);
+    }
+
+    private formatAddress(address: AddressEntity) {
+        return {
+            cmp_uuid: address.cmp_uuid,
+            cus_uuid: address.cus_uuid,
+            adr_uuid: address.adr_uuid,
+            adr_address: address.adr_address,
+            adr_lat: address.adr_lat,
+            adr_lng: address.adr_lng,
+            adr_city: address.adr_city,
+            adr_province: address.adr_province,
+            adr_postalcode: address.adr_postalcode,
+            adr_dimensions: address.adr_dimensions,
+            subp_uuid: address.subp_uuid,
+            subp: address.subp,
+            adr_active: address.adr_active,
+            adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
+            adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
+        };
+    }
+
+    private formatAddressWithClient(address: AddressEntity) {
+        return {
+            cmp_uuid: address.cmp_uuid,
+            cus_uuid: address.cus_uuid,
+            cus: address.cus,
+            adr_uuid: address.adr_uuid,
+            adr_address: address.adr_address,
+            adr_lat: address.adr_lat,
+            adr_lng: address.adr_lng,
+            adr_city: address.adr_city,
+            adr_province: address.adr_province,
+            adr_postalcode: address.adr_postalcode,
+            adr_dimensions: address.adr_dimensions,
+            subp_uuid: address.subp_uuid,
+            subp: address.subp,
+            adr_active: address.adr_active,
+            adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
+            adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
+        };
     }
 
     public async getAddresses(cmp_uuid: string, cus_uuid: string) {
@@ -21,26 +66,23 @@ export class AddressUseCase {
             if (!address) {
                 throw new Error('No hay addresses.');
             }
-            return address.map(address => ({
-                cmp_uuid: address.cmp_uuid,
-                cus_uuid: address.cus_uuid,
-                adr_uuid: address.adr_uuid,
-                adr_address: address.adr_address,
-                adr_lat: address.adr_lat,
-                adr_lng: address.adr_lng,
-                adr_city: address.adr_city,
-                adr_province: address.adr_province,
-                adr_postalcode: address.adr_postalcode,
-                adr_dimensions: address.adr_dimensions,
-                subp_uuid: address.subp_uuid,
-                subp: address.subp,
-                adr_active: address.adr_active,
-                adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
-                adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
-            }));
+            return address.map(item => this.formatAddress(item));
         } catch (error: any) {
             console.error('Error en getAddresses (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
+        }
+    }
+
+    public async getAddressesPaginated(cmp_uuid: string, cus_uuid: string, pagination: PaginationOptions) {
+        try {
+            const { rows, total } = await this.addressRepository.getAddressesPaginated(cmp_uuid, cus_uuid, pagination);
+            return {
+                rows: rows.map(item => this.formatAddress(item)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getAddressesPaginated (use case):', error.message);
+            throw error;
         }
     }
 
@@ -178,27 +220,23 @@ export class AddressUseCase {
             if (!address) {
                 throw new Error('No hay addresses.');
             }
-            return address.map(address => ({
-                cmp_uuid: address.cmp_uuid,
-                cus_uuid: address.cus_uuid,
-                cus: address.cus,
-                adr_uuid: address.adr_uuid,
-                adr_address: address.adr_address,
-                adr_lat: address.adr_lat,
-                adr_lng: address.adr_lng,
-                adr_city: address.adr_city,
-                adr_province: address.adr_province,
-                adr_postalcode: address.adr_postalcode,
-                adr_dimensions: address.adr_dimensions,
-                subp_uuid: address.subp_uuid,
-                subp: address.subp,
-                adr_active: address.adr_active,
-                adr_createdat: TimezoneConverter.toIsoStringInTimezone(address.adr_createdat, 'America/Buenos_Aires'),
-                adr_updatedat: TimezoneConverter.toIsoStringInTimezone(address.adr_updatedat, 'America/Buenos_Aires')
-            }));
+            return address.map(item => this.formatAddressWithClient(item));
         } catch (error: any) {
             console.error('Error en getAddressesWithClient (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
+        }
+    }
+
+    public async getAddressesWithClientPaginated(cmp_uuid: string, rou_uuid: string, pagination: PaginationOptions) {
+        try {
+            const { rows, total } = await this.addressRepository.getAddressesWithClientPaginated(cmp_uuid, rou_uuid, pagination);
+            return {
+                rows: rows.map(item => this.formatAddressWithClient(item)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getAddressesWithClientPaginated (use case):', error.message);
+            throw error;
         }
     }
 

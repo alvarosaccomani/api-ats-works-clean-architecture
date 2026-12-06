@@ -1,34 +1,64 @@
 import { WorkHistoryEntity, WorkHistoryUpdateData } from "../../../domain/work-history/work-history.entity";
 import { WorkHistoryRepository } from "../../../domain/work-history/work-history.repository";
+import { PaginatedResult, PaginationOptions } from "../../../domain/shared/pagination.types";
 import { SequelizeWorkHistory } from "../../model/work-history/work-history.model";
 import { SequelizeWorkState } from "../../model/work-state/work-state.model";
 import { SequelizeUser } from "../../model/user/user.model";
 import { DbErrorHandler } from '../../utils/db-error-handler';
 
 export class SequelizeRepository implements WorkHistoryRepository {
+    private buildHistoryQueryOptions(cmp_uuid: string, wrk_uuid: string) {
+        return {
+            where: {
+                cmp_uuid: cmp_uuid ?? null,
+                wrk_uuid: wrk_uuid ?? null
+            },
+            include: [
+                {
+                    model: SequelizeWorkState,
+                    as: 'wrks'
+                },
+                {
+                    model: SequelizeUser,
+                    as: 'usr',
+                    attributes: ['usr_uuid', 'usr_name', 'usr_surname', 'usr_email', 'usr_image']
+                }
+            ],
+            order: [
+                ['wrkh_createdat', 'DESC'],
+                ['wrkh_uuid', 'ASC']
+            ] as [string, string][]
+        };
+    }
+
     async getWorksHistory(cmp_uuid: string, wrk_uuid: string): Promise<WorkHistoryEntity[] | null> {
         try {
-            const histories = await SequelizeWorkHistory.findAll({
-                where: {
-                    cmp_uuid: cmp_uuid ?? null,
-                    wrk_uuid: wrk_uuid ?? null
-                },
-                include: [
-                    {
-                        model: SequelizeWorkState,
-                        as: 'wrks'
-                    },
-                    {
-                        model: SequelizeUser,
-                        as: 'usr',
-                        attributes: ['usr_uuid', 'usr_name', 'usr_surname', 'usr_email', 'usr_image']
-                    }
-                ],
-                order: [['wrkh_createdat', 'DESC']]
-            });
+            const histories = await SequelizeWorkHistory.findAll(
+                this.buildHistoryQueryOptions(cmp_uuid, wrk_uuid)
+            );
             return histories;
         } catch (error: any) {
             console.error('Error en getWorksHistory:', error.message);
+            throw error;
+        }
+    }
+
+    async getWorksHistoryPaginated(
+        cmp_uuid: string,
+        wrk_uuid: string,
+        pagination: PaginationOptions
+    ): Promise<PaginatedResult<WorkHistoryEntity>> {
+        try {
+            const { rows, count } = await SequelizeWorkHistory.findAndCountAll({
+                ...this.buildHistoryQueryOptions(cmp_uuid, wrk_uuid),
+                limit: pagination.limit,
+                offset: pagination.offset,
+                distinct: true,
+                col: 'wrkh_uuid'
+            });
+            return { rows, total: count };
+        } catch (error: any) {
+            console.error('Error en getWorksHistoryPaginated:', error.message);
             throw error;
         }
     }

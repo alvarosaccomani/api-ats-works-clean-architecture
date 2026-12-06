@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { AddressUseCase } from "../../../application/address/address-use-case";
 import SocketAdapter from "../../services/socketAdapter";
-import { paginator } from "../../services/paginator.service";
+import { buildPaginatedResponse, parsePagination } from "../../utils/pagination";
 
 export class AddressController {
     constructor(private addressUseCase: AddressUseCase, private socketAdapter: SocketAdapter) {
@@ -17,8 +17,10 @@ export class AddressController {
         try {
             const cmp_uuid = req.params.cmp_uuid;
             const cus_uuid = req.params.cus_uuid;
-            const page = (req.params.page ? parseInt(req.params.page) : null);
-            const perPage = (req.params.perPage ? parseInt(req.params.perPage) : null);
+            const pagination = parsePagination(
+                req.params.page ?? req.query.page,
+                req.params.perPage ?? req.query.perPage
+            );
             if (!cmp_uuid || cmp_uuid.toLowerCase() === 'null' || cmp_uuid.toLowerCase() === 'undefined') {
                 return res.status(400).json({
                     success: false,
@@ -33,15 +35,15 @@ export class AddressController {
                     error: 'Debe proporcionar un Id de customer.'
                 });
             }
-            if (page && perPage) {
-                const address = await this.addressUseCase.getAddresses(cmp_uuid, cus_uuid)
+            if (pagination) {
+                const { rows, total } = await this.addressUseCase.getAddressesPaginated(cmp_uuid, cus_uuid, pagination);
                 return res.status(200).send({
                     success: true,
                     message: 'Addresses retornados.',
-                    ...paginator(address, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const address = await this.addressUseCase.getAddresses(cmp_uuid, cus_uuid)
+                const address = await this.addressUseCase.getAddresses(cmp_uuid, cus_uuid);
                 return res.status(200).send({
                     success: true,
                     message: 'Addresses retornados.',
@@ -218,8 +220,10 @@ export class AddressController {
         try {
             const cmp_uuid = req.params.cmp_uuid;
             const rou_uuid = req.params.rou_uuid;
-            const page = (req.params.page ? parseInt(req.params.page) : null);
-            const perPage = (req.params.perPage ? parseInt(req.params.perPage) : null);
+            const pagination = parsePagination(
+                req.params.page ?? req.query.page,
+                req.params.perPage ?? req.query.perPage
+            );
             if (!cmp_uuid || cmp_uuid.toLowerCase() === 'null' || cmp_uuid.toLowerCase() === 'undefined') {
                 return res.status(400).json({
                     success: false,
@@ -227,15 +231,15 @@ export class AddressController {
                     error: 'Debe proporcionar un Id de company.'
                 });
             }
-            if (page && perPage) {
-                const address = await this.addressUseCase.getAddressesWithClient(cmp_uuid, rou_uuid)
+            if (pagination) {
+                const { rows, total } = await this.addressUseCase.getAddressesWithClientPaginated(cmp_uuid, rou_uuid, pagination);
                 return res.status(200).send({
                     success: true,
                     message: 'Addresses with client retornados.',
-                    ...paginator(address, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const address = await this.addressUseCase.getAddressesWithClient(cmp_uuid, rou_uuid)
+                const address = await this.addressUseCase.getAddressesWithClient(cmp_uuid, rou_uuid);
                 return res.status(200).send({
                     success: true,
                     message: 'Addresses with client retornados.',

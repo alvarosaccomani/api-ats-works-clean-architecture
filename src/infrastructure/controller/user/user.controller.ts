@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { UserUseCase } from "../../../application/user/user-use-case";
 import SocketAdapter from "../../services/socketAdapter";
-import { paginator } from "../../services/paginator.service";
+import { buildPaginatedResponse, parsePagination } from "../../utils/pagination";
 import { SequelizeUserRolCompany } from "../../model/user-rol-company/user-rol-company.model";
 import { hasCompanyAccess } from "../../middleware/tenant.middleware";
 
@@ -18,17 +18,19 @@ export class UserController {
 
     public async getAllCtrl(req: Request, res: Response) {
         try {
-            const page = (req.params.page ? parseInt(req.params.page) : null);
-            const perPage = (req.params.perPage ? parseInt(req.params.perPage) : null);
-            if (page && perPage) {
-                const users = await this.userUseCase.getUsers()
+            const pagination = parsePagination(
+                req.params.page ?? req.query.page,
+                req.params.perPage ?? req.query.perPage
+            );
+            if (pagination) {
+                const { rows, total } = await this.userUseCase.getUsersPaginated(pagination);
                 return res.status(200).send({
                     success: true,
                     message: 'Usuarios retornados.',
-                    ...paginator(users, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
-                const users = await this.userUseCase.getUsers()
+                const users = await this.userUseCase.getUsers();
                 return res.status(200).send({
                     success: true,
                     message: 'Usuarios retornados.',

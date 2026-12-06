@@ -1,6 +1,8 @@
 import { v4 as uuid } from "uuid";
 import { WorkRepository } from "../../domain/work/work.repository";
+import { WorkEntity } from "../../domain/work/work.entity";
 import { WorkValue } from "../../domain/work/work.value";
+import { PaginationOptions } from "../../domain/shared/pagination.types";
 import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
 import { WorkDetailRepository } from "../../domain/work-detail/work-detail.repository";
 import { WorkDetailEntity } from "../../domain/work-detail/work-detail.entity";
@@ -11,16 +13,194 @@ export class WorkUseCase {
         private readonly workDetailRepository: WorkDetailRepository
     ) {
         this.getWorks = this.getWorks.bind(this);
+        this.getWorksPaginated = this.getWorksPaginated.bind(this);
         this.getDetailWork = this.getDetailWork.bind(this);
         this.createWork = this.createWork.bind(this);
         this.updateWork = this.updateWork.bind(this);
         this.deleteWork = this.deleteWork.bind(this);
         this.existWork = this.existWork.bind(this);
         this.getPendingWorks = this.getPendingWorks.bind(this);
+        this.getPendingWorksPaginated = this.getPendingWorksPaginated.bind(this);
         this.getWorksScheduler = this.getWorksScheduler.bind(this);
+        this.getWorksSchedulerPaginated = this.getWorksSchedulerPaginated.bind(this);
         this.getWorksByAddress = this.getWorksByAddress.bind(this);
+        this.getWorksByAddressPaginated = this.getWorksByAddressPaginated.bind(this);
         this.getPendingWorksByUser = this.getPendingWorksByUser.bind(this);
+        this.getPendingWorksByUserPaginated = this.getPendingWorksByUserPaginated.bind(this);
         this.updateWorksOrder = this.updateWorksOrder.bind(this);
+    }
+
+    private formatWork(work: WorkEntity) {
+        return {
+            cmp_uuid: work.cmp_uuid,
+            wrk_uuid: work.wrk_uuid,
+            adr_uuid: work.adr_uuid,
+            adr: this.mapWorkRoutes(work.adr),
+            wrk_description: work.wrk_description,
+            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+            wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+            wrks_uuid: work.wrks_uuid,
+            wrks: work.wrks,
+            wrk_user_uuid: work.wrk_user_uuid,
+            wrk_user: work.wrk_user,
+            wrk_operator_uuid1: work.wrk_operator_uuid1,
+            wrk_operator1: work.wrk_operator1,
+            wrk_operator_uuid2: work.wrk_operator_uuid2,
+            wrk_user2: work.wrk_operator2,
+            wrk_operator_uuid3: work.wrk_operator_uuid3,
+            wrk_operator3: work.wrk_operator3,
+            wrk_operator_uuid4: work.wrk_operator_uuid4,
+            wrk_operator4: work.wrk_operator4,
+            wrk_customer: work.wrk_customer,
+            wrk_address: work.wrk_address,
+            wrk_lat: work.wrk_lat,
+            wrk_lng: work.wrk_lng,
+            wrk_phone: work.wrk_phone,
+            twrk_uuid: work.twrk_uuid,
+            wrk_route: work.wrk_route,
+            itm_uuid: work.itm_uuid,
+            cmpitm_uuid: work.cmpitm_uuid,
+            mitm_uuid: work.mitm_uuid,
+            mitm: work.mitm,
+            wrk_order: work.wrk_order,
+            wrk_defaultroute: work.wrk_defaultroute,
+            wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+            wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+        };
+    }
+
+    private formatPendingWork(work: WorkEntity) {
+        return {
+            cmp_uuid: work.cmp_uuid,
+            wrk_uuid: work.wrk_uuid,
+            adr_uuid: work.adr_uuid,
+            adr: this.mapWorkRoutes(work.adr),
+            wrk_description: work.wrk_description,
+            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+            wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+            wrks_uuid: work.wrks_uuid,
+            wrks: work.wrks,
+            wrk_user_uuid: work.wrk_user_uuid,
+            wrk_user: work.wrk_user,
+            wrk_operator_uuid1: work.wrk_operator_uuid1,
+            wrk_operator1: work.wrk_operator1,
+            wrk_operator_uuid2: work.wrk_operator_uuid2,
+            wrk_user2: work.wrk_operator2,
+            wrk_operator_uuid3: work.wrk_operator_uuid3,
+            wrk_operator3: work.wrk_operator3,
+            wrk_operator_uuid4: work.wrk_operator_uuid4,
+            wrk_operator4: work.wrk_operator4,
+            wrk_customer: work.wrk_customer,
+            wrk_address: work.wrk_address,
+            wrk_lat: work.wrk_lat,
+            wrk_lng: work.wrk_lng,
+            wrk_route: work.wrk_route,
+            wrk_phone: work.wrk_phone,
+            itm_uuid: work.itm_uuid,
+            cmpitm_uuid: work.cmpitm_uuid,
+            mitm_uuid: work.mitm_uuid,
+            mitm: work.mitm,
+            wrk_order: work.wrk_order,
+            wrk_defaultroute: work.wrk_defaultroute,
+            wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+            wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+        };
+    }
+
+    private formatSchedulerWork(work: WorkEntity) {
+        return {
+            cmp_uuid: work.cmp_uuid,
+            wrk_uuid: work.wrk_uuid,
+            adr_uuid: work.adr_uuid,
+            wrk_description: work.wrk_description,
+            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrks_uuid: work.wrks_uuid,
+            wrks: work.wrks,
+            wrk_user_uuid: work.wrk_user_uuid,
+            wrk_operator_uuid1: work.wrk_operator_uuid1,
+            wrk_operator_uuid2: work.wrk_operator_uuid2,
+            wrk_operator_uuid3: work.wrk_operator_uuid3,
+            wrk_operator_uuid4: work.wrk_operator_uuid4,
+            wrk_customer: work.wrk_customer,
+            wrk_address: work.wrk_address,
+            wrk_lat: work.wrk_lat,
+            wrk_lng: work.wrk_lng,
+            wrk_route: work.wrk_route,
+            wrk_phone: work.wrk_phone,
+            wrk_order: work.wrk_order,
+            wrk_defaultroute: work.wrk_defaultroute
+        };
+    }
+
+    private formatAddressWork(work: WorkEntity) {
+        return {
+            cmp_uuid: work.cmp_uuid,
+            wrk_uuid: work.wrk_uuid,
+            adr_uuid: work.adr_uuid,
+            wrk_description: work.wrk_description,
+            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrks_uuid: work.wrks_uuid,
+            wrks: work.wrks,
+            wrk_user_uuid: work.wrk_user_uuid,
+            wrk_operator_uuid1: work.wrk_operator_uuid1,
+            wrk_operator_uuid2: work.wrk_operator_uuid2,
+            wrk_operator_uuid3: work.wrk_operator_uuid3,
+            wrk_operator_uuid4: work.wrk_operator_uuid4,
+            wrk_customer: work.wrk_customer,
+            wrk_address: work.wrk_address,
+            wrk_lat: work.wrk_lat,
+            wrk_lng: work.wrk_lng,
+            wrk_route: work.wrk_route,
+            wrk_phone: work.wrk_phone,
+            mitm_uuid: work.mitm_uuid,
+            mitm: work.mitm,
+            wrk_order: work.wrk_order,
+            wrk_defaultroute: work.wrk_defaultroute
+        };
+    }
+
+    private formatPendingWorkByUser(work: WorkEntity) {
+        return {
+            cmp_uuid: work.cmp_uuid,
+            wrk_uuid: work.wrk_uuid,
+            adr_uuid: work.adr_uuid,
+            adr: this.mapWorkRoutes(work.adr),
+            wrk_description: work.wrk_description,
+            wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
+            wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
+            wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
+            wrks_uuid: work.wrks_uuid,
+            wrks: work.wrks,
+            wrk_user_uuid: work.wrk_user_uuid,
+            wrk_user: work.wrk_user,
+            wrk_operator_uuid1: work.wrk_operator_uuid1,
+            wrk_operator1: work.wrk_operator1,
+            wrk_operator_uuid2: work.wrk_operator_uuid2,
+            wrk_user2: work.wrk_operator2,
+            wrk_operator_uuid3: work.wrk_operator_uuid3,
+            wrk_operator3: work.wrk_operator3,
+            wrk_operator_uuid4: work.wrk_operator_uuid4,
+            wrk_operator4: work.wrk_operator4,
+            wrk_customer: work.wrk_customer,
+            wrk_address: work.wrk_address,
+            wrk_lat: work.wrk_lat,
+            wrk_lng: work.wrk_lng,
+            wrk_phone: work.wrk_phone,
+            twrk_uuid: work.twrk_uuid,
+            wrk_route: work.wrk_route,
+            itm_uuid: work.itm_uuid,
+            cmpitm_uuid: work.cmpitm_uuid,
+            mitm_uuid: work.mitm_uuid,
+            mitm: work.mitm,
+            workDetails: work.workDetails,
+            workAttachments: work.workAttachments,
+            wrk_order: work.wrk_order,
+            wrk_defaultroute: work.wrk_defaultroute,
+            wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
+            wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
+        };
     }
 
     public async getWorks(cmp_uuid: string, wrk_dateFrom: Date | undefined, wrk_dateTo: Date | undefined, wrk_fullname: string | undefined, wrks_uuid: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined) {
@@ -29,46 +209,41 @@ export class WorkUseCase {
             if (!works) {
                 throw new Error('No hay works.');
             }
-            return works.map((work) => ({
-                cmp_uuid: work.cmp_uuid,
-                wrk_uuid: work.wrk_uuid,
-                adr_uuid: work.adr_uuid,
-                adr: this.mapWorkRoutes(work.adr),
-                wrk_description: work.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
-                wrks_uuid: work.wrks_uuid,
-                wrks: work.wrks,
-                wrk_user_uuid: work.wrk_user_uuid,
-                wrk_user: work.wrk_user,
-                wrk_operator_uuid1: work.wrk_operator_uuid1,
-                wrk_operator1: work.wrk_operator1,
-                wrk_operator_uuid2: work.wrk_operator_uuid2,
-                wrk_user2: work.wrk_operator2,
-                wrk_operator_uuid3: work.wrk_operator_uuid3,
-                wrk_operator3: work.wrk_operator3,
-                wrk_operator_uuid4: work.wrk_operator_uuid4,
-                wrk_operator4: work.wrk_operator4,
-                wrk_customer: work.wrk_customer,
-                wrk_address: work.wrk_address,
-                wrk_lat: work.wrk_lat,
-                wrk_lng: work.wrk_lng,
-                wrk_phone: work.wrk_phone,
-                twrk_uuid: work.twrk_uuid,
-                wrk_route: work.wrk_route,
-                itm_uuid: work.itm_uuid,
-                cmpitm_uuid: work.cmpitm_uuid,
-                mitm_uuid: work.mitm_uuid,
-                mitm: work.mitm,
-                wrk_order: work.wrk_order,
-                wrk_defaultroute: work.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
-            }));
+            return works.map((work) => this.formatWork(work));
         } catch (error: any) {
             console.error('Error en getWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
+        }
+    }
+
+    public async getWorksPaginated(
+        cmp_uuid: string,
+        wrk_dateFrom: Date | undefined,
+        wrk_dateTo: Date | undefined,
+        wrk_fullname: string | undefined,
+        wrks_uuid: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ) {
+        try {
+            const { rows, total } = await this.workRepository.getWorksPaginated(
+                cmp_uuid,
+                wrk_dateFrom,
+                wrk_dateTo,
+                wrk_fullname,
+                wrks_uuid,
+                field_order,
+                wrk_orderby,
+                pagination
+            );
+            return {
+                rows: rows.map((work) => this.formatWork(work)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getWorksPaginated (use case):', error.message);
+            throw error;
         }
     }
 
@@ -308,80 +483,81 @@ export class WorkUseCase {
             if (!works) {
                 throw new Error('No hay works.');
             }
-            return works.map((work) => ({
-                cmp_uuid: work.cmp_uuid,
-                wrk_uuid: work.wrk_uuid,
-                adr_uuid: work.adr_uuid,
-                adr: this.mapWorkRoutes(work.adr),
-                wrk_description: work.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
-                wrks_uuid: work.wrks_uuid,
-                wrks: work.wrks,
-                wrk_user_uuid: work.wrk_user_uuid,
-                wrk_user: work.wrk_user,
-                wrk_operator_uuid1: work.wrk_operator_uuid1,
-                wrk_operator1: work.wrk_operator1,
-                wrk_operator_uuid2: work.wrk_operator_uuid2,
-                wrk_user2: work.wrk_operator2,
-                wrk_operator_uuid3: work.wrk_operator_uuid3,
-                wrk_operator3: work.wrk_operator3,
-                wrk_operator_uuid4: work.wrk_operator_uuid4,
-                wrk_operator4: work.wrk_operator4,
-                wrk_customer: work.wrk_customer,
-                wrk_address: work.wrk_address,
-                wrk_lat: work.wrk_lat,
-                wrk_lng: work.wrk_lng,
-                wrk_route: work.wrk_route,
-                wrk_phone: work.wrk_phone,
-                itm_uuid: work.itm_uuid,
-                cmpitm_uuid: work.cmpitm_uuid,
-                mitm_uuid: work.mitm_uuid,
-                mitm: work.mitm,
-                wrk_order: work.wrk_order,
-                wrk_defaultroute: work.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
-            }));
+            return works.map((work) => this.formatPendingWork(work));
         } catch (error: any) {
             console.error('Error en getPendingWorks (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
         }
     }
 
+    public async getPendingWorksPaginated(
+        cmp_uuid: string,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ) {
+        try {
+            const { rows, total } = await this.workRepository.getPendingWorksPaginated(
+                cmp_uuid,
+                wrks_uuid,
+                wrk_route,
+                field_order,
+                wrk_orderby,
+                pagination
+            );
+            return {
+                rows: rows.map((work) => this.formatPendingWork(work)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getPendingWorksPaginated (use case):', error.message);
+            throw error;
+        }
+    }
+
     public async getWorksScheduler(cmp_uuid: string, wrk_dateFrom: Date | undefined, wrk_dateTo: Date | undefined, wrks_uuid: string | undefined, wrk_route: string | undefined, field_order: string | undefined, wrk_orderby: string | undefined) {
         try {
-            console.info('getWorkScheduler (use case):', cmp_uuid, wrk_dateFrom, wrk_dateTo, wrks_uuid, wrk_route, field_order, wrk_orderby);
             const works = await this.workRepository.getWorksScheduler(cmp_uuid, wrk_dateFrom, wrk_dateTo, wrks_uuid, wrk_route, field_order, wrk_orderby);
             if (!works) {
                 throw new Error('No hay works.');
             }
-            return works.map((work) => ({
-                cmp_uuid: work.cmp_uuid,
-                wrk_uuid: work.wrk_uuid,
-                adr_uuid: work.adr_uuid,
-                wrk_description: work.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrks_uuid: work.wrks_uuid,
-                wrks: work.wrks,
-                wrk_user_uuid: work.wrk_user_uuid,
-                wrk_operator_uuid1: work.wrk_operator_uuid1,
-                wrk_operator_uuid2: work.wrk_operator_uuid2,
-                wrk_operator_uuid3: work.wrk_operator_uuid3,
-                wrk_operator_uuid4: work.wrk_operator_uuid4,
-                wrk_customer: work.wrk_customer,
-                wrk_address: work.wrk_address,
-                wrk_lat: work.wrk_lat,
-                wrk_lng: work.wrk_lng,
-                wrk_route: work.wrk_route,
-                wrk_phone: work.wrk_phone,
-                wrk_order: work.wrk_order,
-                wrk_defaultroute: work.wrk_defaultroute
-            }));
+            return works.map((work) => this.formatSchedulerWork(work));
         } catch (error: any) {
             console.error('Error en getWorkScheduler (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
+        }
+    }
+
+    public async getWorksSchedulerPaginated(
+        cmp_uuid: string,
+        wrk_dateFrom: Date | undefined,
+        wrk_dateTo: Date | undefined,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ) {
+        try {
+            const { rows, total } = await this.workRepository.getWorksSchedulerPaginated(
+                cmp_uuid,
+                wrk_dateFrom,
+                wrk_dateTo,
+                wrks_uuid,
+                wrk_route,
+                field_order,
+                wrk_orderby,
+                pagination
+            );
+            return {
+                rows: rows.map((work) => this.formatSchedulerWork(work)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getWorksSchedulerPaginated (use case):', error.message);
+            throw error;
         }
     }
 
@@ -391,33 +567,37 @@ export class WorkUseCase {
             if (!works) {
                 throw new Error('No hay works.');
             }
-            return works.map((work) => ({
-                cmp_uuid: work.cmp_uuid,
-                wrk_uuid: work.wrk_uuid,
-                adr_uuid: work.adr_uuid,
-                wrk_description: work.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrks_uuid: work.wrks_uuid,
-                wrks: work.wrks,
-                wrk_user_uuid: work.wrk_user_uuid,
-                wrk_operator_uuid1: work.wrk_operator_uuid1,
-                wrk_operator_uuid2: work.wrk_operator_uuid2,
-                wrk_operator_uuid3: work.wrk_operator_uuid3,
-                wrk_operator_uuid4: work.wrk_operator_uuid4,
-                wrk_customer: work.wrk_customer,
-                wrk_address: work.wrk_address,
-                wrk_lat: work.wrk_lat,
-                wrk_lng: work.wrk_lng,
-                wrk_route: work.wrk_route,
-                wrk_phone: work.wrk_phone,
-                mitm_uuid: work.mitm_uuid,
-                mitm: work.mitm,
-                wrk_order: work.wrk_order,
-                wrk_defaultroute: work.wrk_defaultroute
-            }));
+            return works.map((work) => this.formatAddressWork(work));
         } catch (error: any) {
             console.error('Error en getWorksByAddress (use case):', error.message);
             throw error; // Propagar el error hacia el controlador
+        }
+    }
+
+    public async getWorksByAddressPaginated(
+        cmp_uuid: string,
+        cus_uuid: string | undefined,
+        adr_uuid: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ) {
+        try {
+            const { rows, total } = await this.workRepository.getWorksByAddressPaginated(
+                cmp_uuid,
+                cus_uuid,
+                adr_uuid,
+                field_order,
+                wrk_orderby,
+                pagination
+            );
+            return {
+                rows: rows.map((work) => this.formatAddressWork(work)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getWorksByAddressPaginated (use case):', error.message);
+            throw error;
         }
     }
 
@@ -441,47 +621,38 @@ export class WorkUseCase {
             if (!works) {
                 throw new Error('No hay works.');
             }
-            return works.map((work) => ({
-                cmp_uuid: work.cmp_uuid,
-                wrk_uuid: work.wrk_uuid,
-                adr_uuid: work.adr_uuid,
-                adr: this.mapWorkRoutes(work.adr),
-                wrk_description: work.wrk_description,
-                wrk_workdate: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdate, 'America/Argentina/Buenos_Aires'),
-                wrk_workdateinit: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdateinit, 'America/Argentina/Buenos_Aires'),
-                wrk_workdatefinish: TimezoneConverter.toIsoStringInTimezone(work.wrk_workdatefinish, 'America/Argentina/Buenos_Aires'),
-                wrks_uuid: work.wrks_uuid,
-                wrks: work.wrks,
-                wrk_user_uuid: work.wrk_user_uuid,
-                wrk_user: work.wrk_user,
-                wrk_operator_uuid1: work.wrk_operator_uuid1,
-                wrk_operator1: work.wrk_operator1,
-                wrk_operator_uuid2: work.wrk_operator_uuid2,
-                wrk_user2: work.wrk_operator2,
-                wrk_operator_uuid3: work.wrk_operator_uuid3,
-                wrk_operator3: work.wrk_operator3,
-                wrk_operator_uuid4: work.wrk_operator_uuid4,
-                wrk_operator4: work.wrk_operator4,
-                wrk_customer: work.wrk_customer,
-                wrk_address: work.wrk_address,
-                wrk_lat: work.wrk_lat,
-                wrk_lng: work.wrk_lng,
-                wrk_phone: work.wrk_phone,
-                twrk_uuid: work.twrk_uuid,
-                wrk_route: work.wrk_route,
-                itm_uuid: work.itm_uuid,
-                cmpitm_uuid: work.cmpitm_uuid,
-                mitm_uuid: work.mitm_uuid,
-                mitm: work.mitm,
-                workDetails: work.workDetails,
-                workAttachments: work.workAttachments,
-                wrk_order: work.wrk_order,
-                wrk_defaultroute: work.wrk_defaultroute,
-                wrk_createdat: TimezoneConverter.toIsoStringInTimezone(work.wrk_createdat, 'America/Argentina/Buenos_Aires'),
-                wrk_updatedat: TimezoneConverter.toIsoStringInTimezone(work.wrk_updatedat, 'America/Argentina/Buenos_Aires')
-            }));
+            return works.map((work) => this.formatPendingWorkByUser(work));
         } catch (error: any) {
             console.error('Error en getPendingWorksByUser (use case):', error.message);
+            throw error;
+        }
+    }
+
+    public async getPendingWorksByUserPaginated(
+        cmp_uuid: string,
+        usr_uuid: string,
+        wrks_uuid: string | undefined,
+        wrk_route: string | undefined,
+        field_order: string | undefined,
+        wrk_orderby: string | undefined,
+        pagination: PaginationOptions
+    ) {
+        try {
+            const { rows, total } = await this.workRepository.getPendingWorksByUserPaginated(
+                cmp_uuid,
+                usr_uuid,
+                wrks_uuid,
+                wrk_route,
+                field_order,
+                wrk_orderby,
+                pagination
+            );
+            return {
+                rows: rows.map((work) => this.formatPendingWorkByUser(work)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getPendingWorksByUserPaginated (use case):', error.message);
             throw error;
         }
     }

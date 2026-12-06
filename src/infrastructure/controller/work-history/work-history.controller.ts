@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { WorkHistoryUseCase } from "../../../application/work-history/work-history-use-case";
 import SocketAdapter from "../../services/socketAdapter";
-import { paginator } from "../../services/paginator.service";
+import { buildPaginatedResponse, parsePagination } from "../../utils/pagination";
 
 export class WorkHistoryController {
     constructor(private workHistoryUseCase: WorkHistoryUseCase, private socketAdapter: SocketAdapter) {
@@ -16,8 +16,10 @@ export class WorkHistoryController {
         try {
             const cmp_uuid = req.params.cmp_uuid;
             const wrk_uuid = req.params.wrk_uuid;
-            const page = (req.params.page ? parseInt(req.params.page) : null);
-            const perPage = (req.params.perPage ? parseInt(req.params.perPage) : null);
+            const pagination = parsePagination(
+                req.params.page ?? req.query.page,
+                req.params.perPage ?? req.query.perPage
+            );
 
             if (!cmp_uuid || cmp_uuid.toLowerCase() === 'null' || cmp_uuid.toLowerCase() === 'undefined') {
                 return res.status(400).json({
@@ -34,14 +36,15 @@ export class WorkHistoryController {
                 });
             }
 
-            const histories = await this.workHistoryUseCase.getWorksHistory(cmp_uuid, wrk_uuid);
-            if (page && perPage) {
+            if (pagination) {
+                const { rows, total } = await this.workHistoryUseCase.getWorksHistoryPaginated(cmp_uuid, wrk_uuid, pagination);
                 return res.status(200).send({
                     success: true,
                     message: 'Historial retornado.',
-                    ...paginator(histories, page.toString(), perPage.toString())
+                    ...buildPaginatedResponse(rows, total, pagination.page, pagination.perPage)
                 });
             } else {
+                const histories = await this.workHistoryUseCase.getWorksHistory(cmp_uuid, wrk_uuid);
                 return res.status(200).send({
                     success: true,
                     message: 'Historial retornado.',

@@ -1,5 +1,7 @@
 import { CustomerRepository } from "../../domain/customer/customer.repository";
 import { CustomerValue } from "../../domain/customer/customer.value";
+import { CustomerEntity } from "../../domain/customer/customer.entity";
+import { PaginationOptions } from "../../domain/shared/pagination.types";
 import { TimezoneConverter } from "../../infrastructure/utils/TimezoneConverter";
 
 export class CustomerUseCase {
@@ -7,6 +9,7 @@ export class CustomerUseCase {
         private readonly customerRepository: CustomerRepository
     ) {
         this.getCustomers = this.getCustomers.bind(this);
+        this.getCustomersPaginated = this.getCustomersPaginated.bind(this);
         this.getDetailCustomer = this.getDetailCustomer.bind(this);
         this.createCustomer = this.createCustomer.bind(this);
         this.updateCustomer = this.updateCustomer.bind(this);
@@ -17,36 +20,69 @@ export class CustomerUseCase {
         this.updateCustomersOrder = this.updateCustomersOrder.bind(this);
     }
 
+    private formatCustomer(customer: CustomerEntity) {
+        return {
+            cmp_uuid: customer.cmp_uuid,
+            cus_uuid: customer.cus_uuid,
+            cus_fullname: customer.cus_fullname,
+            cus_email: customer.cus_email,
+            cus_phone: customer.cus_phone,
+            cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
+            cus_addresses: customer.cus_addresses,
+            rou_uuid: customer.rou_uuid,
+            rou_uuids: customer.rou_uuids,
+            routes: customer.routes,
+            rou: customer.rou,
+            pmt_uuid: customer.pmt_uuid,
+            usr_uuid: customer.usr_uuid,
+            cus_subscriptionplanbycustomer: customer.cus_subscriptionplanbycustomer,
+            subp_uuid: customer.subp_uuid,
+            subp: customer.subp,
+            cus_order: customer.cus_order,
+            cus_active: customer.cus_active,
+            cus_createdat: TimezoneConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
+            cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
+        };
+    }
+
     public async getCustomers(cmp_uuid: string, cus_fullname: string | undefined, cus_email: string | undefined, rou_uuid: string | undefined, field_order: string | undefined, cus_orderby: string | undefined) {
         try {
             const customers = await this.customerRepository.getCustomers(cmp_uuid, cus_fullname, cus_email, rou_uuid, field_order, cus_orderby);
             if(!customers) {
                 throw new Error('No hay customers.');
             }
-            return customers.map((customer) => ({
-                cmp_uuid: customer.cmp_uuid,
-                cus_uuid: customer.cus_uuid,
-                cus_fullname: customer.cus_fullname,
-                cus_email: customer.cus_email,
-                cus_phone: customer.cus_phone,
-                cus_dateofbirth: TimezoneConverter.toIsoStringInTimezone(customer.cus_dateofbirth, 'America/Buenos_Aires'),
-                cus_addresses: customer.cus_addresses,
-                rou_uuid: customer.rou_uuid,
-                rou_uuids: customer.rou_uuids,
-                routes: customer.routes,
-                rou: customer.rou,
-                pmt_uuid: customer.pmt_uuid,
-                usr_uuid: customer.usr_uuid,
-                cus_subscriptionplanbycustomer: customer.cus_subscriptionplanbycustomer,
-                subp_uuid: customer.subp_uuid,
-                subp: customer.subp,
-                cus_order: customer.cus_order,
-                cus_active: customer.cus_active,
-                cus_createdat: TimezoneConverter.toIsoStringInTimezone(customer.cus_createdat, 'America/Buenos_Aires'),
-                cus_updatedat: TimezoneConverter.toIsoStringInTimezone(customer.cus_updatedat, 'America/Buenos_Aires')
-            }));
+            return customers.map((customer) => this.formatCustomer(customer));
         } catch (error: any) {
             console.error('Error en getCustomers (use case):', error.message);
+            throw error;
+        }
+    }
+
+    public async getCustomersPaginated(
+        cmp_uuid: string,
+        cus_fullname: string | undefined,
+        cus_email: string | undefined,
+        rou_uuid: string | undefined,
+        field_order: string | undefined,
+        cus_orderby: string | undefined,
+        pagination: PaginationOptions
+    ) {
+        try {
+            const { rows, total } = await this.customerRepository.getCustomersPaginated(
+                cmp_uuid,
+                cus_fullname,
+                cus_email,
+                rou_uuid,
+                field_order,
+                cus_orderby,
+                pagination
+            );
+            return {
+                rows: rows.map((customer) => this.formatCustomer(customer)),
+                total
+            };
+        } catch (error: any) {
+            console.error('Error en getCustomersPaginated (use case):', error.message);
             throw error;
         }
     }
