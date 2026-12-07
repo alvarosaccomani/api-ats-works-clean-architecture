@@ -5,6 +5,7 @@ import { operationsSchemas } from './operations.schemas';
 import { catalogSchemas } from './catalog.schemas';
 import { securitySchemas } from './security.schemas';
 import { dashboardSchemas } from './dashboard.schemas';
+import { budgetSchemas } from './budget.schemas';
 
 export const allSchemas = {
   ...commonSchemas,
@@ -14,6 +15,7 @@ export const allSchemas = {
   ...catalogSchemas,
   ...securitySchemas,
   ...dashboardSchemas,
+  ...budgetSchemas,
 };
 
 export {
@@ -24,4 +26,5 @@ export {
   catalogSchemas,
   securitySchemas,
   dashboardSchemas,
+  budgetSchemas,
 };
