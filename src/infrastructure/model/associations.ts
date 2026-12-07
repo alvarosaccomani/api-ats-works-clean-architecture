@@ -81,3 +81,40 @@ SequelizeWorkDetail.belongsTo(SequelizeMetricType, {
     foreignKey: 'wrkd_metrictype',
     as: 'mety'
 });
+
+import { SequelizeBudget } from './budget/budget.model';
+import { SequelizeBudgetItem } from './budget-item/budget-item.model';
+import { SequelizeWork } from './work/work.model';
+
+//----------------------------------------------------------------
+// BUDGETS
+//----------------------------------------------------------------
+SequelizeBudget.hasMany(SequelizeBudgetItem, {
+    foreignKey: 'bud_uuid',
+    sourceKey: 'bud_uuid',
+    as: 'items',
+});
+
+SequelizeBudgetItem.belongsTo(SequelizeBudget, {
+    foreignKey: 'bud_uuid',
+    targetKey: 'bud_uuid',
+    as: 'budget',
+});
+
+SequelizeBudget.belongsTo(SequelizeCustomer, {
+    foreignKey: 'cus_uuid',
+    targetKey: 'cus_uuid',
+    as: 'cus',
+});
+
+SequelizeBudget.belongsTo(SequelizeAddress, {
+    foreignKey: 'adr_uuid',
+    targetKey: 'adr_uuid',
+    as: 'adr',
+});
+
+SequelizeBudget.belongsTo(SequelizeWork, {
+    foreignKey: 'wrk_uuid',
+    targetKey: 'wrk_uuid',
+    as: 'wrk',
+});
